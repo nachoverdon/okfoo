@@ -2,10 +2,47 @@
 
 from __future__ import annotations
 
+import sys
+import types
 from pathlib import Path
 
 from okfoo.parser import load_bundle
-from okfoo.search import BM25Index, group_hits, search, tokenize
+from okfoo.search import (
+    BM25Index,
+    SearchHit,
+    SemanticIndex,
+    fuse_hits,
+    group_hits,
+    search,
+    tokenize,
+)
+from okfoo.spec import concept_from_frontmatter
+
+
+def _fake_sentence_transformers(monkeypatch) -> None:
+    class Model:
+        def __init__(self, _name: str) -> None:
+            pass
+
+        def get_sentence_embedding_dimension(self) -> int:
+            return 3
+
+        def encode(self, texts, normalize_embeddings: bool = True):
+            def vector(text: str) -> list[float]:
+                lowered = text.lower()
+                if "caching" in lowered:
+                    return [1.0, 0.0, 0.0]
+                if "retry" in lowered:
+                    return [0.0, 1.0, 0.0]
+                return [0.0, 0.0, 1.0]
+
+            if isinstance(texts, str):
+                return vector(texts)
+            return [vector(text) for text in texts]
+
+    module = types.ModuleType("sentence_transformers")
+    module.SentenceTransformer = Model
+    monkeypatch.setitem(sys.modules, "sentence_transformers", module)
 
 
 def test_tokenize_splits_identifiers() -> None:
@@ -48,3 +85,50 @@ def test_group_hits_by_folder(bundle: Path) -> None:
     groups = group_hits(hits, group_by="folder")
     assert "sub" in groups
     assert "." in groups
+
+
+def test_semantic_index_ranks_by_similarity(bundle: Path, monkeypatch) -> None:
+    _fake_sentence_transformers(monkeypatch)
+    concepts = load_bundle(bundle)
+    index = SemanticIndex.build(concepts)
+    hits = index.search("caching", top_k=5)
+    assert hits
+    assert hits[0].title == "One"
+    assert hits[0].channel == "semantic"
+
+
+def test_hybrid_search_fuses_channels(bundle: Path, monkeypatch) -> None:
+    _fake_sentence_transformers(monkeypatch)
+    concepts = load_bundle(bundle)
+    hits = search(concepts, "caching", top_k=5, semantic=True)
+    assert hits
+    assert hits[0].title == "One"
+    assert hits[0].channel == "both"
+
+
+def test_semantic_search_unavailable(monkeypatch, bundle: Path) -> None:
+    import pytest
+
+    from okfoo.search import SemanticUnavailable
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", None)
+    with pytest.raises(SemanticUnavailable):
+        search(load_bundle(bundle), "caching", semantic=True)
+
+
+def test_fuse_hits_dedupes_and_labels_both() -> None:
+    first = concept_from_frontmatter({"type": "Note", "title": "A"})
+    second = concept_from_frontmatter({"type": "Note", "title": "B"})
+    assert first is not None and second is not None
+    lexical = [
+        SearchHit(concept=first, score=1.0, channel="lexical", title="A"),
+        SearchHit(concept=second, score=0.5, channel="lexical", title="B"),
+    ]
+    semantic = [
+        SearchHit(concept=first, score=0.9, channel="semantic", title="A"),
+    ]
+    fused = fuse_hits(lexical, semantic, top_k=5)
+    assert len(fused) == 2
+    assert fused[0].title == "A"
+    assert fused[0].channel == "both"
+    assert fused[1].channel == "lexical"

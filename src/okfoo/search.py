@@ -231,33 +231,34 @@ class SemanticIndex:
     """Optional embedding index backed by ``sentence-transformers``."""
 
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
-    _model: object | None = None
+    _embedder: object | None = None
     _chunks: list[_Chunk] = field(default_factory=list)
     _vectors: list[list[float]] = field(default_factory=list)
 
     @beartype
     def _load(self) -> object:
-        if self._model is not None:
-            return self._model
+        if self._embedder is not None:
+            return self._embedder
         try:
-            from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
+            from okfoo.embeddings import SentenceTransformerEmbedder
+
+            self._embedder = SentenceTransformerEmbedder(self.model_name)
         except ImportError as exc:
             raise SemanticUnavailable(
                 "semantic search needs the 'semantic' extra: "
                 "pip install 'okfoo[semantic]'"
             ) from exc
-        self._model = SentenceTransformer(self.model_name)
-        return self._model
+        return self._embedder
 
     @beartype
     def add(self, concept: Concept, *, max_chars: int = 1024) -> None:
         """Embed and index one concept."""
-        model = self._load()
+        embedder = self._load()
         title = concept.title or _stem(concept)
         chunks = chunk_markdown(concept.body, max_chars=max_chars) or [concept.body]
         for chunk in chunks:
             text = f"{title}\n{chunk}"
-            vector = model.encode(text, normalize_embeddings=True)  # type: ignore[attr-defined]
+            vector = embedder.embed_query(text)  # type: ignore[attr-defined]
             self._chunks.append(_Chunk(concept=concept, text=chunk, title=title))
             self._vectors.append([float(x) for x in vector])
 
@@ -281,20 +282,23 @@ class SemanticIndex:
         """Rank chunks by cosine similarity."""
         if not self._chunks:
             return []
-        import numpy as np  # type: ignore[import-not-found]
-
-        model = self._load()
-        query_vec = model.encode(query, normalize_embeddings=True)  # type: ignore[attr-defined]
-        matrix = np.asarray(self._vectors, dtype=np.float32)
-        scores = matrix @ np.asarray(query_vec, dtype=np.float32)
-        order = np.argsort(-scores)[:top_k]
+        embedder = self._load()
+        query_vec = embedder.embed_query(query)  # type: ignore[attr-defined]
+        query_norm = math.sqrt(sum(v * v for v in query_vec))
+        scored: list[tuple[_Chunk, float]] = []
+        for chunk, vector in zip(self._chunks, self._vectors, strict=True):
+            vector_norm = math.sqrt(sum(v * v for v in vector))
+            denominator = query_norm * vector_norm
+            dot = sum(a * b for a, b in zip(query_vec, vector, strict=True))
+            score = dot / denominator if denominator else 0.0
+            scored.append((chunk, score))
+        scored.sort(key=lambda pair: (-pair[1], pair[0].title))
         hits: list[SearchHit] = []
-        for i in order:
-            chunk = self._chunks[int(i)]
+        for chunk, score in scored[:top_k]:
             hits.append(
                 SearchHit(
                     concept=chunk.concept,
-                    score=float(scores[int(i)]),
+                    score=score,
                     channel="semantic",
                     title=chunk.title,
                     snippet=_snippet(chunk.text, tokenize(query)),

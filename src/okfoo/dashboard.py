@@ -261,6 +261,25 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 @beartype
+def make_server(
+    bundle: Path, *, host: str = "127.0.0.1", port: int = 8765
+) -> ThreadingHTTPServer:
+    """Create the dashboard server without starting it.
+
+    Args:
+        bundle: Bundle root.
+        host: Bind address.
+        port: TCP port (0 selects a free port).
+
+    Returns:
+        A configured :class:`ThreadingHTTPServer`.
+    """
+    bundle = bundle.resolve()
+    handler = type("OkfooHandler", (_Handler,), {"bundle": bundle})
+    return ThreadingHTTPServer((host, port), handler)
+
+
+@beartype
 def serve(bundle: Path, *, host: str = "127.0.0.1", port: int = 8765) -> None:
     """Serve the dashboard until interrupted.
 
@@ -269,10 +288,8 @@ def serve(bundle: Path, *, host: str = "127.0.0.1", port: int = 8765) -> None:
         host: Bind address (localhost by default).
         port: TCP port.
     """
-    bundle = bundle.resolve()
-    handler = type("OkfooHandler", (_Handler,), {"bundle": bundle})
-    server = ThreadingHTTPServer((host, port), handler)
-    print(f"okfoo dashboard: http://{host}:{port}  (bundle: {bundle})")
+    server = make_server(bundle, host=host, port=port)
+    print(f"okfoo dashboard: http://{host}:{port}  (bundle: {bundle.resolve()})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -281,4 +298,4 @@ def serve(bundle: Path, *, host: str = "127.0.0.1", port: int = 8765) -> None:
         server.server_close()
 
 
-__all__ = ["build_graph", "build_status", "serve"]
+__all__ = ["build_graph", "build_status", "make_server", "serve"]

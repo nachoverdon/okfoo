@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 from pathlib import Path
 
-from okfoo.mcp import handle_request
+from okfoo.mcp import handle_request, serve
 
 
 def _call(bundle: Path, name: str, arguments: dict) -> dict:
@@ -79,3 +81,47 @@ def test_mcp_capture_rejects_bad_key(bundle: Path) -> None:
     )
     assert response is not None
     assert response["result"]["isError"] is True
+
+
+def test_mcp_notification_returns_none(bundle: Path) -> None:
+    assert (
+        handle_request(
+            bundle,
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        )
+        is None
+    )
+
+
+def test_mcp_unknown_method_and_tool(bundle: Path) -> None:
+    unknown_method = handle_request(
+        bundle, {"jsonrpc": "2.0", "id": 1, "method": "nope"}
+    )
+    assert unknown_method is not None
+    assert unknown_method["error"]["code"] == -32601
+
+    unknown_tool = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": "nope", "arguments": {}},
+        },
+    )
+    assert unknown_tool is not None
+    assert unknown_tool["error"]["code"] == -32602
+
+
+def test_mcp_serve_stdio(bundle: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO('{"jsonrpc":"2.0","id":1,"method":"ping"}\n\nnot-json\n'),
+    )
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    serve(bundle)
+    lines = out.getvalue().strip().splitlines()
+    assert json.loads(lines[0])["result"] == {}
+    assert json.loads(lines[1])["error"]["code"] == -32700
