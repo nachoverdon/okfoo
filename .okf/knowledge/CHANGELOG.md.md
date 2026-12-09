@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 79374ba76a91ec26cc53203301e35173e92feb2ae8f189e711975ab53f4a4153
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: f0b28906a6251b1276409f8fd5e0d76706d6a9276dda8feef6fc43022655bcd5
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 3669 |
-| Lines | 69 |
+| Bytes | 3800 |
+| Lines | 71 |
 
 ## Content
 
@@ -98,7 +98,9 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
   `docs/PORTING.md`, `CHANGELOG.md`, `CONTRIBUTING.md` and `uv.lock`.
 - **Tests** — 500+ tests, including the adapted okflint suite that pins v0.3
   validator semantics.
-- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions, pre-commit.
+- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions (CI and
+  release via PyPI trusted publishing), pre-commit, and compliance artifacts
+  (`NOTICE`, `LICENSES/` with Apache-2.0 and okflint MIT).
 
 ### Notes
 

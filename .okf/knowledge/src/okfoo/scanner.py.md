@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/scanner.py
   title: src/okfoo/scanner.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 75c08bec4b3a7d0d1733487c967740f299c41873c510d721c9b14dd26b22486c
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: a7e6715e453655428d61ca802cc451996acf9ac1f74d0577fc1ba98722c9789c
 okf_id: okf_0430ba7a68e2dd3074c198dacfc728a1
 ---
 
@@ -29,35 +29,37 @@ Auto-generated concept for `src/okfoo/scanner.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/scanner.py` |
-| Bytes | 12261 |
-| Lines | 392 |
+| Bytes | 12408 |
+| Lines | 394 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Header` | 35 |
-| class | `WikiLink` | 44 |
-| class | `MarkdownLink` | 57 |
-| function | `blank_code_spans` | 67 |
-| class | `_AsWrittenLoader` | 98 |
-| function | `_to_json_safe` | 114 |
-| function | `read_markdown` | 133 |
-| function | `parse_frontmatter` | 151 |
-| function | `frontmatter_block` | 174 |
-| function | `has_frontmatter_block` | 194 |
-| function | `is_dot_path` | 211 |
-| function | `_is_excluded` | 234 |
-| function | `build_file_index` | 250 |
-| function | `extract_wikilinks` | 279 |
-| function | `extract_markdown_links` | 318 |
-| function | `extract_headers` | 373 |
+| class | `Header` | 37 |
+| class | `WikiLink` | 46 |
+| class | `MarkdownLink` | 59 |
+| function | `blank_code_spans` | 69 |
+| class | `_AsWrittenLoader` | 100 |
+| function | `_to_json_safe` | 116 |
+| function | `read_markdown` | 135 |
+| function | `parse_frontmatter` | 153 |
+| function | `frontmatter_block` | 176 |
+| function | `has_frontmatter_block` | 196 |
+| function | `is_dot_path` | 213 |
+| function | `_is_excluded` | 236 |
+| function | `build_file_index` | 252 |
+| function | `extract_wikilinks` | 281 |
+| function | `extract_markdown_links` | 320 |
+| function | `extract_headers` | 375 |
 
 ## Content
 
 Excerpt of `src/okfoo/scanner.py` (captured at generation).
 
 ```python
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """Shared Markdown file scanning primitives for OKF."""
 
 from __future__ import annotations
@@ -176,6 +178,4 @@ def _to_json_safe(obj: Any) -> Any:
 
     Args:
         obj: Arbitrary value returned by the frontmatter loader.
-
-    Returns:
 ```

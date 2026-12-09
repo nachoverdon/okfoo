@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cohesion.py
   title: src/okfoo/cohesion.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: ed3d0d35d52fa15c473e9b591a468f1f71dfa4cbf2360563796161c67d58ff75
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: 4bd6daac29d1376368e6e907a03c58c2be136fdbfa0b9dbb978ea578ba6a25a8
 okf_id: okf_3416e43e6ada7a01628a9fb6a82150ac
 ---
 
@@ -29,34 +29,36 @@ Auto-generated concept for `src/okfoo/cohesion.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cohesion.py` |
-| Bytes | 7967 |
-| Lines | 253 |
+| Bytes | 8114 |
+| Lines | 255 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Section` | 21 |
-| class | `Component` | 32 |
-| class | `CohesionResult` | 39 |
-| function | `tokenize` | 46 |
-| function | `_make_section` | 51 |
-| function | `split_into_sections` | 60 |
-| function | `_absorb` | 99 |
-| function | `merge_micro_sections` | 120 |
-| function | `compute_tfidf_vectors` | 148 |
-| function | `_cosine` | 174 |
-| function | `build_similarity_matrix` | 184 |
-| function | `_find` | 197 |
-| function | `_union` | 204 |
-| function | `find_components` | 210 |
-| function | `analyze_cohesion` | 226 |
+| class | `Section` | 23 |
+| class | `Component` | 34 |
+| class | `CohesionResult` | 41 |
+| function | `tokenize` | 48 |
+| function | `_make_section` | 53 |
+| function | `split_into_sections` | 62 |
+| function | `_absorb` | 101 |
+| function | `merge_micro_sections` | 122 |
+| function | `compute_tfidf_vectors` | 150 |
+| function | `_cosine` | 176 |
+| function | `build_similarity_matrix` | 186 |
+| function | `_find` | 199 |
+| function | `_union` | 206 |
+| function | `find_components` | 212 |
+| function | `analyze_cohesion` | 228 |
 
 ## Content
 
 Excerpt of `src/okfoo/cohesion.py` (captured at generation).
 
 ```python
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """Semantic cohesion scoring for markdown sections (S202 calibration core).
 
 Pure functions only: no I/O, no printing, no CLI. See scripts/calibrate_cohesion.py
@@ -174,7 +176,4 @@ def _absorb(sections: list[Section], index: int, target: int) -> list[Section]:
     result[target] = merged_section
     del result[index]
     return result
-
-
-def merge_micro_sections(sections: list[Section], min_tokens: int) -> list[Section]:
 ```

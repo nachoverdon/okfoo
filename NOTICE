@@ -1,0 +1,24 @@
+okfoo
+Copyright 2026 okfoo contributors
+
+This product includes software adapted from okflint
+(https://github.com/mattdav/okflint), Copyright (c) 2026, Matthieu Daviaud,
+licensed under the MIT License. See LICENSES/okflint-MIT.txt.
+
+This product includes features ported from superops-team/okf
+(https://github.com/superops-team/okf), licensed under the Apache License,
+Version 2.0. See LICENSES/Apache-2.0.txt.
+
+Changes:
+
+- The okflint modules (scanner, manifest, validate, audit, cohesion, index,
+  vault) were adapted into the okfoo package, renamed, and extended for the
+  unified CLI and shared spec model.
+- The okf generator, importer, search, vector, identity, memory, tool, agent,
+  dashboard and MCP features were reimplemented in Python.
+- The upstream test suite in tests/upstream/ was adapted from okflint with only
+  the package name changed.
+
+The OKF v0.3 specification is maintained by the Open Knowledge Format project
+(https://github.com/open-knowledge-format/open-knowledge-format). Its normative
+text is not redistributed in this repository.

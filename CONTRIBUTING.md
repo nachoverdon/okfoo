@@ -66,4 +66,10 @@ explain the intentional divergence in a new test.
 ## Licensing
 
 By contributing you agree your work is licensed under the project's MIT
-license. Keep `ATTRIBUTION.md` accurate when reusing upstream code.
+license.
+
+- Keep `ATTRIBUTION.md` accurate when reusing upstream code.
+- Put required attribution in `NOTICE` and full license texts in `LICENSES/`.
+- Do **not** add GPL, LGPL, AGPL, SSPL or other copyleft source without an
+  explicit project decision; the current dependency and source set is
+  MIT/BSD/Apache-2.0 only.

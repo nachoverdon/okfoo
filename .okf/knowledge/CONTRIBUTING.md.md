@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: e277d55d875d06625e83de7e51b42e79ec6e07064a73cf8399d2d0d4b53e54c4
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: 8126291d257cf29505f934b63a09ce43e24664216b1b808ad0d2352ce7100d80
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 2262 |
-| Lines | 69 |
+| Bytes | 2515 |
+| Lines | 75 |
 
 ## Content
 
@@ -105,5 +105,11 @@ explain the intentional divergence in a new test.
 ## Licensing
 
 By contributing you agree your work is licensed under the project's MIT
-license. Keep `ATTRIBUTION.md` accurate when reusing upstream code.
+license.
+
+- Keep `ATTRIBUTION.md` accurate when reusing upstream code.
+- Put required attribution in `NOTICE` and full license texts in `LICENSES/`.
+- Do **not** add GPL, LGPL, AGPL, SSPL or other copyleft source without an
+  explicit project decision; the current dependency and source set is
+  MIT/BSD/Apache-2.0 only.
 ```

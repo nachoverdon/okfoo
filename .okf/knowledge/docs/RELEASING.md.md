@@ -1,0 +1,118 @@
+---
+type: Document
+title: RELEASING.md
+description: Document file docs/RELEASING.md (markdown).
+resource: /docs/RELEASING.md
+tags:
+- markdown
+- document
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:34:08+00:00'
+sources:
+- id: source
+  resource: /docs/RELEASING.md
+  title: docs/RELEASING.md
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: 2216f24539b59206b8732d71e2c1ca2314347978b292692216ef6ba8d47d689d
+---
+
+# Overview
+
+Auto-generated concept for `docs/RELEASING.md`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Document |
+| Language | markdown |
+| Path | `docs/RELEASING.md` |
+| Bytes | 2224 |
+| Lines | 79 |
+
+## Content
+
+Excerpt of `docs/RELEASING.md` (captured at generation).
+
+```markdown
+# Releasing
+
+Releases are published by `.github/workflows/release.yml` when a `v*` tag is
+pushed. The workflow builds the sdist and wheel, checks the metadata, publishes
+to PyPI with **trusted publishing** (OIDC, no API token), and creates a GitHub
+release with the artifacts.
+
+## One-time PyPI setup
+
+PyPI project: <https://pypi.org/project/okfoo/>
+
+Configure a trusted publisher at
+<https://pypi.org/manage/project/okfoo/settings/publishing/> with:
+
+| Field | Value |
+| --- | --- |
+| Owner | `nachoverdon` |
+| Repository | `okfoo` |
+| Workflow name | `release.yml` |
+| Environment | `pypi` |
+
+Recommended: create a `pypi` environment in the GitHub repository settings
+(Settings → Environments) so the publish job is gated and auditable.
+
+No `PYPI_API_TOKEN` secret is required.
+
+## Release checklist
+
+1. Update the version in both places:
+   - `pyproject.toml` → `version`
+   - `src/okfoo/__init__.py` → `__version__`
+2. Move the `CHANGELOG.md` entry from “Unreleased” to the release date.
+3. Run the full checks:
+   ```bash
+   uv run ruff check src tests
+   uv run mypy src
+   uv run pytest -q
+   okfoo validate --strict --manifest okf-base.yaml
+   ```
+4. Build and check the package:
+   ```bash
+   uv build
+   uvx twine check dist/*
+   ```
+5. Commit, tag, and push:
+   ```bash
+   git add -A
+   git commit -m "chore: release v0.1.0"
+   git tag -a v0.1.0 -m "okfoo v0.1.0"
+   git push origin master --tags
+   ```
+6. Watch the `Release` workflow. It publishes `okfoo==0.1.0` to PyPI and
+   creates the GitHub release.
+7. Verify:
+   ```bash
+   pip index versions okfoo
+   gh release view v0.1.0
+   ```
+
+## Local dry run
+
+```bash
+uv build
+uvx twine check dist/*
+python -m venv /tmp/okfoo-release
+/tmp/okfoo-release/bin/pip install dist/okfoo-0.1.0-py3-none-any.whl
+/tmp/okfoo-release/bin/okfoo --version
+```
+
+## License artifacts
+
+The wheel and sdist include `LICENSE`, `NOTICE`, `ATTRIBUTION.md` and
+`LICENSES/` (Apache-2.0 and okflint MIT). `twine check` verifies the long
+description; verify the license files are present with:
+
+```bash
+unzip -l dist/okfoo-0.1.0-py3-none-any.whl | grep -E 'LICENSE|NOTICE|ATTRIBUTION|LICENSES'
+tar tzf dist/okfoo-0.1.0.tar.gz | grep -E 'LICENSE|NOTICE|ATTRIBUTION|LICENSES'
+```
+```

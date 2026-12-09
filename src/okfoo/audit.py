@@ -1,3 +1,5 @@
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF bundle audit — inventory and conformance diagnostic."""
 
 from __future__ import annotations

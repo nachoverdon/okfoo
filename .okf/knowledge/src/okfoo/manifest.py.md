@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/manifest.py
   title: src/okfoo/manifest.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: c0afa6a93f925c34165d1d84a7d389cd9980e8696e7b1e08901bca321f60f2c7
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: 6adba0bf7fab253e03db88cb0f2c41cdb60922d19d93774be1c900be8bb58cc0
 okf_id: okf_0c7e264f23866fc1f562abcb55a91de2
 ---
 
@@ -29,36 +29,38 @@ Auto-generated concept for `src/okfoo/manifest.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/manifest.py` |
-| Bytes | 15536 |
-| Lines | 491 |
+| Bytes | 15683 |
+| Lines | 493 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ManifestError` | 14 |
-| class | `TypeConfig` | 19 |
-| class | `ProfileConfig` | 29 |
-| class | `SplitConfig` | 37 |
-| class | `HygieneConfig` | 50 |
-| class | `RootConfig` | 65 |
-| class | `BaseConfig` | 73 |
-| class | `Manifest` | 83 |
-| method | `Manifest.resolved_okf_version` | 92 |
-| function | `_version_tuple` | 97 |
-| function | `okf_at_least` | 110 |
-| function | `_coerce_level` | 157 |
-| function | `_parse_type_config` | 185 |
-| function | `_parse_profile` | 251 |
-| function | `_parse_split_config` | 287 |
-| function | `_parse_hygiene` | 340 |
-| function | `load_manifest` | 372 |
+| class | `ManifestError` | 16 |
+| class | `TypeConfig` | 21 |
+| class | `ProfileConfig` | 31 |
+| class | `SplitConfig` | 39 |
+| class | `HygieneConfig` | 52 |
+| class | `RootConfig` | 67 |
+| class | `BaseConfig` | 75 |
+| class | `Manifest` | 85 |
+| method | `Manifest.resolved_okf_version` | 94 |
+| function | `_version_tuple` | 99 |
+| function | `okf_at_least` | 112 |
+| function | `_coerce_level` | 159 |
+| function | `_parse_type_config` | 187 |
+| function | `_parse_profile` | 253 |
+| function | `_parse_split_config` | 289 |
+| function | `_parse_hygiene` | 342 |
+| function | `load_manifest` | 374 |
 
 ## Content
 
 Excerpt of `src/okfoo/manifest.py` (captured at generation).
 
 ```python
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF manifest loading and validation."""
 
 from __future__ import annotations
@@ -177,6 +179,4 @@ def okf_at_least(version: str | None, minimum: str) -> bool:
     them off on 0.3).
 
     Args:
-        version: Version to test, or None (no declared version).
-        minimum: Lowest version for which the result is True.
 ```

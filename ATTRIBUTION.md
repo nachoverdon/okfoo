@@ -1,32 +1,44 @@
-# Attribution
+# Attribution and license compliance
 
-`okfoo` is a Python merge of two upstream projects. The MIT license of this
-repository applies to the combined work; the upstream notices below are kept
-for compliance and provenance.
+`okfoo` is a Python merge of two upstream projects. The project as a whole is
+distributed under the **MIT License** (see `LICENSE`). The upstream works it
+adapts or reimplements are permissive and are credited below.
+
+Compliance artifacts shipped with the project:
+
+- [`LICENSE`](LICENSE) — MIT license for okfoo.
+- [`NOTICE`](NOTICE) — attribution and statement of changes.
+- [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt) — full Apache-2.0 text.
+- [`LICENSES/okflint-MIT.txt`](LICENSES/okflint-MIT.txt) — full okflint MIT text.
 
 ## superops-team/okf — Apache License 2.0
 
 <https://github.com/superops-team/okf>
 
 The generation, document-import, search, vector, MCP, identity and temporal
-memory features were ported from the Go implementation. The original work is
-licensed under the Apache License, Version 2.0; a copy of the license is
-available at <https://www.apache.org/licenses/LICENSE-2.0>.
+memory features were **reimplemented in Python** from the Go implementation.
+The original work is licensed under the Apache License, Version 2.0. A full
+copy of the license is included at `LICENSES/Apache-2.0.txt`.
 
 Ported concepts include: Git scanning and incremental sync, the
 frontmatter/provenance/trust/lifecycle model, BM25 + semantic hybrid retrieval
 with weighted RRF, heading-aware chunking, stable concept identity, the
 temporal-memory review workflow, and the MCP tool surface.
 
+Changes from the original: the code was translated to Python, restructured
+around the OKF v0.3 model, and extended with a unified CLI, JSON vector store,
+polling watcher, capture tools and dashboard. No upstream `NOTICE` file was
+present in the source repository.
+
 ## okflint — MIT License
 
 <https://github.com/mattdav/okflint>
 Fork: <https://github.com/bramtenhove/okflint> (branch `feat/okf-0.3`)
 
-Copyright (c) Matthieu Daviaud and contributors.
+Copyright (c) 2026, Matthieu Daviaud
 
-The following modules are adapted, substantially unchanged, from okflint and
-retain its MIT license:
+The following modules are adapted from okflint and retain its MIT license. The
+full MIT text is included at `LICENSES/okflint-MIT.txt`:
 
 - `src/okfoo/scanner.py`
 - `src/okfoo/manifest.py`
@@ -36,15 +48,50 @@ retain its MIT license:
 - `src/okfoo/index.py`
 - `src/okfoo/vault.py`
 
+The adapted upstream test suite lives in `tests/upstream/` (package name
+changed from `okflint` to `okfoo`; assertions unchanged).
+
+Changes from the original: modules were renamed into the `okfoo` package and
+integrated with the shared spec model, CLI, vector index and MCP surface.
+
 ## OKF specification — v0.3
 
 <https://github.com/open-knowledge-format/open-knowledge-format>
 
-The specification text is not redistributed here; the implementation follows
-OKF v0.3 semantics. See the upstream repository for the normative document.
+The normative specification text is **not redistributed** here; the
+implementation follows OKF v0.3 semantics and links to the upstream document.
 
-## Python dependencies
+## Direct Python dependencies
 
-`okfoo` depends on `beartype` (MIT), `PyYAML` (MIT), and optionally
-`pypdf`, `python-docx`, `openpyxl`, `python-pptx`, `markdownify`,
-`sentence-transformers` and `numpy`. Each retains its own license.
+No dependency is vendored or modified. Each is installed separately and keeps
+its own license.
+
+| Package | License (SPDX) | Role |
+| --- | --- | --- |
+| `beartype` | MIT | runtime type checking |
+| `PyYAML` | MIT | frontmatter/manifest parsing |
+| `pypdf` (extra) | BSD-3-Clause | PDF import |
+| `python-docx` (extra) | MIT | DOCX import |
+| `openpyxl` (extra) | MIT | XLSX import |
+| `python-pptx` (extra) | MIT | PPTX import |
+| `markdownify` (extra) | MIT | HTML import |
+| `sentence-transformers` (extra) | Apache-2.0 | semantic embeddings |
+| `numpy` (extra) | BSD-3-Clause | numerical support |
+| `pytest`, `pytest-cov` (dev) | MIT | tests |
+| `ruff` (dev) | MIT | lint/format |
+| `mypy` (dev) | MIT | type checking |
+| `types-PyYAML` (dev) | Apache-2.0 | type stubs |
+
+Transitive dependencies (for example `torch` and `transformers` under the
+`semantic` extra) retain their own permissive licenses.
+
+## Policy statement
+
+- All adapted or reimplemented upstream code is **MIT** or **Apache-2.0**.
+- No GPL, LGPL, AGPL or SSPL source is included in this repository.
+- Runtime dependencies are MIT, BSD-3-Clause or Apache-2.0. Dev-only
+  transitive dependencies may carry other permissive or weak-copyleft licenses
+  (for example `pathspec`, MPL-2.0, via `mypy`); they are not bundled in the
+  wheel or sdist.
+- Required copyright notices and license texts are preserved in `NOTICE` and
+  `LICENSES/`.

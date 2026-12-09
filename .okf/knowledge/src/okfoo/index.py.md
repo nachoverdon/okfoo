@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/index.py
   title: src/okfoo/index.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: bd37f3457def28cffc945c7e65ace7f3173ccb6ca6a030ccf32dd1814a37d600
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: 5b7cc6e5707c1cdfec15620b9829ceb7dafd2b660d9cadab87c645bd36dd0a2c
 okf_id: okf_1b9895578484cdbaefcff0e687150fcd
 ---
 
@@ -29,23 +29,25 @@ Auto-generated concept for `src/okfoo/index.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/index.py` |
-| Bytes | 5661 |
-| Lines | 165 |
+| Bytes | 5808 |
+| Lines | 167 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `IndexEntry` | 25 |
-| function | `build_index_content` | 34 |
-| function | `generate_indexes` | 69 |
-| function | `_existing_root_header` | 150 |
+| class | `IndexEntry` | 27 |
+| function | `build_index_content` | 36 |
+| function | `generate_indexes` | 71 |
+| function | `_existing_root_header` | 152 |
 
 ## Content
 
 Excerpt of `src/okfoo/index.py` (captured at generation).
 
 ```python
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF §6 index.md generation.
 
 Pure computation only: no file is written here. ``cli.py`` owns the
@@ -163,7 +165,4 @@ def generate_indexes(manifest: Manifest) -> dict[Path, str]:
         for d in dirs:
             entries: list[IndexEntry] = []
             subdirs: list[str] = []
-
-            for child in d.iterdir():
-                if child.is_dir():
 ```

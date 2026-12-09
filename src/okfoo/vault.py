@@ -1,3 +1,5 @@
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF vault manifest loading and validation."""
 
 from __future__ import annotations

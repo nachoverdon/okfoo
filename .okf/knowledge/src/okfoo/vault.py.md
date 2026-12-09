@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/vault.py
   title: src/okfoo/vault.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 17f20ce4e39ee6eccd833bc1baf89d43ae2e552c89b07ed4e86e9ee794b8d5ee
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: e40ca018ee375ff891307d21eccc6b920fb0df37fd40e934de46dff30ca340c9
 okf_id: okf_a37163c99af36824e9599e08dbc5fef1
 ---
 
@@ -29,23 +29,25 @@ Auto-generated concept for `src/okfoo/vault.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/vault.py` |
-| Bytes | 3793 |
-| Lines | 126 |
+| Bytes | 3940 |
+| Lines | 128 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `VaultError` | 17 |
-| class | `BundleEntry` | 22 |
-| class | `VaultConfig` | 30 |
-| function | `load_vault` | 39 |
+| class | `VaultError` | 19 |
+| class | `BundleEntry` | 24 |
+| class | `VaultConfig` | 32 |
+| function | `load_vault` | 41 |
 
 ## Content
 
 Excerpt of `src/okfoo/vault.py` (captured at generation).
 
 ```python
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF vault manifest loading and validation."""
 
 from __future__ import annotations
@@ -164,6 +166,4 @@ def load_vault(path: Path) -> VaultConfig:
         manifest_path = bundle_path / raw_manifest
         if not manifest_path.exists():
             raise VaultError(f"bundles[{i}].manifest does not exist: {manifest_path}")
-
-        bundles.append(BundleEntry(path=bundle_path, manifest_path=manifest_path))
 ```

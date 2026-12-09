@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:35:34+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: f4a306787c020a2af6de937e11812f75af9e9c9995407ad82cac85de0b06eb1a
+  last_modified: '2026-12-09T22:35:34+00:00'
+x-okfoo-source-hash: 4c7db0cf84771b304c4b7dd162111bd0c14bfb77af695b7588128dfaa149604c
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `pyproject.toml`.
 | Type | Configuration |
 | Language | toml |
 | Path | `pyproject.toml` |
-| Bytes | 1902 |
-| Lines | 95 |
+| Bytes | 2595 |
+| Lines | 119 |
 
 ## Content
 
@@ -47,10 +47,13 @@ version = "0.1.0"
 description = "OKF v0.3 knowledge base generator, validator and search for Python."
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE", "ATTRIBUTION.md", "LICENSES/*"]
 requires-python = ">=3.12"
 authors = [
-  {name = "okfoo contributors"},
+  {name = "Nacho Verdon", email = "nverblaz@gmail.com"},
+]
+maintainers = [
+  {name = "Nacho Verdon", email = "nverblaz@gmail.com"},
 ]
 keywords = [
   "okf",
@@ -65,6 +68,7 @@ keywords = [
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
@@ -81,6 +85,13 @@ dependencies = [
 
 [project.scripts]
 okfoo = "okfoo.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/nachoverdon/okfoo"
+Repository = "https://github.com/nachoverdon/okfoo"
+Issues = "https://github.com/nachoverdon/okfoo/issues"
+Changelog = "https://github.com/nachoverdon/okfoo/blob/master/CHANGELOG.md"
+Documentation = "https://github.com/nachoverdon/okfoo/blob/master/docs/CLI.md"
 
 [project.optional-dependencies]
 docs = [
@@ -132,4 +143,17 @@ packages = ["src/okfoo"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "src/okfoo/py.typed" = "okfoo/py.typed"
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+  "/.okf",
+  "/.okfoo",
+  "/.github",
+  "/.ignored",
+  "/.venv",
+  "/dist",
+  "/.pytest_cache",
+  "/.mypy_cache",
+  "/.ruff_cache",
+]
 ```

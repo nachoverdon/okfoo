@@ -1,3 +1,5 @@
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """Shared Markdown file scanning primitives for OKF."""
 
 from __future__ import annotations

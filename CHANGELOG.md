@@ -59,7 +59,9 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
   `docs/PORTING.md`, `CHANGELOG.md`, `CONTRIBUTING.md` and `uv.lock`.
 - **Tests** — 500+ tests, including the adapted okflint suite that pins v0.3
   validator semantics.
-- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions, pre-commit.
+- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions (CI and
+  release via PyPI trusted publishing), pre-commit, and compliance artifacts
+  (`NOTICE`, `LICENSES/` with Apache-2.0 and okflint MIT).
 
 ### Notes
 

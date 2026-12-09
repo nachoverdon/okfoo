@@ -1,3 +1,5 @@
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF §6 index.md generation.
 
 Pure computation only: no file is written here. ``cli.py`` owns the

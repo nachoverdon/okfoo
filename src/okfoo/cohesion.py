@@ -1,3 +1,5 @@
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """Semantic cohesion scoring for markdown sections (S202 calibration core).
 
 Pure functions only: no I/O, no printing, no CLI. See scripts/calibrate_cohesion.py

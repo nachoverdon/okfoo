@@ -1,5 +1,10 @@
 # okfoo
 
+[![CI](https://github.com/nachoverdon/okfoo/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nachoverdon/okfoo/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/okfoo.svg)](https://pypi.org/project/okfoo/)
+[![Python](https://img.shields.io/pypi/pyversions/okfoo.svg)](https://pypi.org/project/okfoo/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **An OKF v0.3 knowledge base for Python: generate it from Git, validate it
 deterministically, and search it — locally.**
 
@@ -203,6 +208,7 @@ The bundle is regenerated from the tracked source tree; internal state
 
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
+- [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.

@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/audit.py
   title: src/okfoo/audit.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: f18d717f40e5aacefcd8b83e3d8fbffe45fb95ae02f3b8a0900cd7c09fbab646
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: 49cdb01775740116a68818777b4aea7ada15ff192b90f2848eeb1c6a095366ce
 okf_id: okf_b198fd7a4f07b8ccac74e6f06ab35938
 ---
 
@@ -29,25 +29,27 @@ Auto-generated concept for `src/okfoo/audit.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/audit.py` |
-| Bytes | 13017 |
-| Lines | 357 |
+| Bytes | 13164 |
+| Lines | 359 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `AuditError` | 39 |
-| class | `FileReport` | 44 |
-| function | `get_okf_status` | 61 |
-| function | `analyze_file` | 78 |
-| function | `compute_stats` | 147 |
-| function | `run_audit` | 206 |
+| class | `AuditError` | 41 |
+| class | `FileReport` | 46 |
+| function | `get_okf_status` | 63 |
+| function | `analyze_file` | 80 |
+| function | `compute_stats` | 149 |
+| function | `run_audit` | 208 |
 
 ## Content
 
 Excerpt of `src/okfoo/audit.py` (captured at generation).
 
 ```python
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """OKF bundle audit — inventory and conformance diagnostic."""
 
 from __future__ import annotations
@@ -165,7 +167,4 @@ def analyze_file(
         content = read_markdown(file_path, errors="replace")
     lines = len(content.splitlines())
     chars = len(content)
-
-    frontmatter, body = parse_frontmatter(content)
-    okf_status: OkfStatus = (
 ```

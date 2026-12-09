@@ -1,3 +1,5 @@
+# Adapted from okflint (https://github.com/mattdav/okflint).
+# Copyright (c) 2026, Matthieu Daviaud. MIT License — see LICENSES/okflint-MIT.txt.
 """Normative validation of OKF Markdown files — exit 0 if conformant, 1 otherwise."""
 
 from __future__ import annotations

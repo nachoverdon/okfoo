@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:07:45+00:00'
+  at: '2026-12-09T22:34:08+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-09T22:07:45+00:00'
-x-okfoo-source-hash: 471e2b177e7eb468117ef182c1d8081d6f48dc52352ae3c3fcc1ac1eed1d0b87
+  last_modified: '2026-12-09T22:34:08+00:00'
+x-okfoo-source-hash: eee8887304222a9e3ccc22521a7a535d7ba6ed299469eb5fcf9f454d330d34d5
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 8460 |
-| Lines | 224 |
+| Bytes | 8957 |
+| Lines | 230 |
 
 ## Content
 
@@ -38,6 +38,11 @@ Excerpt of `README.md` (captured at generation).
 
 ```markdown
 # okfoo
+
+[![CI](https://github.com/nachoverdon/okfoo/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nachoverdon/okfoo/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/okfoo.svg)](https://pypi.org/project/okfoo/)
+[![Python](https://img.shields.io/pypi/pyversions/okfoo.svg)](https://pypi.org/project/okfoo/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **An OKF v0.3 knowledge base for Python: generate it from Git, validate it
 deterministically, and search it — locally.**
@@ -152,9 +157,4 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo vector index\|status\|rebuild` | Build/inspect a vector index (`--incremental` reuses vectors). |
 | `okfoo eval --golden <file>` | Score retrieval: Recall@K, Precision, MRR, NDCG. |
 | `okfoo status` | Concept counts, types and staleness. |
-| `okfoo doctor` | Health checks: manifest, bundle, conformance, hook, index. |
-| `okfoo manifest` | Metadata-only listing, filters, `--for-path`, `--stale-refs`. |
-| `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
-| `okfoo graph` | Export the bundle graph as JSON, DOT or Mermaid. |
-| `okfoo export` | Export concepts as JSON or JSONL. |
 ```
