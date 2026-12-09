@@ -34,3 +34,16 @@ def test_doctor_reports_conformance_errors(bundle: Path) -> None:
     conformance = next(check for check in checks if check.name == "conformance")
     assert conformance.status == "fail"
     assert exit_code(checks) == 1
+
+
+def test_doctor_warns_on_older_okf_version(bundle: Path) -> None:
+    manifest = bundle / "okf-base.yaml"
+    manifest.write_text(
+        manifest.read_text(encoding="utf-8").replace(
+            'okf_version: "0.3"', 'okf_version: "0.2"'
+        ),
+        encoding="utf-8",
+    )
+    checks = run_checks(bundle, manifest=manifest, bundle=bundle)
+    version = next(check for check in checks if check.name == "okf-version")
+    assert version.status == "warn"

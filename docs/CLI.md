@@ -1,0 +1,335 @@
+# CLI reference
+
+`okfoo --help` lists every command. Global: `--version`.
+
+All commands that read a bundle accept `--bundle` (default
+`.okf/knowledge`). Most commands that touch the repository accept `--repo`
+(default `.`). Relative paths resolve against the current directory.
+
+---
+
+## Setup
+
+### `okfoo init`
+
+Create `.okf/knowledge`, a v0.3 `okf-base.yaml` and a root `index.md`.
+
+| Option | Description |
+| --- | --- |
+| `--dir DIR` | Target repository (default `.`). |
+| `--force` | Overwrite an existing manifest. |
+
+```bash
+okfoo init
+```
+
+### `okfoo sync` / `okfoo scan`
+
+Generate or update concepts from the Git tree.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository (default `.`). |
+| `--output DIR` | Bundle output (default `.okf/knowledge`). |
+| `--full` | Ignore incremental state and rescan everything. |
+| `--dry-run` | Report changes without writing. |
+| `--quiet` | Suppress the summary. |
+| `--max-files N` | Cap emitted files (default 5000). |
+| `--max-bytes N` | Per-file size cap (default 1,000,000). |
+
+### `okfoo watch`
+
+Poll the working tree and sync on change.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository (default `.`). |
+| `--output DIR` | Bundle output. |
+| `--interval SEC` | Poll interval (default 1.0). |
+| `--once` | Run a single cycle and exit (CI-friendly). |
+| `--quiet` | Suppress per-cycle output. |
+
+### `okfoo add FILES...`
+
+Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository root for bundle-relative paths. |
+| `--output DIR` | Bundle output. |
+| `--dry-run` | Convert and report without writing. |
+
+Requires `okfoo[docs]` for PDF/DOCX/XLSX/PPTX/HTML (HTML has a plain-text
+fallback). Long documents also emit `__cN` derived chunk concepts.
+
+### `okfoo prune`
+
+Remove generated concepts whose source file disappeared. Only files with
+`generated.by: okfoo/*` are candidates.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository root. |
+| `--output DIR` | Bundle output. |
+| `--dry-run` | List without deleting. |
+
+### `okfoo hook`
+
+Install or remove a Git hook.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository root. |
+| `--type post-commit\|pre-commit` | `post-commit` syncs; `pre-commit` validates. |
+| `--uninstall` | Remove an okfoo-owned hook. |
+
+---
+
+## Validation and audit
+
+### `okfoo validate` (alias `lint`)
+
+Normative v0.3 conformance gate. Exit 0 if conformant, 1 otherwise, 2 on
+manifest/configuration error.
+
+| Option | Description |
+| --- | --- |
+| `--manifest FILE` | Manifest (default `okf-base.yaml`). |
+| `--vault FILE` | `okf-vault.json` for multi-bundle mode. |
+| `--json` | Machine-readable diagnostics. |
+| `--strict` | Treat warnings as failure. |
+| `TARGETS...` | Files or directories (default: manifest roots). |
+
+```bash
+okfoo validate --manifest okf-base.yaml
+okfoo validate --strict --json
+```
+
+### `okfoo validate-manifest FILE`
+
+Validate a manifest's structure alone, without scanning a base. Exit 0 valid,
+2 invalid. `--json` for machine output.
+
+### `okfoo audit`
+
+Descriptive inventory (statistics, broken links, split candidates). Always
+exits 0.
+
+| Option | Description |
+| --- | --- |
+| `--manifest FILE` | Manifest to audit. |
+| `--bundle DIR` | Single bundle root. |
+| `--vault FILE` | `okf-vault.json` for multi-bundle mode. |
+| `--apply` | Write a dated JSON report to `.okfoo/`. |
+
+### `okfoo index`
+
+Generate OKF §8 `index.md` files. Dry-run (diff) by default.
+
+| Option | Description |
+| --- | --- |
+| `--manifest FILE` | Manifest. |
+| `--vault FILE` | Multi-bundle mode. |
+| `--apply` | Write changed indexes. |
+
+---
+
+## Search and vectors
+
+### `okfoo search QUERY`
+
+| Option | Description |
+| --- | --- |
+| `-k, --top-k N` | Number of hits (default 10). |
+| `--semantic` | Enable the semantic channel. |
+| `--lexical-weight F` | RRF weight for lexical (default 0.5). |
+| `--vector FILE` | Vector index path. |
+| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--group-by concept\|source\|folder` | Group results. |
+| `--json` | JSON output. |
+
+Without `--semantic`, search is BM25-only. With a persisted index, semantic
+search fuses the two channels; otherwise it builds an in-memory index.
+
+### `okfoo vector index|rebuild|status`
+
+| Option | Description |
+| --- | --- |
+| `--bundle DIR` | Bundle root. |
+| `--index FILE` | Index path (default `<bundle>/.okfoo/vector.json`). |
+| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--incremental` | Reuse vectors for unchanged chunks. |
+| `--json` | JSON output (status). |
+
+```bash
+okfoo vector index --embedder hash
+okfoo vector index --incremental
+okfoo vector status
+```
+
+### `okfoo eval`
+
+Score retrieval against a golden query set.
+
+| Option | Description |
+| --- | --- |
+| `--golden FILE` | Golden JSON (required). |
+| `--bundle DIR` | Bundle root. |
+| `--strategies LIST` | `lexical,semantic,hybrid` (default `lexical`). |
+| `--compare` | Shortcut for all three strategies. |
+| `--vector FILE` | Vector index path. |
+| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--json` | Full JSON report. |
+
+Golden format:
+
+```json
+{"k": 5, "cases": [{"query": "...", "expected_docs": ["path.md"]}]}
+```
+
+---
+
+## Inspection and export
+
+### `okfoo status`
+
+Concept counts by type and staleness. `--json` for machine output.
+
+### `okfoo doctor`
+
+Health checks: manifest, OKF version, bundle, conformance, Git hook, vector
+index, staleness. Exit 1 on any hard failure.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository root. |
+| `--manifest FILE` | Manifest path. |
+| `--bundle DIR` | Bundle root. |
+| `--index FILE` | Vector index path. |
+| `--json` | JSON output. |
+
+### `okfoo manifest`
+
+Metadata-only listing; never reads concept bodies.
+
+| Option | Description |
+| --- | --- |
+| `--limit N` / `--offset N` | Pagination. |
+| `--type LIST` / `--tag LIST` | Filters (within-dimension OR). |
+| `--for-path PATH` | Match `code_refs` against a repository path. |
+| `--governance LIST` | `constraint,hold,context`. |
+| `--mode summary\|hit\|full` | Progressive disclosure. |
+| `--max-tokens N` | Token budget. |
+| `--stale-refs` | Report unmatched `code_refs`. |
+| `--repo DIR` | Repository root for `--stale-refs`. |
+| `--json` | JSON output. |
+
+### `okfoo context --refs IDS`
+
+Read concepts by `okf_id`, concept ID or path (comma-separated). `--json` for
+structured output. Exit 1 when nothing matches.
+
+### `okfoo graph`
+
+Export the bundle graph.
+
+| Option | Description |
+| --- | --- |
+| `--format json\|dot\|mermaid` | Output format. |
+| `--output FILE` | Write to a file instead of stdout. |
+
+### `okfoo export`
+
+Export concepts.
+
+| Option | Description |
+| --- | --- |
+| `--format json\|jsonl` | Output format (default `jsonl`). |
+| `--output FILE` | Write to a file instead of stdout. |
+
+---
+
+## Capture
+
+### `okfoo note` / `okfoo feedback`
+
+Create a durable `Note` or `Feedback` concept under `notes/` or `feedback/`.
+Writes are idempotent and size-limited.
+
+| Option | Description |
+| --- | --- |
+| `--title TEXT` | Required title (≤256 chars). |
+| `--body TEXT` | Required body (≤64 KiB). |
+| `--key KEY` | Required idempotency key (`[A-Za-z0-9._:-]{1,128}`). |
+| `--tag TAG` | Repeatable tag. |
+| `--bundle DIR` | Bundle root. |
+
+### `okfoo log`
+
+Append a dated entry to `log.md`.
+
+| Option | Description |
+| --- | --- |
+| `--entry TEXT` | Required entry (≤4096 chars). |
+| `--key KEY` | Optional idempotency key. |
+| `--bundle DIR` | Bundle root. |
+
+---
+
+## Memory, identity and agents
+
+### `okfoo identity ensure|resolve`
+
+| Subcommand | Description |
+| --- | --- |
+| `ensure [--apply] [--json]` | Assign deterministic `okf_id` values (dry-run by default). |
+| `resolve REF [--json]` | Resolve `okf://concept/<id>` or a bare ID to a path. |
+
+### `okfoo memory queue|check|review`
+
+| Subcommand | Description |
+| --- | --- |
+| `queue` | List proposed memories, confidence-descending. |
+| `check --query TEXT [--threshold F]` | Read-only duplicate detection. |
+| `review PATH --review-action approve\|decline\|undo [--expected-state S]` | Compare-and-set transition. |
+
+### `okfoo agent plan|apply|status|remove`
+
+Install project-local MCP config for Cursor, Claude Code and Codex.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository root. |
+| `--client cursor\|claude\|codex\|all` | Repeatable; default `all`. |
+
+`plan` is read-only; `apply` is idempotent; conflicts are reported, never
+overwritten.
+
+---
+
+## Servers
+
+### `okfoo mcp`
+
+Serve the bundle over MCP on stdio.
+
+| Option | Description |
+| --- | --- |
+| `--bundle DIR` | Bundle root. |
+
+Read tools: `okfoo_status`, `okfoo_search`, `okfoo_context`, `okfoo_manifest`,
+`okfoo_validate`. Capture tools: `okfoo_note`, `okfoo_feedback`, `okfoo_log`
+(bounded, idempotent).
+
+### `okfoo dashboard`
+
+Serve a local read-only web dashboard.
+
+| Option | Description |
+| --- | --- |
+| `--bundle DIR` | Bundle root. |
+| `--host HOST` | Bind address (default `127.0.0.1`). |
+| `--port PORT` | Port (default 8765). |
+
+Endpoints: `/`, `/api/status`, `/api/concepts`, `/api/graph`,
+`/api/search?q=`.

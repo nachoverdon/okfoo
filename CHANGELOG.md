@@ -51,8 +51,11 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
 - **Dashboard (`dashboard.py`)** — local read-only web UI and JSON API.
 - **Unified CLI** with `init`, `sync`/`scan`, `add`, `prune`, `validate`/`lint`,
   `validate-manifest`, `audit`, `index`, `search`, `status`, `doctor`,
-  `manifest`, `context`, `vector`, `eval`, `mcp`, `dashboard`, `agent`, `hook`,
-  `identity` and `memory`.
+  `manifest`, `context`, `graph`, `export`, `vector`, `eval`, `mcp`,
+  `dashboard`, `agent`, `hook`, `identity`, `memory`, `note`, `feedback`,
+  `log` and `watch`. `validate --strict` promotes warnings to failure.
+- **Documentation** — `docs/CLI.md`, `docs/ARCHITECTURE.md`,
+  `docs/PORTING.md`, `CHANGELOG.md`, `CONTRIBUTING.md` and `uv.lock`.
 - **Tests** — 500+ tests, including the adapted okflint suite that pins v0.3
   validator semantics.
 - **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions, pre-commit.

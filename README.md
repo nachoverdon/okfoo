@@ -185,6 +185,14 @@ philosophy: no LLM in the engine.
 
 ---
 
+## Documentation
+
+- [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
+- [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
+- [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
+
 ## Development
 
 ```bash

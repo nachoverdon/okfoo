@@ -249,6 +249,7 @@ def _validate_full_vault(
 ) -> int:
     all_errors: list[Diagnostic] = []
     max_code = 0
+    warning_count = 0
     for bundle in vault_cfg.bundles:
         try:
             manifest = load_manifest(bundle.manifest_path)
@@ -273,6 +274,7 @@ def _validate_full_vault(
             max_code = max(max_code, 2)
             continue
         max_code = max(max_code, code)
+        warning_count += sum(1 for error in errors if error.severity == "warning")
         if args.json_output:
             all_errors.extend(errors)
         else:
@@ -292,6 +294,10 @@ def _validate_full_vault(
         )
     elif max_code == 0:
         print("✅ All files are OKF-conformant.")
+    if getattr(args, "strict", False) and max_code == 0 and warning_count:
+        if not args.json_output:
+            print(f"Strict mode: {warning_count} warning(s) treated as failure.")
+        return 1
     return max_code
 
 
@@ -334,6 +340,14 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         print(f"Manifest error: {exc}", file=sys.stderr)
         return 2
 
+    strict_failure = (
+        getattr(args, "strict", False)
+        and code == 0
+        and any(error.severity == "warning" for error in errors)
+    )
+    if strict_failure:
+        code = 1
+
     if args.json_output:
         print(
             json.dumps(
@@ -350,6 +364,8 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             errs = sum(1 for e in errors if e.severity == "error")
             warns = sum(1 for e in errors if e.severity == "warning")
             print(f"\n{errs} error(s), {warns} warning(s).")
+            if strict_failure:
+                print("Strict mode: warnings treated as failure.")
     return code
 
 
@@ -1245,6 +1261,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate.add_argument("--manifest", default=None)
     p_validate.add_argument("--vault", default=None)
     p_validate.add_argument("--json", dest="json_output", action="store_true")
+    p_validate.add_argument(
+        "--strict",
+        action="store_true",
+        help="Treat warnings as a failure (exit 1).",
+    )
     p_validate.add_argument("targets", nargs="*")
     p_validate.set_defaults(func=_cmd_validate)
 

@@ -131,3 +131,12 @@ def test_cli_watch_once(tmp_path: Path) -> None:
     (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
     assert _run(["watch", "--repo", str(tmp_path), "--once", "--quiet"]) == 0
     assert (tmp_path / ".okf" / "knowledge" / "app.py.md").exists()
+
+
+def test_cli_validate_strict(bundle: Path) -> None:
+    (bundle / "one.md").write_text(
+        "---\ntype: Note\nunknown_field: value\n---\n\nBody.\n", encoding="utf-8"
+    )
+    manifest = str(bundle / "okf-base.yaml")
+    assert _run(["validate", "--manifest", manifest, str(bundle)]) == 0
+    assert _run(["validate", "--manifest", manifest, str(bundle), "--strict"]) == 1

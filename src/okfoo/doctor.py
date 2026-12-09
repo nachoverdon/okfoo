@@ -78,6 +78,17 @@ def run_checks(
                     f"OKF {manifest_obj.resolved_okf_version} at {manifest_path}",
                 )
             )
+            if manifest_obj.resolved_okf_version == "0.3":
+                checks.append(Check("okf-version", "ok", "0.3"))
+            else:
+                checks.append(
+                    Check(
+                        "okf-version",
+                        "warn",
+                        f"manifest targets {manifest_obj.resolved_okf_version}; "
+                        "okfoo targets 0.3",
+                    )
+                )
 
     if not bundle_path.exists():
         checks.append(
