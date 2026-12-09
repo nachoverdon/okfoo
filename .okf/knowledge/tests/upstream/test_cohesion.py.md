@@ -1,0 +1,191 @@
+---
+type: Source
+title: test_cohesion.py
+description: Source file tests/upstream/test_cohesion.py (python).
+resource: /tests/upstream/test_cohesion.py
+tags:
+- python
+- source
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:04:23+00:00'
+sources:
+- id: source
+  resource: /tests/upstream/test_cohesion.py
+  title: tests/upstream/test_cohesion.py
+  last_modified: '2026-12-09T22:04:23+00:00'
+okf_id: okf_3b5bfe80b44a3262be32de1f5d414db2
+---
+
+# Overview
+
+Auto-generated concept for `tests/upstream/test_cohesion.py`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Source |
+| Language | python |
+| Path | `tests/upstream/test_cohesion.py` |
+| Bytes | 8560 |
+| Lines | 237 |
+
+## Symbols
+
+| Kind | Name | Line |
+| --- | --- | --- |
+| class | `TestTokenize` | 40 |
+| method | `TestTokenize.test_lowercases_and_splits_on_non_alnum` | 41 |
+| method | `TestTokenize.test_drops_single_characters` | 44 |
+| class | `TestSplitIntoSections` | 53 |
+| method | `TestSplitIntoSections.test_preamble_before_first_heading` | 54 |
+| method | `TestSplitIntoSections.test_splits_at_each_heading_by_default` | 61 |
+| method | `TestSplitIntoSections.test_title_levels_filters_boundaries` | 67 |
+| class | `TestMergeMicroSections` | 79 |
+| method | `TestMergeMicroSections.test_no_merge_when_all_above_floor` | 80 |
+| method | `TestMergeMicroSections.test_first_section_absorbed_into_next` | 92 |
+| method | `TestMergeMicroSections.test_middle_section_absorbed_into_previous` | 109 |
+| class | `TestComputeTfidfVectors` | 137 |
+| method | `TestComputeTfidfVectors.test_term_shared_by_every_document_gets_zero_weight` | 138 |
+| method | `TestComputeTfidfVectors.test_term_unique_to_one_document_gets_nonzero_weight` | 143 |
+| class | `TestBuildSimilarityMatrix` | 154 |
+| method | `TestBuildSimilarityMatrix.test_diagonal_is_one` | 155 |
+| method | `TestBuildSimilarityMatrix.test_identical_documents_are_maximally_similar` | 162 |
+| method | `TestBuildSimilarityMatrix.test_disjoint_documents_have_zero_similarity` | 168 |
+| class | `TestFindComponents` | 179 |
+| method | `TestFindComponents.test_linked_pair_forms_one_component` | 180 |
+| method | `TestFindComponents.test_higher_tau_splits_all_into_singletons` | 188 |
+| method | `TestFindComponents.test_all_linked_forms_single_component` | 196 |
+| class | `TestAnalyzeCohesion` | 210 |
+| method | `TestAnalyzeCohesion.test_multi_cluster_document_yields_two_components` | 211 |
+| method | `TestAnalyzeCohesion.test_single_cluster_document_yields_one_component` | 216 |
+| method | `TestAnalyzeCohesion.test_frontmatter_is_stripped_before_analysis` | 221 |
+| method | `TestAnalyzeCohesion.test_heading_inside_code_fence_is_not_a_section_boundary` | 226 |
+
+## Content
+
+Excerpt of `tests/upstream/test_cohesion.py` (captured at generation).
+
+```python
+"""Tests for the S202 semantic cohesion scoring pipeline."""
+
+from __future__ import annotations
+
+from okfoo.cohesion import (
+    Section,
+    analyze_cohesion,
+    build_similarity_matrix,
+    compute_tfidf_vectors,
+    find_components,
+    merge_micro_sections,
+    split_into_sections,
+    tokenize,
+)
+
+MULTI = (
+    "# Alpha\n\n"
+    "This paragraph discusses cooking pasta with tomato sauce and basil "
+    "leaves. The chef prepares pasta by boiling water, adding salt, and "
+    "cooking the noodles until perfectly tender for dinner tonight.\n\n"
+    "# Beta\n\n"
+    "This paragraph discusses telescopes observing distant galaxies and "
+    "stars. Astronomers use powerful telescopes to measure light from "
+    "ancient galaxies across the vast universe every single night.\n"
+)
+
+SINGLE = (
+    "# Alpha\n\n"
+    "This paragraph discusses cooking pasta with tomato sauce and basil "
+    "leaves in a warm kitchen every evening with friends and family "
+    "gathered around the table for a long dinner.\n"
+)
+
+
+# ---------------------------------------------------------------------------
+# tokenize
+# ---------------------------------------------------------------------------
+
+
+class TestTokenize:
+    def test_lowercases_and_splits_on_non_alnum(self) -> None:
+        assert tokenize("Cat, Dog! Bird?") == ["cat", "dog", "bird"]
+
+    def test_drops_single_characters(self) -> None:
+        assert tokenize("a cat I bird") == ["cat", "bird"]
+
+
+# ---------------------------------------------------------------------------
+# split_into_sections
+# ---------------------------------------------------------------------------
+
+
+class TestSplitIntoSections:
+    def test_preamble_before_first_heading(self) -> None:
+        body = "Some preamble text without heading.\n# Title\nBody content.\n"
+        sections = split_into_sections(body)
+        assert sections[0].title is None
+        assert "preamble" in sections[0].body
+        assert sections[1].title == "Title"
+
+    def test_splits_at_each_heading_by_default(self) -> None:
+        body = "# H1\nfirst\n## H2\nsecond\n"
+        sections = split_into_sections(body)
+        assert [s.title for s in sections] == [None, "H1", "H2"]
+        assert [s.level for s in sections] == [None, 1, 2]
+
+    def test_title_levels_filters_boundaries(self) -> None:
+        body = "# H1\nfirst\n## H2\nsecond\n"
+        sections = split_into_sections(body, title_levels={1})
+        assert [s.title for s in sections] == [None, "H1"]
+        assert "## H2" in sections[1].body
+
+
+# ---------------------------------------------------------------------------
+# merge_micro_sections
+# ---------------------------------------------------------------------------
+
+
+class TestMergeMicroSections:
+    def test_no_merge_when_all_above_floor(self) -> None:
+        sections = [
+            Section(
+                title=None, level=None, line=1, body="alpha beta gamma", token_count=10
+            ),
+            Section(
+                title="B", level=1, line=2, body="delta epsilon zeta", token_count=10
+            ),
+        ]
+        merged = merge_micro_sections(sections, min_tokens=5)
+        assert [s.body for s in merged] == ["alpha beta gamma", "delta epsilon zeta"]
+
+    def test_first_section_absorbed_into_next(self) -> None:
+        sections = [
+            Section(title=None, level=None, line=1, body="tiny", token_count=1),
+            Section(
+                title="B",
+                level=1,
+                line=2,
+                body="second section body text",
+                token_count=10,
+            ),
+        ]
+        merged = merge_micro_sections(sections, min_tokens=5)
+        assert len(merged) == 1
+        assert merged[0].title == "B"
+        assert "tiny" in merged[0].body
+        assert "second section body text" in merged[0].body
+
+    def test_middle_section_absorbed_into_previous(self) -> None:
+        sections = [
+            Section(
+                title="A",
+                level=1,
+                line=1,
+                body="first section body words",
+                token_count=10,
+            ),
+            Section(title="B", level=2, line=2, body="micro filler", token_count=1),
+            Section(
+                title="C",
+```

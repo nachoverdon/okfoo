@@ -22,3 +22,10 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
+
+      - id: okfoo-validate
+        name: okfoo validate
+        entry: okfoo validate --strict --manifest okf-base.yaml
+        language: system
+        pass_filenames: false
+        always_run: true

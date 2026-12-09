@@ -4,5 +4,14 @@ title: Project knowledge base
 description: Knowledge generated from the repository by okfoo.
 ---
 
-# Knowledge
-
+- [docs/](docs/index.md)
+- [examples/](examples/index.md)
+- [src/](src/index.md)
+- [tests/](tests/index.md)
+- [ATTRIBUTION.md](ATTRIBUTION.md.md) — Document file ATTRIBUTION.md (markdown).
+- [CHANGELOG.md](CHANGELOG.md.md) — Document file CHANGELOG.md (markdown).
+- [CONTRIBUTING.md](CONTRIBUTING.md.md) — Document file CONTRIBUTING.md (markdown).
+- [LICENSE](LICENSE.md) — File file LICENSE (unknown).
+- [okf-base.yaml](okf-base.yaml.md) — Configuration file okf-base.yaml (yaml).
+- [pyproject.toml](pyproject.toml.md) — Configuration file pyproject.toml (toml).
+- [README.md](README.md.md) — Document file README.md (markdown).

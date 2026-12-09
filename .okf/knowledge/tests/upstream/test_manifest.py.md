@@ -1,0 +1,241 @@
+---
+type: Source
+title: test_manifest.py
+description: Source file tests/upstream/test_manifest.py (python).
+resource: /tests/upstream/test_manifest.py
+tags:
+- python
+- source
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:04:23+00:00'
+sources:
+- id: source
+  resource: /tests/upstream/test_manifest.py
+  title: tests/upstream/test_manifest.py
+  last_modified: '2026-12-09T22:04:23+00:00'
+okf_id: okf_9e48b38dccdc5e9827444a42844cb08f
+---
+
+# Overview
+
+Auto-generated concept for `tests/upstream/test_manifest.py`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Source |
+| Language | python |
+| Path | `tests/upstream/test_manifest.py` |
+| Bytes | 22964 |
+| Lines | 579 |
+
+## Symbols
+
+| Kind | Name | Line |
+| --- | --- | --- |
+| class | `TestCoerceLevel` | 16 |
+| method | `TestCoerceLevel.test_false_becomes_off` | 17 |
+| method | `TestCoerceLevel.test_true_becomes_warn` | 20 |
+| method | `TestCoerceLevel.test_valid_string_off` | 23 |
+| method | `TestCoerceLevel.test_valid_string_warn` | 26 |
+| method | `TestCoerceLevel.test_valid_string_error` | 29 |
+| method | `TestCoerceLevel.test_invalid_value_raises` | 32 |
+| class | `TestLoadManifestErrors` | 42 |
+| method | `TestLoadManifestErrors.test_missing_file_raises` | 43 |
+| method | `TestLoadManifestErrors.test_invalid_yaml_raises` | 47 |
+| method | `TestLoadManifestErrors.test_missing_base_key_raises` | 53 |
+| method | `TestLoadManifestErrors.test_empty_roots_raises` | 59 |
+| method | `TestLoadManifestErrors.test_missing_log_in_reserved_files_raises` | 69 |
+| method | `TestLoadManifestErrors.test_required_optional_overlap_raises` | 81 |
+| method | `TestLoadManifestErrors.test_values_suffix_for_undeclared_property_raises` | 99 |
+| method | `TestLoadManifestErrors.test_invalid_hygiene_value_raises` | 118 |
+| class | `TestParseTypeConfigErrors` | 137 |
+| method | `TestParseTypeConfigErrors._write` | 138 |
+| method | `TestParseTypeConfigErrors.test_profile_not_a_mapping_raises` | 150 |
+| method | `TestParseTypeConfigErrors.test_types_not_a_mapping_raises` | 155 |
+| method | `TestParseTypeConfigErrors.test_type_config_not_a_mapping_raises` | 160 |
+| method | `TestParseTypeConfigErrors.test_required_not_a_list_raises` | 165 |
+| method | `TestParseTypeConfigErrors.test_optional_not_a_list_raises` | 172 |
+| method | `TestParseTypeConfigErrors.test_values_not_a_list_raises` | 182 |
+| method | `TestParseTypeConfigErrors.test_aliases_not_a_list_raises` | 193 |
+| class | `TestLoadManifestSuccess` | 210 |
+| method | `TestLoadManifestSuccess.test_minimal_manifest_loads` | 211 |
+| method | `TestLoadManifestSuccess.test_profile_manifest_loads` | 218 |
+| method | `TestLoadManifestSuccess.test_journal_entry_has_no_controlled_values` | 225 |
+| method | `TestLoadManifestSuccess.test_decision_controlled_values_loaded` | 234 |
+| method | `TestLoadManifestSuccess.test_decision_aliases_loaded` | 245 |
+| method | `TestLoadManifestSuccess.test_hygiene_manifest_loads` | 251 |
+| method | `TestLoadManifestSuccess.test_yaml_bool_off_coerced` | 257 |
+| method | `TestLoadManifestSuccess.test_external_refs_loaded` | 272 |
+| class | `TestLoadManifestExcludePatterns` | 292 |
+| method | `TestLoadManifestExcludePatterns._write` | 293 |
+| method | `TestLoadManifestExcludePatterns.test_exclude_patterns_loaded` | 306 |
+| method | `TestLoadManifestExcludePatterns.test_no_exclude_patterns_defaults_to_empty` | 314 |
+| method | `TestLoadManifestExcludePatterns.test_invalid_exclude_patterns_raises` | 319 |
+| method | `TestLoadManifestExcludePatterns.test_exclude_patterns_non_string_element_raises` | 324 |
+| class | `TestLoadManifestSplitConfig` | 335 |
+| method | `TestLoadManifestSplitConfig._write` | 336 |
+| method | `TestLoadManifestSplitConfig.test_absent_split_block_defaults` | 349 |
+| method | `TestLoadManifestSplitConfig.test_full_split_block_loads` | 358 |
+| method | `TestLoadManifestSplitConfig.test_split_block_without_tau_defaults_to_015` | 374 |
+| method | `TestLoadManifestSplitConfig.test_tau_zero_raises` | 380 |
+| method | `TestLoadManifestSplitConfig.test_tau_one_raises` | 385 |
+| method | `TestLoadManifestSplitConfig.test_tau_negative_raises` | 390 |
+| method | `TestLoadManifestSplitConfig.test_tau_above_one_raises` | 395 |
+| method | `TestLoadManifestSplitConfig.test_tau_non_numeric_raises` | 400 |
+| method | `TestLoadManifestSplitConfig.test_tau_bool_raises` | 405 |
+| method | `TestLoadManifestSplitConfig.test_split_not_a_mapping_raises` | 410 |
+| method | `TestLoadManifestSplitConfig.test_min_lines_negative_raises` | 415 |
+| method | `TestLoadManifestSplitConfig.test_min_lines_non_int_raises` | 420 |
+| method | `TestLoadManifestSplitConfig.test_min_lines_bool_raises` | 425 |
+| method | `TestLoadManifestSplitConfig.test_exempt_types_not_a_list_raises` | 430 |
+| method | `TestLoadManifestSplitConfig.test_exempt_types_non_string_element_raises` | 435 |
+| method | `TestLoadManifestSplitConfig.test_exempt_paths_not_a_list_raises` | 440 |
+| method | `TestLoadManifestSplitConfig.test_exempt_paths_non_string_element_raises` | 445 |
+| function | `_write_versioned_manifest` | 456 |
+| class | `TestOkfVersion` | 473 |
+| method | `TestOkfVersion.test_01_accepted_with_info_message` | 474 |
+| method | `TestOkfVersion.test_02_accepted_no_info_message` | 482 |
+| method | `TestOkfVersion.test_03_accepted_no_info_message` | 490 |
+| method | `TestOkfVersion.test_01_info_message_names_03_as_current` | 498 |
+| method | `TestOkfVersion.test_unknown_version_raises` | 504 |
+| method | `TestOkfVersion.test_absent_key_no_error_no_message` | 509 |
+| class | `TestResolvedOkfVersion` | 529 |
+| method | `TestResolvedOkfVersion.test_absent_resolves_to_02` | 530 |
+| method | `TestResolvedOkfVersion.test_01_resolves_to_01` | 545 |
+| method | `TestResolvedOkfVersion.test_02_resolves_to_02` | 549 |
+| method | `TestResolvedOkfVersion.test_03_resolves_to_03` | 553 |
+| class | `TestUntypedMarkdownLevel` | 558 |
+| method | `TestUntypedMarkdownLevel._manifest` | 559 |
+| method | `TestUntypedMarkdownLevel.test_defaults_to_warn` | 564 |
+| method | `TestUntypedMarkdownLevel.test_error_level_parsed` | 569 |
+| method | `TestUntypedMarkdownLevel.test_invalid_value_raises` | 576 |
+
+## Content
+
+Excerpt of `tests/upstream/test_manifest.py` (captured at generation).
+
+```python
+"""Tests for OKF manifest loading and validation."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from okfoo.manifest import ManifestError, RootConfig, _coerce_level, load_manifest
+
+# ---------------------------------------------------------------------------
+# _coerce_level
+# ---------------------------------------------------------------------------
+
+
+class TestCoerceLevel:
+    def test_false_becomes_off(self) -> None:
+        assert _coerce_level(False, "broken_links") == "off"
+
+    def test_true_becomes_warn(self) -> None:
+        assert _coerce_level(True, "broken_links") == "warn"
+
+    def test_valid_string_off(self) -> None:
+        assert _coerce_level("off", "split_candidates") == "off"
+
+    def test_valid_string_warn(self) -> None:
+        assert _coerce_level("warn", "split_candidates") == "warn"
+
+    def test_valid_string_error(self) -> None:
+        assert _coerce_level("error", "split_candidates") == "error"
+
+    def test_invalid_value_raises(self) -> None:
+        with pytest.raises(ManifestError, match="key"):
+            _coerce_level("invalid", "key")
+
+
+# ---------------------------------------------------------------------------
+# load_manifest — errors
+# ---------------------------------------------------------------------------
+
+
+class TestLoadManifestErrors:
+    def test_missing_file_raises(self, tmp_path: Path) -> None:
+        with pytest.raises(ManifestError, match="Cannot read"):
+            load_manifest(tmp_path / "nonexistent.yaml")
+
+    def test_invalid_yaml_raises(self, tmp_path: Path) -> None:
+        f = tmp_path / "bad.yaml"
+        f.write_text("key: [unclosed\n", encoding="utf-8")
+        with pytest.raises(ManifestError, match="Invalid YAML"):
+            load_manifest(f)
+
+    def test_missing_base_key_raises(self, tmp_path: Path) -> None:
+        f = tmp_path / "m.yaml"
+        f.write_text("okf_version: '0.1'\n", encoding="utf-8")
+        with pytest.raises(ManifestError, match="'base' absent"):
+            load_manifest(f)
+
+    def test_empty_roots_raises(self, tmp_path: Path) -> None:
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            "base:\n  roots: []\n  reserved_files:\n"
+            "    index: index.md\n    log: log.md\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ManifestError, match="roots must be a non-empty list"):
+            load_manifest(f)
+
+    def test_missing_log_in_reserved_files_raises(self, tmp_path: Path) -> None:
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ManifestError, match="'index' and 'log'"):
+            load_manifest(f)
+
+    def test_required_optional_overlap_raises(self, tmp_path: Path) -> None:
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n    log: log.md\n"
+            "profile:\n  types:\n    Decision:\n"
+            "      required: [type, statut]\n"
+            "      optional: [statut]\n"
+            "      statut_values: [Accepté]\n"
+            "      aliases: []\n"
+            "  date_fields: []\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ManifestError, match="required and optional"):
+            load_manifest(f)
+
+    def test_values_suffix_for_undeclared_property_raises(self, tmp_path: Path) -> None:
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        # "statut" is not in required nor optional — statut_values is invalid.
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n    log: log.md\n"
+            "profile:\n  types:\n    Decision:\n"
+            "      required: [type]\n"
+            "      optional: []\n"
+            "      statut_values: [Accepté]\n"
+            "      aliases: []\n"
+            "  date_fields: []\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ManifestError, match="undeclared"):
+            load_manifest(f)
+
+    def test_invalid_hygiene_value_raises(self, tmp_path: Path) -> None:
+        root = tmp_path / "root"
+        root.mkdir()
+```

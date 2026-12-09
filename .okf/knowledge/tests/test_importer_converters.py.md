@@ -1,0 +1,174 @@
+---
+type: Source
+title: test_importer_converters.py
+description: Source file tests/test_importer_converters.py (python).
+resource: /tests/test_importer_converters.py
+tags:
+- python
+- source
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:04:23+00:00'
+sources:
+- id: source
+  resource: /tests/test_importer_converters.py
+  title: tests/test_importer_converters.py
+  last_modified: '2026-12-09T22:04:23+00:00'
+okf_id: okf_209ee3930c7ab0fd1800e71e567e6a40
+---
+
+# Overview
+
+Auto-generated concept for `tests/test_importer_converters.py`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Source |
+| Language | python |
+| Path | `tests/test_importer_converters.py` |
+| Bytes | 4214 |
+| Lines | 143 |
+
+## Symbols
+
+| Kind | Name | Line |
+| --- | --- | --- |
+| function | `_fake` | 14 |
+| function | `test_convert_pdf` | 22 |
+| function | `test_convert_pdf_without_text` | 42 |
+| function | `test_convert_docx` | 54 |
+| function | `test_convert_xlsx` | 70 |
+| function | `test_convert_pptx` | 89 |
+| function | `test_convert_html_fallback` | 106 |
+| function | `test_missing_optional_dependency` | 119 |
+| function | `test_unsupported_format` | 127 |
+| function | `test_import_documents_partial_failure` | 134 |
+
+## Content
+
+Excerpt of `tests/test_importer_converters.py` (captured at generation).
+
+```python
+"""Tests for optional document converters using fake third-party modules."""
+
+from __future__ import annotations
+
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+from okfoo.importer import ImportError_, convert, import_documents
+
+
+def _fake(monkeypatch, name: str, **attrs) -> types.ModuleType:
+    module = types.ModuleType(name)
+    for key, value in attrs.items():
+        setattr(module, key, value)
+    monkeypatch.setitem(sys.modules, name, module)
+    return module
+
+
+def test_convert_pdf(tmp_path: Path, monkeypatch) -> None:
+    class Page:
+        def __init__(self, text: str) -> None:
+            self._text = text
+
+        def extract_text(self) -> str:
+            return self._text
+
+    class Reader:
+        def __init__(self, _path: str) -> None:
+            self.pages = [Page("Hello"), Page("World")]
+
+    _fake(monkeypatch, "pypdf", PdfReader=Reader)
+    path = tmp_path / "doc.pdf"
+    path.write_bytes(b"%PDF")
+    markdown, title, _ = convert(path)
+    assert "Hello" in markdown and "World" in markdown
+    assert title == "doc"
+
+
+def test_convert_pdf_without_text(tmp_path: Path, monkeypatch) -> None:
+    class Reader:
+        def __init__(self, _path: str) -> None:
+            self.pages = []
+
+    _fake(monkeypatch, "pypdf", PdfReader=Reader)
+    path = tmp_path / "empty.pdf"
+    path.write_bytes(b"%PDF")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_docx(tmp_path: Path, monkeypatch) -> None:
+    class Paragraph:
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+    class Document:
+        def __init__(self, _path: str) -> None:
+            self.paragraphs = [Paragraph("First"), Paragraph(""), Paragraph("Second")]
+
+    _fake(monkeypatch, "docx", Document=Document)
+    path = tmp_path / "doc.docx"
+    path.write_bytes(b"PK")
+    markdown, _, _ = convert(path)
+    assert "First" in markdown and "Second" in markdown
+
+
+def test_convert_xlsx(tmp_path: Path, monkeypatch) -> None:
+    class Sheet:
+        title = "Sheet1"
+
+        def iter_rows(self, values_only: bool = True):
+            assert values_only is True
+            return iter([("name", "age"), ("alice", 30)])
+
+    class Workbook:
+        worksheets = [Sheet()]
+
+    _fake(monkeypatch, "openpyxl", load_workbook=lambda *a, **k: Workbook())
+    path = tmp_path / "data.xlsx"
+    path.write_bytes(b"PK")
+    markdown, _, _ = convert(path)
+    assert "| name | age |" in markdown
+    assert "| alice | 30 |" in markdown
+
+
+def test_convert_pptx(tmp_path: Path, monkeypatch) -> None:
+    class Shape:
+        text = "Slide text"
+
+    class Slide:
+        shapes = [Shape()]
+
+    class Presentation:
+        slides = [Slide()]
+
+    _fake(monkeypatch, "pptx", Presentation=lambda *a, **k: Presentation())
+    path = tmp_path / "deck.pptx"
+    path.write_bytes(b"PK")
+    markdown, _, _ = convert(path)
+    assert "Slide text" in markdown
+
+
+def test_convert_html_fallback(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "markdownify", None)
+    path = tmp_path / "page.html"
+    path.write_text(
+        "<html><head><title>Page</title></head><body><h1>Hi</h1><p>Body</p></body></html>",
+        encoding="utf-8",
+    )
+    markdown, title, warnings = convert(path)
+    assert title == "Page"
+    assert "Hi" in markdown and "Body" in markdown
+    assert warnings
+
+
+def test_missing_optional_dependency(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "pypdf", None)
+```

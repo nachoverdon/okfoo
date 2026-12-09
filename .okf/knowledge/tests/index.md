@@ -1,0 +1,23 @@
+- [upstream/](upstream/index.md)
+- [conftest.py](conftest.py.md) — Source file tests/conftest.py (python).
+- [test_agent_dashboard.py](test_agent_dashboard.py.md) — Source file tests/test_agent_dashboard.py (python).
+- [test_capture.py](test_capture.py.md) — Source file tests/test_capture.py (python).
+- [test_cli.py](test_cli.py.md) — Source file tests/test_cli.py (python).
+- [test_cli_extra.py](test_cli_extra.py.md) — Source file tests/test_cli_extra.py (python).
+- [test_dashboard_http.py](test_dashboard_http.py.md) — Source file tests/test_dashboard_http.py (python).
+- [test_doctor.py](test_doctor.py.md) — Source file tests/test_doctor.py (python).
+- [test_embeddings.py](test_embeddings.py.md) — Source file tests/test_embeddings.py (python).
+- [test_generate.py](test_generate.py.md) — Source file tests/test_generate.py (python).
+- [test_graph_export.py](test_graph_export.py.md) — Source file tests/test_graph_export.py (python).
+- [test_identity_memory_mcp.py](test_identity_memory_mcp.py.md) — Source file tests/test_identity_memory_mcp.py (python).
+- [test_importer.py](test_importer.py.md) — Source file tests/test_importer.py (python).
+- [test_importer_converters.py](test_importer_converters.py.md) — Source file tests/test_importer_converters.py (python).
+- [test_mcp_write.py](test_mcp_write.py.md) — Source file tests/test_mcp_write.py (python).
+- [test_memory.py](test_memory.py.md) — Source file tests/test_memory.py (python).
+- [test_parser.py](test_parser.py.md) — Source file tests/test_parser.py (python).
+- [test_search.py](test_search.py.md) — Source file tests/test_search.py (python).
+- [test_spec.py](test_spec.py.md) — Source file tests/test_spec.py (python).
+- [test_tool.py](test_tool.py.md) — Source file tests/test_tool.py (python).
+- [test_validate.py](test_validate.py.md) — Source file tests/test_validate.py (python).
+- [test_vector_eval.py](test_vector_eval.py.md) — Source file tests/test_vector_eval.py (python).
+- [test_watch.py](test_watch.py.md) — Source file tests/test_watch.py (python).

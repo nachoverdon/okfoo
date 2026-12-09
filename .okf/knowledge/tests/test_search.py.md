@@ -1,0 +1,174 @@
+---
+type: Source
+title: test_search.py
+description: Source file tests/test_search.py (python).
+resource: /tests/test_search.py
+tags:
+- python
+- source
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:04:23+00:00'
+sources:
+- id: source
+  resource: /tests/test_search.py
+  title: tests/test_search.py
+  last_modified: '2026-12-09T22:04:23+00:00'
+okf_id: okf_6482ebbf4f51be31931c70c497c58ec4
+---
+
+# Overview
+
+Auto-generated concept for `tests/test_search.py`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Source |
+| Language | python |
+| Path | `tests/test_search.py` |
+| Bytes | 4131 |
+| Lines | 134 |
+
+## Symbols
+
+| Kind | Name | Line |
+| --- | --- | --- |
+| function | `_fake_sentence_transformers` | 22 |
+| function | `test_tokenize_splits_identifiers` | 48 |
+| function | `test_tokenize_cjk_bigrams` | 57 |
+| function | `test_bm25_ranks_relevant_concept` | 62 |
+| function | `test_search_returns_no_zero_score` | 71 |
+| function | `test_group_hits_by_folder` | 77 |
+| function | `test_semantic_index_ranks_by_similarity` | 90 |
+| function | `test_hybrid_search_fuses_channels` | 100 |
+| function | `test_semantic_search_unavailable` | 109 |
+| function | `test_fuse_hits_dedupes_and_labels_both` | 119 |
+
+## Content
+
+Excerpt of `tests/test_search.py` (captured at generation).
+
+```python
+"""Tests for lexical search, fusion helpers and grouping."""
+
+from __future__ import annotations
+
+import sys
+import types
+from pathlib import Path
+
+from okfoo.parser import load_bundle
+from okfoo.search import (
+    BM25Index,
+    SearchHit,
+    SemanticIndex,
+    fuse_hits,
+    group_hits,
+    search,
+    tokenize,
+)
+from okfoo.spec import concept_from_frontmatter
+
+
+def _fake_sentence_transformers(monkeypatch) -> None:
+    class Model:
+        def __init__(self, _name: str) -> None:
+            pass
+
+        def get_sentence_embedding_dimension(self) -> int:
+            return 3
+
+        def encode(self, texts, normalize_embeddings: bool = True):
+            def vector(text: str) -> list[float]:
+                lowered = text.lower()
+                if "caching" in lowered:
+                    return [1.0, 0.0, 0.0]
+                if "retry" in lowered:
+                    return [0.0, 1.0, 0.0]
+                return [0.0, 0.0, 1.0]
+
+            if isinstance(texts, str):
+                return vector(texts)
+            return [vector(text) for text in texts]
+
+    module = types.ModuleType("sentence_transformers")
+    module.SentenceTransformer = Model
+    monkeypatch.setitem(sys.modules, "sentence_transformers", module)
+
+
+def test_tokenize_splits_identifiers() -> None:
+    tokens = tokenize("okf_semantic_search camelCaseValue")
+    assert "okf" in tokens
+    assert "semantic" in tokens
+    assert "search" in tokens
+    assert "camel" in tokens
+    assert "case" in tokens
+
+
+def test_tokenize_cjk_bigrams() -> None:
+    tokens = tokenize("知识库")
+    assert tokens == ["知识", "识库"]
+
+
+def test_bm25_ranks_relevant_concept(bundle: Path) -> None:
+    concepts = load_bundle(bundle)
+    index = BM25Index.build(concepts)
+    hits = index.search("caching")
+    assert hits
+    assert hits[0].title == "One"
+    assert hits[0].score > 0
+
+
+def test_search_returns_no_zero_score(bundle: Path) -> None:
+    concepts = load_bundle(bundle)
+    hits = search(concepts, "nonexistentterm")
+    assert hits == []
+
+
+def test_group_hits_by_folder(bundle: Path) -> None:
+    (bundle / "sub").mkdir()
+    (bundle / "sub" / "three.md").write_text(
+        "---\ntype: Note\ntitle: Three\n---\n\n# Three\n\ncaching again\n",
+        encoding="utf-8",
+    )
+    concepts = load_bundle(bundle)
+    hits = search(concepts, "caching", top_k=10)
+    groups = group_hits(hits, group_by="folder")
+    assert "sub" in groups
+    assert "." in groups
+
+
+def test_semantic_index_ranks_by_similarity(bundle: Path, monkeypatch) -> None:
+    _fake_sentence_transformers(monkeypatch)
+    concepts = load_bundle(bundle)
+    index = SemanticIndex.build(concepts)
+    hits = index.search("caching", top_k=5)
+    assert hits
+    assert hits[0].title == "One"
+    assert hits[0].channel == "semantic"
+
+
+def test_hybrid_search_fuses_channels(bundle: Path, monkeypatch) -> None:
+    _fake_sentence_transformers(monkeypatch)
+    concepts = load_bundle(bundle)
+    hits = search(concepts, "caching", top_k=5, semantic=True)
+    assert hits
+    assert hits[0].title == "One"
+    assert hits[0].channel == "both"
+
+
+def test_semantic_search_unavailable(monkeypatch, bundle: Path) -> None:
+    import pytest
+
+    from okfoo.search import SemanticUnavailable
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", None)
+    with pytest.raises(SemanticUnavailable):
+        search(load_bundle(bundle), "caching", semantic=True)
+
+
+def test_fuse_hits_dedupes_and_labels_both() -> None:
+    first = concept_from_frontmatter({"type": "Note", "title": "A"})
+```

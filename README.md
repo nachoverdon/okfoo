@@ -185,6 +185,20 @@ philosophy: no LLM in the engine.
 
 ---
 
+## This repository's own bundle
+
+okfoo dogfoods itself. `okf-base.yaml` and `.okf/knowledge/` are committed,
+and CI enforces both conformance and freshness:
+
+```bash
+okfoo validate --strict --manifest okf-base.yaml
+okfoo sync --full --quiet && git diff --exit-code -- .okf/knowledge
+```
+
+The bundle is regenerated from the tracked source tree; internal state
+(`.okf/state.json`, `.okfoo/`) is ignored. Query it with `okfoo search ...`,
+`okfoo manifest`, or the MCP server.
+
 ## Documentation
 
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.

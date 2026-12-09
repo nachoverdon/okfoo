@@ -26,3 +26,11 @@ jobs:
         run: mypy src
       - name: Test
         run: pytest -q
+
+      - name: Validate knowledge bundle
+        run: okfoo validate --strict --manifest okf-base.yaml
+
+      - name: Check knowledge bundle is current
+        run: |
+          okfoo sync --full --quiet
+          git diff --exit-code -- .okf/knowledge

@@ -66,7 +66,9 @@ profile:
 
 hygiene:
   broken_links: warn
-  split_candidates: warn
+  # The self-bundle is generated file-by-file, so split analysis is not
+  # meaningful here; keep it off for the dogfood base.
+  split_candidates: off
   reserved_files: off
   unknown_fields: warn
   okf_v02_shapes: warn

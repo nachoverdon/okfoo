@@ -1,0 +1,4 @@
+- [index.md](index.md.md) — Document file tests/upstream/fixtures/base/index.md (markdown).
+- [log.md](log.md.md) — Document file tests/upstream/fixtures/base/log.md (markdown).
+- [manifest.yaml](manifest.yaml.md) — Configuration file tests/upstream/fixtures/base/manifest.yaml (yaml).
+- [note1.md](note1.md.md) — Document file tests/upstream/fixtures/base/note1.md (markdown).

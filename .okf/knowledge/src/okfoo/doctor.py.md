@@ -1,0 +1,168 @@
+---
+type: Source
+title: doctor.py
+description: Source file src/okfoo/doctor.py (python).
+resource: /src/okfoo/doctor.py
+tags:
+- python
+- source
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:04:23+00:00'
+sources:
+- id: source
+  resource: /src/okfoo/doctor.py
+  title: src/okfoo/doctor.py
+  last_modified: '2026-12-09T22:04:23+00:00'
+okf_id: okf_88c8c47c18967af329defcc4259fd764
+---
+
+# Overview
+
+Auto-generated concept for `src/okfoo/doctor.py`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Source |
+| Language | python |
+| Path | `src/okfoo/doctor.py` |
+| Bytes | 5210 |
+| Lines | 167 |
+
+## Symbols
+
+| Kind | Name | Line |
+| --- | --- | --- |
+| class | `Check` | 27 |
+| method | `Check.failed` | 35 |
+| function | `run_checks` | 41 |
+| function | `exit_code` | 162 |
+
+## Content
+
+Excerpt of `src/okfoo/doctor.py` (captured at generation).
+
+```python
+"""Health checks for an okfoo installation.
+
+An `okfoo doctor` run turns the implicit assumptions of the other commands
+into explicit, machine-readable checks: manifest, bundle, conformance, Git
+hook, vector index and staleness.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+
+from beartype import beartype
+
+from okfoo.generate import git_root
+from okfoo.manifest import ManifestError, load_manifest
+from okfoo.parser import load_bundle
+from okfoo.validate import run_validate
+from okfoo.vector import VectorIndexError
+from okfoo.vector import status as vector_status
+
+CheckStatus = Literal["ok", "warn", "fail"]
+
+
+@dataclass(frozen=True)
+class Check:
+    """One diagnostic check."""
+
+    name: str
+    status: CheckStatus
+    detail: str
+
+    @property
+    def failed(self) -> bool:
+        """Return True when the check is a hard failure."""
+        return self.status == "fail"
+
+
+@beartype
+def run_checks(
+    repo: Path,
+    *,
+    manifest: Path,
+    bundle: Path,
+    index_path: Path | None = None,
+) -> list[Check]:
+    """Run all health checks.
+
+    Args:
+        repo: Repository root.
+        manifest: Manifest path.
+        bundle: Bundle root.
+        index_path: Optional vector index path.
+
+    Returns:
+        Checks in display order.
+    """
+    checks: list[Check] = []
+    repo = repo.resolve()
+    manifest_path = manifest if manifest.is_absolute() else repo / manifest
+    bundle_path = bundle if bundle.is_absolute() else repo / bundle
+
+    if not manifest_path.exists():
+        checks.append(Check("manifest", "fail", f"missing: {manifest_path}"))
+        manifest_obj = None
+    else:
+        try:
+            manifest_obj = load_manifest(manifest_path)
+        except ManifestError as exc:
+            checks.append(Check("manifest", "fail", str(exc)))
+            manifest_obj = None
+        else:
+            checks.append(
+                Check(
+                    "manifest",
+                    "ok",
+                    f"OKF {manifest_obj.resolved_okf_version} at {manifest_path}",
+                )
+            )
+            if manifest_obj.resolved_okf_version == "0.3":
+                checks.append(Check("okf-version", "ok", "0.3"))
+            else:
+                checks.append(
+                    Check(
+                        "okf-version",
+                        "warn",
+                        f"manifest targets {manifest_obj.resolved_okf_version}; "
+                        "okfoo targets 0.3",
+                    )
+                )
+
+    if not bundle_path.exists():
+        checks.append(
+            Check("bundle", "warn", f"missing: {bundle_path} (run 'okfoo sync')")
+        )
+        concepts = []
+    else:
+        concepts = load_bundle(bundle_path)
+        if concepts:
+            checks.append(Check("bundle", "ok", f"{len(concepts)} concepts"))
+        else:
+            checks.append(Check("bundle", "warn", "no concepts yet (run 'okfoo sync')"))
+
+    if manifest_obj is not None:
+        try:
+            errors, _ = run_validate(manifest_path, [bundle_path])
+        except ManifestError as exc:
+            checks.append(Check("conformance", "fail", str(exc)))
+        else:
+            errs = [e for e in errors if e.severity == "error"]
+            warns = [e for e in errors if e.severity == "warning"]
+            if errs:
+                checks.append(
+                    Check(
+                        "conformance",
+                        "fail",
+                        f"{len(errs)} error(s), {len(warns)} warning(s)",
+                    )
+                )
+```

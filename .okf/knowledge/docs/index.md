@@ -1,0 +1,3 @@
+- [ARCHITECTURE.md](ARCHITECTURE.md.md) — Document file docs/ARCHITECTURE.md (markdown).
+- [CLI.md](CLI.md.md) — Document file docs/CLI.md (markdown).
+- [PORTING.md](PORTING.md.md) — Document file docs/PORTING.md (markdown).

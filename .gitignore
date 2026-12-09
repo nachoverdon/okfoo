@@ -18,6 +18,10 @@ venv/
 coverage.xml
 htmlcov/
 
+# okfoo internal state (the knowledge bundle itself is committed)
+.okfoo/
+.okf/state.json
+
 # Tooling / editors
 .DS_Store
 .idea/

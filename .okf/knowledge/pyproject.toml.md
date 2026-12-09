@@ -1,0 +1,134 @@
+---
+type: Configuration
+title: pyproject.toml
+description: Configuration file pyproject.toml (toml).
+resource: /pyproject.toml
+tags:
+- toml
+- configuration
+generated:
+  by: okfoo/scanner
+  at: '2026-12-09T22:04:23+00:00'
+sources:
+- id: source
+  resource: /pyproject.toml
+  title: pyproject.toml
+  last_modified: '2026-12-09T22:04:23+00:00'
+okf_id: okf_d9649bd6444a64bfd4755b3837069f49
+---
+
+# Overview
+
+Auto-generated concept for `pyproject.toml`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Configuration |
+| Language | toml |
+| Path | `pyproject.toml` |
+| Bytes | 1902 |
+| Lines | 95 |
+
+## Content
+
+Excerpt of `pyproject.toml` (captured at generation).
+
+```toml
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "okfoo"
+version = "0.1.0"
+description = "OKF v0.3 knowledge base generator, validator and search for Python."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [
+  {name = "okfoo contributors"},
+]
+keywords = [
+  "okf",
+  "open-knowledge-format",
+  "knowledge-base",
+  "generator",
+  "linter",
+  "validation",
+  "search",
+  "mcp",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Documentation",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Typing :: Typed",
+]
+dependencies = [
+  "beartype>=0.22.9",
+  "pyyaml>=6.0.3",
+]
+
+[project.scripts]
+okfoo = "okfoo.cli:main"
+
+[project.optional-dependencies]
+docs = [
+  "pypdf>=5.0",
+  "python-docx>=1.1",
+  "openpyxl>=3.1",
+  "python-pptx>=0.6",
+  "markdownify>=0.13",
+]
+semantic = [
+  "numpy>=1.26",
+  "sentence-transformers>=3.0",
+]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=7.0",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "types-PyYAML>=6.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+indent-width = 4
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = false
+ignore_missing_imports = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/okfoo"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/okfoo/py.typed" = "okfoo/py.typed"
+```
