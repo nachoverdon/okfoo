@@ -1,0 +1,117 @@
+"""Tests for Git-driven generation."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+from okfoo.generate import (
+    classify,
+    generate,
+    git_head,
+    install_hook,
+    prune_orphans,
+    scan_files,
+    uninstall_hook,
+)
+from okfoo.parser import load_bundle
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(repo), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def _init_repo(path: Path) -> None:
+    _git(path, "init", "-q")
+    _git(path, "config", "user.name", "test")
+    _git(path, "config", "user.email", "test@example.com")
+
+
+def test_classify() -> None:
+    assert classify(Path("a.py")) == ("Source", "python")
+    assert classify(Path("a.md")) == ("Document", "markdown")
+    assert classify(Path("a.unknown")) == ("File", "unknown")
+
+
+def test_scan_files_respects_excludes(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "node_modules").mkdir()
+    (tmp_path / "node_modules" / "dep.js").write_text("var x;\n", encoding="utf-8")
+    (tmp_path / "image.png").write_bytes(b"\x89PNG")
+    sources, _ = scan_files(tmp_path)
+    assert {s.relative.as_posix() for s in sources} == {"src/app.py"}
+
+
+def test_generate_creates_concepts(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    (tmp_path / "doc.md").write_text("# Doc\n\nCaching notes.\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(tmp_path, output=Path(".okf/knowledge"))
+    assert len(report.written) == 2
+    concepts = load_bundle(tmp_path / ".okf" / "knowledge")
+    assert {c.title for c in concepts} == {"app.py", "doc.md"}
+    assert any("retry" in c.body for c in concepts)
+
+
+def test_generate_is_incremental_and_prunes(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(tmp_path, output=Path(".okf/knowledge"))
+
+    (tmp_path / "b.py").write_text("y = 2\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "add b")
+    report = generate(tmp_path, output=Path(".okf/knowledge"))
+    assert any(p.name == "b.py.md" for p in report.written)
+    assert not any(p.name == "a.py.md" for p in report.written)
+
+    (tmp_path / "b.py").unlink()
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "remove b")
+    report = generate(tmp_path, output=Path(".okf/knowledge"))
+    assert any(p.name == "b.py.md" for p in report.pruned)
+
+
+def test_prune_orphans_only_touches_generated(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    generated = bundle / "gone.md"
+    generated.write_text(
+        "---\ntype: Source\nresource: /missing.py\ngenerated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
+        encoding="utf-8",
+    )
+    authored = bundle / "keep.md"
+    authored.write_text("---\ntype: Note\n---\n\nkeep\n", encoding="utf-8")
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert generated in removed
+    assert not generated.exists()
+    assert authored.exists()
+
+
+def test_git_hook_install_uninstall(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    hook = install_hook(tmp_path)
+    assert hook.exists()
+    assert "okfoo sync" in hook.read_text(encoding="utf-8")
+    assert uninstall_hook(tmp_path)
+    assert not hook.exists()
+
+
+def test_git_head(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "a.txt").write_text("x", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    head = git_head(tmp_path)
+    assert head is not None and len(head) == 40
