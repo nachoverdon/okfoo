@@ -18,7 +18,11 @@ from typing import Any
 from beartype import beartype
 
 from okfoo import __version__
+from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
+from okfoo.dashboard import serve as serve_dashboard
+from okfoo.embeddings import Embedder, get_embedder
+from okfoo.eval import GoldenSet, evaluate
 from okfoo.generate import (
     DEFAULT_OUTPUT,
     generate,
@@ -35,10 +39,17 @@ from okfoo.mcp import serve
 from okfoo.memory import MemoryError_, review, review_queue
 from okfoo.parser import load_bundle
 from okfoo.scanner import build_file_index
-from okfoo.search import SemanticUnavailable, group_hits
+from okfoo.search import BM25Index, SemanticUnavailable, fuse_hits, group_hits
 from okfoo.search import search as search_concepts
 from okfoo.validate import run_validate
 from okfoo.vault import VaultError, load_vault
+from okfoo.vector import (
+    VectorIndexError,
+    VectorStore,
+    build_and_save,
+    search_hits,
+)
+from okfoo.vector import status as vector_status
 
 DEFAULT_MANIFEST = Path("okf-base.yaml")
 
@@ -454,19 +465,52 @@ def _cmd_prune(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 
 
+def _default_index_path(bundle: Path, explicit: str | None) -> Path:
+    return Path(explicit) if explicit else bundle / ".okfoo" / "vector.json"
+
+
+def _embedder_for_store(store: VectorStore, preferred: str) -> Embedder:
+    if preferred != "auto":
+        return get_embedder(preferred)
+    if store.embedder_name.startswith("hash"):
+        return get_embedder("hash")
+    return get_embedder("minilm", model_name=store.embedder_name)
+
+
 def _cmd_search(args: argparse.Namespace) -> int:
     bundle = Path(args.bundle).resolve()
     concepts = load_bundle(bundle)
+    index_path = _default_index_path(bundle, getattr(args, "vector", None))
+    preferred = getattr(args, "embedder", "auto")
+
     try:
-        hits = search_concepts(
-            concepts,
-            args.query,
-            top_k=args.top_k,
-            semantic=args.semantic,
-            lexical_weight=args.lexical_weight,
-            semantic_weight=1.0 - args.lexical_weight,
-        )
-    except SemanticUnavailable as exc:
+        if args.semantic and index_path.exists():
+            store = VectorStore.load(index_path)
+            embedder = _embedder_for_store(store, preferred)
+            by_id = {c.concept_id: c for c in concepts if c.concept_id}
+            lexical_hits = BM25Index.build(concepts).search(
+                args.query, top_k=max(args.top_k * 4, 20)
+            )
+            semantic_hits = search_hits(
+                store, embedder, args.query, by_id, top_k=max(args.top_k * 4, 20)
+            )
+            hits = fuse_hits(
+                lexical_hits,
+                semantic_hits,
+                lexical_weight=args.lexical_weight,
+                semantic_weight=1.0 - args.lexical_weight,
+                top_k=args.top_k,
+            )
+        else:
+            hits = search_concepts(
+                concepts,
+                args.query,
+                top_k=args.top_k,
+                semantic=args.semantic,
+                lexical_weight=args.lexical_weight,
+                semantic_weight=1.0 - args.lexical_weight,
+            )
+    except (SemanticUnavailable, VectorIndexError, ImportError) as exc:
         print(f"Semantic search unavailable: {exc}", file=sys.stderr)
         return 1
 
@@ -622,6 +666,146 @@ def _cmd_hook(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Vector / eval / agent / dashboard
+# ---------------------------------------------------------------------------
+
+
+def _cmd_vector(args: argparse.Namespace) -> int:
+    bundle = Path(args.bundle).resolve()
+    index_path = _default_index_path(bundle, args.index)
+
+    if args.action == "status":
+        try:
+            info = vector_status(index_path)
+        except VectorIndexError as exc:
+            print(f"Vector index unavailable: {exc}", file=sys.stderr)
+            return 1
+        if args.json_output:
+            print(json.dumps(info, indent=2, ensure_ascii=False))
+        else:
+            print(f"Index: {info['path']}")
+            print(f"Format: v{info['format_version']}  Embedder: {info['embedder']}")
+            print(f"Dimension: {info['dimension']}")
+            print(f"Chunks: {info['chunks']}  Concepts: {info['concepts']}")
+            print(f"Built: {info['built_at']}")
+        return 0
+
+    concepts = load_bundle(bundle)
+    try:
+        embedder = get_embedder(args.embedder)
+    except ImportError as exc:
+        print(f"Embedder unavailable: {exc}", file=sys.stderr)
+        return 1
+    store = build_and_save(concepts, embedder, index_path)
+    print(
+        f"Indexed {store.size} chunks from {len(concepts)} concepts "
+        f"with {store.embedder_name} → {index_path}"
+    )
+    return 0
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    bundle = Path(args.bundle).resolve()
+    concepts = load_bundle(bundle)
+    try:
+        golden = GoldenSet.load(Path(args.golden))
+    except (OSError, ValueError) as exc:
+        print(f"Golden set error: {exc}", file=sys.stderr)
+        return 1
+
+    strategies = tuple(
+        part.strip() for part in args.strategies.split(",") if part.strip()
+    )
+    if getattr(args, "compare", False):
+        strategies = ("lexical", "semantic", "hybrid")
+    if not strategies:
+        print("No strategies selected.", file=sys.stderr)
+        return 1
+    if any(s not in {"lexical", "semantic", "hybrid"} for s in strategies):
+        print("Strategies must be lexical, semantic or hybrid.", file=sys.stderr)
+        return 1
+
+    store: VectorStore | None = None
+    embedder: Embedder | None = None
+    index_path = _default_index_path(bundle, args.vector)
+    if any(s in {"semantic", "hybrid"} for s in strategies):
+        if index_path.exists():
+            try:
+                store = VectorStore.load(index_path)
+                embedder = _embedder_for_store(store, args.embedder)
+            except (VectorIndexError, ImportError) as exc:
+                print(f"Vector index unavailable: {exc}", file=sys.stderr)
+                return 1
+        else:
+            print(
+                f"Warning: no vector index at {index_path}; "
+                "semantic/hybrid will build an in-memory index.",
+                file=sys.stderr,
+            )
+
+    try:
+        reports = evaluate(
+            concepts, golden, strategies=strategies, store=store, embedder=embedder
+        )
+    except (SemanticUnavailable, ImportError) as exc:
+        print(f"Evaluation failed: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json_output:
+        print(
+            json.dumps(
+                [report.to_dict() for report in reports], indent=2, ensure_ascii=False
+            )
+        )
+        return 0
+    for report in reports:
+        agg = report.aggregate
+        positive = report.aggregate_positive
+        print(
+            f"{report.strategy:<9} Recall@{report.k}={agg.recall:.4f}  "
+            f"Precision={agg.precision:.4f}  MRR={agg.mrr:.4f}  "
+            f"NDCG={agg.ndcg:.4f}  (n={agg.cases}, "
+            f"positive Recall={positive.recall:.4f})"
+        )
+    return 0
+
+
+def _cmd_agent(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    requested = args.client or ["all"]
+    if "all" in requested:
+        clients = agent_mod.ALL_CLIENTS
+    else:
+        clients = tuple(dict.fromkeys(requested))
+    try:
+        if args.action == "plan":
+            actions = agent_mod.plan(repo, clients)
+        elif args.action == "apply":
+            actions = agent_mod.apply(repo, clients)
+        elif args.action == "status":
+            actions = agent_mod.status(repo, clients)
+        else:
+            actions = agent_mod.remove(repo, clients)
+    except ValueError as exc:
+        print(f"Agent error: {exc}", file=sys.stderr)
+        return 2
+
+    for action in actions:
+        try:
+            shown = action.path.relative_to(repo)
+        except ValueError:
+            shown = action.path
+        suffix = f"  ({action.reason})" if action.reason else ""
+        print(f"{action.action:<8} {action.client:<7} {shown}{suffix}")
+    return 1 if any(a.action == "conflict" for a in actions) else 0
+
+
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    serve_dashboard(Path(args.bundle).resolve(), host=args.host, port=args.port)
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
 
@@ -714,6 +898,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("--semantic", action="store_true")
     p_search.add_argument("--lexical-weight", type=float, default=0.5)
     p_search.add_argument(
+        "--vector",
+        default=None,
+        help="Vector index path (default: <bundle>/.okfoo/vector.json).",
+    )
+    p_search.add_argument(
+        "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+    )
+    p_search.add_argument(
         "--group-by", choices=["concept", "source", "folder"], default=None
     )
     p_search.add_argument("--json", dest="json_output", action="store_true")
@@ -767,6 +959,68 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_review.add_argument("--expected-state", dest="expected_state", default=None)
     p_review.set_defaults(func=_cmd_memory)
+
+    p_vector = subparsers.add_parser(
+        "vector", help="Build or inspect a persistent vector index."
+    )
+    vector_sub = p_vector.add_subparsers(dest="action", required=True)
+    for vector_action in ("index", "rebuild", "status"):
+        p_v = vector_sub.add_parser(vector_action)
+        p_v.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+        p_v.add_argument(
+            "--index",
+            default=None,
+            help="Index path (default: <bundle>/.okfoo/vector.json).",
+        )
+        p_v.add_argument(
+            "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+        )
+        p_v.add_argument("--json", dest="json_output", action="store_true")
+        p_v.set_defaults(func=_cmd_vector)
+
+    p_eval = subparsers.add_parser(
+        "eval", help="Score retrieval against a golden query set."
+    )
+    p_eval.add_argument("--golden", required=True)
+    p_eval.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_eval.add_argument(
+        "--strategies",
+        default="lexical",
+        help="Comma-separated: lexical, semantic, hybrid.",
+    )
+    p_eval.add_argument(
+        "--compare", action="store_true", help="Compare lexical, semantic and hybrid."
+    )
+    p_eval.add_argument("--vector", default=None)
+    p_eval.add_argument(
+        "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+    )
+    p_eval.add_argument("--json", dest="json_output", action="store_true")
+    p_eval.set_defaults(func=_cmd_eval)
+
+    p_agent = subparsers.add_parser(
+        "agent", help="Install project-local MCP config for agents."
+    )
+    agent_sub = p_agent.add_subparsers(dest="action", required=True)
+    for agent_action in ("plan", "apply", "status", "remove"):
+        p_a = agent_sub.add_parser(agent_action)
+        p_a.add_argument("--repo", default=".")
+        p_a.add_argument(
+            "--client",
+            action="append",
+            choices=["cursor", "claude", "codex", "all"],
+            default=None,
+            help="Client(s) to configure; may be repeated. Default: all.",
+        )
+        p_a.set_defaults(func=_cmd_agent)
+
+    p_dashboard = subparsers.add_parser(
+        "dashboard", help="Serve a read-only web dashboard."
+    )
+    p_dashboard.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_dashboard.add_argument("--host", default="127.0.0.1")
+    p_dashboard.add_argument("--port", type=int, default=8765)
+    p_dashboard.set_defaults(func=_cmd_dashboard)
 
     return parser
 

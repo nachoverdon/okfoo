@@ -390,13 +390,13 @@ def search(
 
     semantic_index = SemanticIndex.build(materialized, model_name=model_name)
     semantic_hits = semantic_index.search(query, top_k=max(top_k * 4, 20))
-    fused = _rrf(
+    return fuse_hits(
         lexical_hits,
         semantic_hits,
         lexical_weight=lexical_weight,
         semantic_weight=semantic_weight,
+        top_k=top_k,
     )
-    return _dedupe_by_concept(fused)[:top_k]
 
 
 @beartype
@@ -410,6 +410,25 @@ def _dedupe_by_concept(hits: list[SearchHit]) -> list[SearchHit]:
         seen.add(key)
         result.append(hit)
     return result
+
+
+@beartype
+def fuse_hits(
+    lexical: list[SearchHit],
+    semantic: list[SearchHit],
+    *,
+    lexical_weight: float = DEFAULT_LEXICAL_WEIGHT,
+    semantic_weight: float = DEFAULT_SEMANTIC_WEIGHT,
+    top_k: int = 10,
+) -> list[SearchHit]:
+    """Fuse lexical and semantic hits with weighted RRF and dedupe by concept."""
+    fused = _rrf(
+        lexical,
+        semantic,
+        lexical_weight=lexical_weight,
+        semantic_weight=semantic_weight,
+    )
+    return _dedupe_by_concept(fused)[:top_k]
 
 
 # ---------------------------------------------------------------------------

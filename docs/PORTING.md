@@ -56,3 +56,22 @@ attributed) as the correctness core.
 - okflint modules (`scanner`, `manifest`, `validate`, `audit`, `cohesion`,
   `index`, `vault`) were **adapted** with the package rename and retain their
   MIT license; see `ATTRIBUTION.md`.
+
+## Parity status
+
+| okf feature | okfoo status |
+| --- | --- |
+| Git scan + incremental sync + hook | Ported (`generate.py`) |
+| Document import + derived chunks | Ported (`importer.py`) |
+| Lexical + semantic + RRF search | Ported (`search.py`) |
+| Persistent vector index | Ported, JSON/exact-scan (`vector.py`) |
+| Eval (Recall/Precision/MRR/NDCG) | Ported (`eval.py`) |
+| Stable identity | Ported (`identity.py`) |
+| Temporal memory + review | Ported (`memory.py`) |
+| MCP tool server | Ported, read-only (`mcp.py`) |
+| Agent config (Cursor/Claude/Codex) | Ported (`agent.py`) |
+| Dashboard | Ported, read-only (`dashboard.py`) |
+| HNSW approximate index | Deliberately replaced by exact scan (deterministic, no C extension) |
+| Native ONNX asset pipeline | Replaced by optional `sentence-transformers` / hash fallback |
+| Go-only eval traps / stress harness | Not ported (Go-specific) |
+

@@ -70,6 +70,21 @@ Serve it to an agent over MCP:
 okfoo mcp --bundle .okf/knowledge
 ```
 
+Build a persistent vector index and evaluate retrieval:
+
+```bash
+okfoo vector index                 # MiniLM when installed, hash fallback
+okfoo search "retry logic" --semantic
+okfoo eval --golden golden.json --compare
+```
+
+Install agent config and open the dashboard:
+
+```bash
+okfoo agent apply                  # Cursor + Claude Code + Codex
+okfoo dashboard --port 8765        # http://127.0.0.1:8765
+```
+
 ---
 
 ## Commands
@@ -85,8 +100,12 @@ okfoo mcp --bundle .okf/knowledge
 | `okfoo audit` | Inventory and descriptive diagnostics (always exit 0). |
 | `okfoo index` | Generate OKF §8 `index.md` files (dry-run by default). |
 | `okfoo search <q>` | BM25 search, `--semantic` for hybrid RRF, `--group-by`. |
+| `okfoo vector index\|status\|rebuild` | Build/inspect a persistent vector index. |
+| `okfoo eval --golden <file>` | Score retrieval: Recall@K, Precision, MRR, NDCG. |
 | `okfoo status` | Concept counts, types and staleness. |
 | `okfoo mcp` | Read-only MCP server over stdio. |
+| `okfoo dashboard` | Local read-only web dashboard + JSON API. |
+| `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
 | `okfoo hook` | Install/remove a Git hook. |
 | `okfoo identity ensure\|resolve` | Stable `okf_id` migration and resolution. |
 | `okfoo memory queue\|review` | Temporal-memory review workflow. |
@@ -132,8 +151,13 @@ src/okfoo/
 ├── generate.py   # Git scan → concepts, incremental state, hook
 ├── importer.py   # document → Markdown, heading-aware chunks
 ├── search.py     # BM25, optional semantic, weighted RRF, grouping
+├── embeddings.py # MiniLM (optional) + deterministic hashing fallback
+├── vector.py     # persistent JSON vector index + exact cosine search
+├── eval.py       # Recall@K, Precision, MRR, NDCG evaluation
 ├── identity.py   # stable okf_id migration/resolution
 ├── memory.py     # temporal memory + review
+├── agent.py      # Cursor/Claude/Codex project config
+├── dashboard.py  # read-only web dashboard + JSON API
 └── mcp.py        # stdio JSON-RPC MCP server
 ```
 

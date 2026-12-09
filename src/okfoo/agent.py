@@ -1,0 +1,348 @@
+"""Project-scoped agent integration (ported from okf ``agent``).
+
+Installs deterministic, project-local configuration for Cursor, Claude Code and
+Codex so their MCP clients can talk to ``okfoo mcp``. Ownership is explicit:
+every managed file or block carries a non-secret marker, unknown keys and
+comments are preserved, and an unowned conflict is reported instead of being
+overwritten (there is no ``--force``).
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+
+from beartype import beartype
+
+Client = Literal["cursor", "claude", "codex"]
+Clients = tuple[Client, ...]
+ActionKind = Literal["create", "update", "noop", "conflict", "remove"]
+
+MARKER = "agentconfig-v1"
+JSON_MARKER_KEY = "x-okfoo-managed"
+MD_MARKER = f"<!-- OKFOO_MANAGED={MARKER} -->"
+BLOCK_BEGIN = f"<!-- OKFOO_MANAGED:BEGIN {MARKER} -->"
+BLOCK_END = "<!-- OKFOO_MANAGED:END -->"
+TOML_BLOCK_BEGIN = f"# OKFOO_MANAGED:BEGIN {MARKER}"
+TOML_BLOCK_END = "# OKFOO_MANAGED:END"
+
+ALL_CLIENTS: Clients = ("cursor", "claude", "codex")
+
+_SERVER_ARGS = ["mcp", "--bundle", ".okf/knowledge"]
+
+
+@dataclass(frozen=True)
+class Action:
+    """A planned file action."""
+
+    client: Client
+    path: Path
+    action: ActionKind
+    content: str | None = None
+    reason: str = ""
+
+
+def _server_entry() -> dict[str, object]:
+    return {"command": "okfoo", "args": list(_SERVER_ARGS)}
+
+
+def _json_payload() -> dict[str, object]:
+    return {
+        JSON_MARKER_KEY: MARKER,
+        "mcpServers": {"okfoo": _server_entry()},
+    }
+
+
+def _skill_markdown() -> str:
+    return (
+        f"{MD_MARKER}\n"
+        "# okfoo knowledge base\n\n"
+        "Use the `okfoo` MCP server to consult this repository's OKF bundle.\n\n"
+        "1. Call `okfoo_status` to confirm the bundle is present.\n"
+        "2. Call `okfoo_search` before answering questions about the project.\n"
+        "3. Call `okfoo_context` to read a concept in full.\n"
+        "4. Call `okfoo_validate` before proposing knowledge changes.\n"
+    )
+
+
+def _rules_markdown() -> str:
+    return (
+        f"{MD_MARKER}\n"
+        "# okfoo rules\n\n"
+        "- Prefer `okfoo_search` over guessing about this codebase.\n"
+        "- Cite concept paths returned by the MCP tools.\n"
+        "- Never mutate the bundle over MCP; use the `okfoo` CLI.\n"
+    )
+
+
+def _codex_config() -> str:
+    return (
+        f"{TOML_BLOCK_BEGIN}\n"
+        "[mcp_servers.okfoo]\n"
+        'command = "okfoo"\n'
+        f"args = {json.dumps(_SERVER_ARGS)}\n"
+        f"{TOML_BLOCK_END}\n"
+    )
+
+
+def _agents_block() -> str:
+    return (
+        f"{BLOCK_BEGIN}\n"
+        "## okfoo\n\n"
+        "This repository has an OKF v0.3 knowledge bundle at `.okf/knowledge`.\n"
+        "Use the `okfoo` MCP server (`okfoo_search`, `okfoo_context`,\n"
+        "`okfoo_validate`) before answering questions about the project.\n"
+        f"{BLOCK_END}\n"
+    )
+
+
+@beartype
+def _plan_json(path: Path, client: Client) -> Action:
+    if not path.exists():
+        return Action(
+            client, path, "create", json.dumps(_json_payload(), indent=2) + "\n"
+        )
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return Action(client, path, "conflict", reason=f"invalid JSON: {exc}")
+    if not isinstance(existing, dict):
+        return Action(
+            client, path, "conflict", reason="top-level JSON is not an object"
+        )
+    owned = existing.get(JSON_MARKER_KEY) == MARKER
+    servers = existing.get("mcpServers")
+    if servers is not None and not isinstance(servers, dict):
+        return Action(client, path, "conflict", reason="mcpServers is not an object")
+    servers = dict(servers) if isinstance(servers, dict) else {}
+    current = servers.get("okfoo")
+    if current is not None and current != _server_entry():
+        if not owned:
+            return Action(
+                client, path, "conflict", reason="mcpServers.okfoo is owned elsewhere"
+            )
+    servers["okfoo"] = _server_entry()
+    merged = dict(existing)
+    merged[JSON_MARKER_KEY] = MARKER
+    merged["mcpServers"] = servers
+    content = json.dumps(merged, indent=2, sort_keys=False) + "\n"
+    action: ActionKind = (
+        "noop" if content == path.read_text(encoding="utf-8") else "update"
+    )
+    return Action(client, path, action, content)
+
+
+@beartype
+def _plan_markdown(path: Path, client: Client, content: str, reason: str) -> Action:
+    if not path.exists():
+        return Action(client, path, "create", content, reason=reason)
+    existing = path.read_text(encoding="utf-8")
+    if MD_MARKER not in existing:
+        return Action(
+            client, path, "conflict", reason=f"{path.name} exists and is not managed"
+        )
+    action: ActionKind = "noop" if existing == content else "update"
+    return Action(client, path, action, content, reason=reason)
+
+
+@beartype
+def _plan_block(
+    path: Path,
+    client: Client,
+    block: str,
+    begin: str,
+    end: str,
+    *,
+    reason: str = "",
+) -> Action:
+    """Plan a marker-delimited block inside a possibly shared text file."""
+    if not path.exists():
+        return Action(client, path, "create", block, reason=reason)
+    existing = path.read_text(encoding="utf-8")
+    if begin in existing and end in existing:
+        start = existing.index(begin)
+        stop = existing.index(end) + len(end)
+        updated = existing[:start] + block.rstrip("\n") + existing[stop:]
+        if not updated.endswith("\n"):
+            updated += "\n"
+    elif begin in existing or end in existing:
+        return Action(client, path, "conflict", reason="unbalanced managed block")
+    else:
+        separator = "" if existing.endswith("\n\n") or not existing else "\n"
+        updated = existing + separator + block
+    action: ActionKind = "noop" if updated == existing else "update"
+    return Action(client, path, action, updated, reason=reason)
+
+
+@beartype
+def _plan_codex(path: Path) -> Action:
+    return _plan_block(path, "codex", _codex_config(), TOML_BLOCK_BEGIN, TOML_BLOCK_END)
+
+
+@beartype
+def _plan_agents_md(path: Path) -> Action:
+    return _plan_block(path, "codex", _agents_block(), BLOCK_BEGIN, BLOCK_END)
+
+
+@beartype
+def plan(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
+    """Build a read-only plan for the requested clients.
+
+    Args:
+        repo: Repository root.
+        clients: Clients to configure.
+
+    Returns:
+        Planned actions, including conflicts. Nothing is written.
+    """
+    repo = repo.resolve()
+    actions: list[Action] = []
+    for client in clients:
+        if client == "cursor":
+            actions.append(_plan_json(repo / ".cursor" / "mcp.json", "cursor"))
+            actions.append(
+                _plan_markdown(
+                    repo / ".cursor" / "rules" / "okfoo.md",
+                    "cursor",
+                    _rules_markdown(),
+                    "Cursor project rule",
+                )
+            )
+        elif client == "claude":
+            actions.append(_plan_json(repo / ".mcp.json", "claude"))
+            actions.append(
+                _plan_markdown(
+                    repo / ".claude" / "skills" / "okfoo" / "SKILL.md",
+                    "claude",
+                    _skill_markdown(),
+                    "Claude Code skill",
+                )
+            )
+        elif client == "codex":
+            actions.append(_plan_codex(repo / ".codex" / "config.toml"))
+            actions.append(_plan_agents_md(repo / "AGENTS.md"))
+        else:
+            raise ValueError(f"unknown client {client!r}")
+    return actions
+
+
+@beartype
+def apply(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
+    """Apply non-conflicting actions. Idempotent: a second run is all no-ops.
+
+    Args:
+        repo: Repository root.
+        clients: Clients to configure.
+
+    Returns:
+        The applied plan; conflicting actions are left byte-identical.
+    """
+    actions = plan(repo, clients)
+    for action in actions:
+        if action.action in {"create", "update"} and action.content is not None:
+            action.path.parent.mkdir(parents=True, exist_ok=True)
+            action.path.write_text(action.content, encoding="utf-8")
+    return actions
+
+
+@beartype
+def remove(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
+    """Remove managed configuration, leaving unowned files untouched."""
+    repo = repo.resolve()
+    removed: list[Action] = []
+    for client in clients:
+        if client == "cursor":
+            removed.append(_remove_json(repo / ".cursor" / "mcp.json", "cursor"))
+            removed.append(
+                _remove_markdown(repo / ".cursor" / "rules" / "okfoo.md", "cursor")
+            )
+        elif client == "claude":
+            removed.append(_remove_json(repo / ".mcp.json", "claude"))
+            removed.append(
+                _remove_markdown(
+                    repo / ".claude" / "skills" / "okfoo" / "SKILL.md", "claude"
+                )
+            )
+        elif client == "codex":
+            removed.append(
+                _remove_block(
+                    repo / ".codex" / "config.toml",
+                    "codex",
+                    TOML_BLOCK_BEGIN,
+                    TOML_BLOCK_END,
+                )
+            )
+            removed.append(
+                _remove_block(repo / "AGENTS.md", "codex", BLOCK_BEGIN, BLOCK_END)
+            )
+    return removed
+
+
+@beartype
+def _remove_json(path: Path, client: Client) -> Action:
+    if not path.exists():
+        return Action(client, path, "noop", reason="absent")
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return Action(client, path, "noop", reason="unreadable, left untouched")
+    if not isinstance(existing, dict) or existing.get(JSON_MARKER_KEY) != MARKER:
+        return Action(client, path, "noop", reason="not managed")
+    servers = existing.get("mcpServers")
+    if isinstance(servers, dict):
+        servers.pop("okfoo", None)
+    existing.pop(JSON_MARKER_KEY, None)
+    if isinstance(servers, dict) and not servers and set(existing) == {"mcpServers"}:
+        path.unlink()
+        return Action(client, path, "remove")
+    path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+    return Action(client, path, "remove")
+
+
+@beartype
+def _remove_markdown(path: Path, client: Client) -> Action:
+    if not path.exists():
+        return Action(client, path, "noop", reason="absent")
+    existing = path.read_text(encoding="utf-8")
+    if MD_MARKER not in existing:
+        return Action(client, path, "noop", reason="not managed")
+    path.unlink()
+    return Action(client, path, "remove")
+
+
+@beartype
+def _remove_block(path: Path, client: Client, begin: str, end: str) -> Action:
+    if not path.exists():
+        return Action(client, path, "noop", reason="absent")
+    existing = path.read_text(encoding="utf-8")
+    if begin not in existing or end not in existing:
+        return Action(client, path, "noop", reason="no managed block")
+    start = existing.index(begin)
+    stop = existing.index(end) + len(end)
+    updated = (existing[:start] + existing[stop:]).strip()
+    if updated:
+        path.write_text(updated + "\n", encoding="utf-8")
+    else:
+        path.unlink()
+    return Action(client, path, "remove")
+
+
+@beartype
+def status(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
+    """Return the current plan, labelled by action."""
+    return plan(repo, clients)
+
+
+__all__ = [
+    "ALL_CLIENTS",
+    "Action",
+    "ActionKind",
+    "Client",
+    "Clients",
+    "apply",
+    "plan",
+    "remove",
+    "status",
+]

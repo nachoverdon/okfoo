@@ -1,0 +1,18 @@
+{
+  "description": "Example golden query set. expected_docs match concept paths, file names or stems relative to the bundle.",
+  "k": 5,
+  "cases": [
+    {
+      "query": "how do I rebuild the vector index",
+      "expected_docs": ["vector", "vector.json"]
+    },
+    {
+      "query": "retry logic",
+      "expected_docs": ["app.py"]
+    },
+    {
+      "query": "caching and invalidation",
+      "expected_docs": ["NOTES.md"]
+    }
+  ]
+}
