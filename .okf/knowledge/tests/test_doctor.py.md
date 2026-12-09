@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_doctor.py
   title: tests/test_doctor.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 823c65f2dc1e993dd8b6e5e7a5a45aec4c0f5466ccf4e9272a3e87da880c8886
 okf_id: okf_fe6798a510b46d198e34fe2adfb85978
 ---
 

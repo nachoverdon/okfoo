@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/embeddings.py
   title: src/okfoo/embeddings.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 5cf2ca16f15c1e312a6537da450c28f889f5187bb09617f3945cbeab02c8ed49
 okf_id: okf_fa06408f0fa312564a40f1930d4c6541
 ---
 

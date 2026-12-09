@@ -137,6 +137,20 @@ def test_generate_is_idempotent(tmp_path: Path) -> None:
     assert len(second.unchanged) == len(first.written)
 
 
+def test_generate_is_idempotent_without_state(tmp_path: Path) -> None:
+    """A fresh clone has no state.json but still has the committed concepts."""
+    _init_repo(tmp_path)
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    first = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    (tmp_path / ".okf" / "state.json").unlink()
+
+    second = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    assert second.written == []
+    assert len(second.unchanged) == len(first.written)
+
+
 def test_generate_preserves_okf_id(tmp_path: Path) -> None:
     from okfoo.parser import parse_concept, write_concept
 

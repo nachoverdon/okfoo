@@ -14,6 +14,7 @@ sources:
   resource: /tests/conftest.py
   title: tests/conftest.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: e49ae5d4f266b7c4abcf13142fcafce5f50176e41236380e091dfe692ecdd0e9
 okf_id: okf_6e986424f412b131ffcb2f5399cf0f09
 ---
 

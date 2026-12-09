@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_vector_eval.py
   title: tests/test_vector_eval.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 0401f6a51a75b3b8bcb491da602e861e5f57d3eea066107d19b08203b64c65fe
 okf_id: okf_f7829c640153ea4d5fec2d07b38d5962
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/fixtures/base/log.md
   title: tests/upstream/fixtures/base/log.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: f44e47f78fc048a1b269f62ab69b2bd581bc845f2da7966ceda1dc42d58146e7
 okf_id: okf_f63088c59adb22f239b83dae4bcc7416
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /CHANGELOG.md
   title: CHANGELOG.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 79374ba76a91ec26cc53203301e35173e92feb2ae8f189e711975ab53f4a4153
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 

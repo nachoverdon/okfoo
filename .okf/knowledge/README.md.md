@@ -14,6 +14,7 @@ sources:
   resource: /README.md
   title: README.md
   last_modified: '2026-12-09T22:07:45+00:00'
+x-okfoo-source-hash: 471e2b177e7eb468117ef182c1d8081d6f48dc52352ae3c3fcc1ac1eed1d0b87
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/watch.py
   title: src/okfoo/watch.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: f255ab1a167a6d1d45ca07010a2d76d8d7a697883478f970bafc873063675f95
 okf_id: okf_51b1d7cc31ae9b8884d96c5eedefc57a
 ---
 

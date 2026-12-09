@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/dashboard.py
   title: src/okfoo/dashboard.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 6779649ba5a7c9c6bb8f3d3ef14eefaa8cc3f9e7a6ec3c25811eda0444fe754e
 okf_id: okf_a810c09cd33a41b6e22e28cacf278a51
 ---
 

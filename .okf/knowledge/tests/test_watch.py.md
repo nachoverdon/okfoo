@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_watch.py
   title: tests/test_watch.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 5524c8878ca7db730623d1fece56711e2f06f60bf384848b35e35d7178290393
 okf_id: okf_8e2e597b2899b4fccfb3dfdcac51886c
 ---
 

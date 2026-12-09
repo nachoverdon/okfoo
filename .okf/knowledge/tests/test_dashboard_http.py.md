@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_dashboard_http.py
   title: tests/test_dashboard_http.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 1d805ec3bba10fef2f74a4a4870e3e13fbf1b09e6c6090c93bdd24b15c598f72
 okf_id: okf_d171df5d98b5e1705161dcad755f562f
 ---
 

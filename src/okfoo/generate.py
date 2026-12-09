@@ -506,12 +506,15 @@ def render_source_concept(
     generated_at: str | None = None,
     excerpt: str | None = None,
     okf_id: str | None = None,
+    source_hash: str | None = None,
 ) -> str:
     """Render the generated concept for one source file.
 
     A bounded excerpt of the file is embedded under ``## Content`` so lexical
     search can match the file's actual text, not only its metadata. An existing
-    ``okf_id`` is carried over so identity survives regeneration.
+    ``okf_id`` is carried over so identity survives regeneration, and the
+    source content hash lets a fresh clone preserve ``generated.at`` when the
+    source has not changed.
     """
     stamp = generated_at or datetime.now(UTC).replace(microsecond=0).isoformat()
     stem = PurePosixPath(source.relative).name
@@ -559,6 +562,8 @@ def render_source_concept(
             "last_modified": stamp,
         }
     ]
+    if source_hash:
+        concept.frontmatter["x-okfoo-source-hash"] = source_hash
     if okf_id:
         concept.frontmatter["okf_id"] = okf_id
     return serialize_concept(concept)
@@ -669,23 +674,30 @@ def generate(
             else None
         )
         preserved_id = existing.okf_id if existing is not None else None
-        prior = (
+        state_prior = (
             previous_files.get(source.relative.as_posix())
             if isinstance(previous_files, dict)
             else None
         )
         file_stamp = stamp
         if (
-            isinstance(prior, dict)
-            and prior.get("hash") == source.content_hash
-            and existing is not None
+            existing is not None
             and existing.generated is not None
             and existing.generated.at
         ):
-            file_stamp = existing.generated.at
+            existing_hash = existing.frontmatter.get("x-okfoo-source-hash")
+            state_matches = (
+                isinstance(state_prior, dict)
+                and state_prior.get("hash") == source.content_hash
+            )
+            if existing_hash == source.content_hash or state_matches:
+                file_stamp = existing.generated.at
 
         content = render_source_concept(
-            source, generated_at=file_stamp, okf_id=preserved_id
+            source,
+            generated_at=file_stamp,
+            okf_id=preserved_id,
+            source_hash=source.content_hash,
         )
         if destination.exists() and destination.read_text(encoding="utf-8") == content:
             report.unchanged.append(destination)

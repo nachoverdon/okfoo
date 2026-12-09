@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_identity_memory_mcp.py
   title: tests/test_identity_memory_mcp.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 0d413d0addaeffed4216f3e22b0b80ef65a71a2cb550c54b42ff8a2de68a590e
 okf_id: okf_5885e0477221023b3c4aad76f598d106
 ---
 

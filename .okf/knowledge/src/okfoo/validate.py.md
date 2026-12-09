@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/validate.py
   title: src/okfoo/validate.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: df38b0dfdb553a3c84822b2f270ca15d0afdd48187ba2ba63a123055e49bacb9
 okf_id: okf_cc4cf70de7ca785f4674cb85428a88d5
 ---
 

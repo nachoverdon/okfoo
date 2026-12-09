@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/identity.py
   title: src/okfoo/identity.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 0674ba7bb449176a5c91386c12882fc9ca355ff140f3c0a30f12b027bb045327
 okf_id: okf_117bbd2e1903fb309af3eecd1ef5f941
 ---
 

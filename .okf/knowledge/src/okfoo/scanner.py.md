@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/scanner.py
   title: src/okfoo/scanner.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 75c08bec4b3a7d0d1733487c967740f299c41873c510d721c9b14dd26b22486c
 okf_id: okf_0430ba7a68e2dd3074c198dacfc728a1
 ---
 

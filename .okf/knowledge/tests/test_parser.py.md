@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_parser.py
   title: tests/test_parser.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: cf4e4559ed8cd5936a994f3f5c650720eb005d51f578a47d568cb0ca60619dbf
 okf_id: okf_6c2abe64e07a1e0a88b1e81469630c2b
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 307f89a0ed95892d46e02a3981c9d4443b08e6e58d66bc103e6caa60841dc1ce
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 

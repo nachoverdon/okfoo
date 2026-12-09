@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/test_scanner.py
   title: tests/upstream/test_scanner.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 68c3c8fe6543e97ab6ba29e9d165175e130659bed37ea2667ef1906389b0a5a0
 okf_id: okf_42b62f25de07e85b825aa1ec216466d1
 ---
 

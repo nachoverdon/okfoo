@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_mcp_write.py
   title: tests/test_mcp_write.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 5f46998e4c15dec9a78bef09079c92d5be30bdcac9e69c5a63186df1830d9ada
 okf_id: okf_3eb8d1fad635295fdd033514f7cca0f2
 ---
 

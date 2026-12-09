@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/audit.py
   title: src/okfoo/audit.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: f18d717f40e5aacefcd8b83e3d8fbffe45fb95ae02f3b8a0900cd7c09fbab646
 okf_id: okf_b198fd7a4f07b8ccac74e6f06ab35938
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/README.md
   title: tests/upstream/README.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: a65f9d86c2f9b071ffce792d8d5f86ef3db7ffc511e5cb1e7cbf93ccd50a247a
 okf_id: okf_0eaa24b400586be9aee8056c7e46d051
 ---
 

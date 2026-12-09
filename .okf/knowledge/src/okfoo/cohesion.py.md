@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/cohesion.py
   title: src/okfoo/cohesion.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: ed3d0d35d52fa15c473e9b591a468f1f71dfa4cbf2360563796161c67d58ff75
 okf_id: okf_3416e43e6ada7a01628a9fb6a82150ac
 ---
 

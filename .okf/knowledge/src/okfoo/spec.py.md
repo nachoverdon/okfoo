@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/spec.py
   title: src/okfoo/spec.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: b7870754158542ffad092082d3ba5eeed060d439c7734e84065e062de3387c88
 okf_id: okf_bc6c6a4136a72f3bd2fd4160bc5aea08
 ---
 

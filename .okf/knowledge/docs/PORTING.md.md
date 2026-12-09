@@ -14,6 +14,7 @@ sources:
   resource: /docs/PORTING.md
   title: docs/PORTING.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: febcb337959d2d078416d2a5e465fe18eac1ab960e6deee8e92d5b59ddd94647
 okf_id: okf_9501527bf1f2081c5158daf285c5d19d
 ---
 

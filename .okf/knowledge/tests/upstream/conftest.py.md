@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/conftest.py
   title: tests/upstream/conftest.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 7b06d709cc94ea4b5aad7612480a2611cc87b67720d48eac7fe80f18958a21c5
 okf_id: okf_34b62d9998c6a5136ee9a8f684f49813
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/unit/__init__.py
   title: tests/upstream/unit/__init__.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 okf_id: okf_02840bd62268155d02ead7f4f15fb4d0
 ---
 

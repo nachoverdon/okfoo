@@ -14,6 +14,7 @@ sources:
   resource: /examples/golden.example.json
   title: examples/golden.example.json
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 76909551ac1951b9b4d0a01e3d45666569c1c3714fd76a4ccfafd874d0afc3a0
 okf_id: okf_c8143de0fdf4ec00cc557421a6630638
 ---
 

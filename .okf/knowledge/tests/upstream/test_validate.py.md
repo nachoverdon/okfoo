@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/test_validate.py
   title: tests/upstream/test_validate.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: e8a1f08a1ee294c809167af7e19833cced1cd34b9e38d384d2f26552ab7c919a
 okf_id: okf_ff4fcdab09f5addb992c18396b2718f8
 ---
 

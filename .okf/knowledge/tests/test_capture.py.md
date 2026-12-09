@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_capture.py
   title: tests/test_capture.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: e449e331dbfc92856c1a7770d572b3ce5d7adbbacf7c17d9d719e5d4f075d5aa
 okf_id: okf_79b8a6252e791d71ddb2a6e4b0eb6111
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/memory.py
   title: src/okfoo/memory.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 907d79f4e0a0c5594915de733e5e701a618ef4cd96f3cec4517291c7eb091c92
 okf_id: okf_b9b20a7d0c134242d5c6df34cc0aa2e2
 ---
 

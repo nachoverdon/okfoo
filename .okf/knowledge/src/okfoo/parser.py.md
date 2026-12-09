@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/parser.py
   title: src/okfoo/parser.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 957d751fdaf5b64c8b0e6b1567124b4d1b4e118693d899ea283dfe438febbf1a
 okf_id: okf_1d25ef5b86c6a6089a62bc29bfa24b91
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /pyproject.toml
   title: pyproject.toml
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: f4a306787c020a2af6de937e11812f75af9e9c9995407ad82cac85de0b06eb1a
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 

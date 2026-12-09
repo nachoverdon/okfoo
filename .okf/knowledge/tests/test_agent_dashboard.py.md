@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_agent_dashboard.py
   title: tests/test_agent_dashboard.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 2736f432b2484cf558f1d233114a646b16593c19ca64e06137d13d876e8983d2
 okf_id: okf_f12d838a8a14939d2a1b5b187a36d1da
 ---
 

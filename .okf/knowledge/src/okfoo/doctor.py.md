@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/doctor.py
   title: src/okfoo/doctor.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: e585e016aaa47a6a7830577310985bac2600b6a5d4660774a8eec88baf8c7024
 okf_id: okf_88c8c47c18967af329defcc4259fd764
 ---
 

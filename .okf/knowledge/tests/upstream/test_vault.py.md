@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/test_vault.py
   title: tests/upstream/test_vault.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: f712315e5373d528ce4db1d209d60405811e965dc7e96080b804af5b8b1f19c2
 okf_id: okf_6b3ad728b76726baad0764557f41d3aa
 ---
 

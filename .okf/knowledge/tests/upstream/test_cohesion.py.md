@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/test_cohesion.py
   title: tests/upstream/test_cohesion.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 394c763a049db76ef7a8429cec84ea7e6cd84b3ea51dba44f87b298a73a35e72
 okf_id: okf_3b5bfe80b44a3262be32de1f5d414db2
 ---
 

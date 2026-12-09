@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/importer.py
   title: src/okfoo/importer.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 3508c629110f05b99c13da7f0a576870d87d51f7833f3b9cf2f79a66ead9abdb
 okf_id: okf_9340cbf860cfa0cf32dea3a2f53b9b6f
 ---
 

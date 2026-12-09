@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/eval.py
   title: src/okfoo/eval.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: db15594a8ca8e3fb627be725b955ad30dcfa00a83578c1403aa3f045506b3838
 okf_id: okf_7bd9a8e140f3217e2395c588724f71ac
 ---
 

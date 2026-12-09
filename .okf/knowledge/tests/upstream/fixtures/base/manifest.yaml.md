@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/fixtures/base/manifest.yaml
   title: tests/upstream/fixtures/base/manifest.yaml
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: d9acfea8f85f7d4bafde6f71490b074a4b30870d48f6e6303ceec92d28a7a55b
 okf_id: okf_71580205d5a2844a725edfeda665d6b4
 ---
 

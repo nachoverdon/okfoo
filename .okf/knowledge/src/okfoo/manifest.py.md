@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/manifest.py
   title: src/okfoo/manifest.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: c0afa6a93f925c34165d1d84a7d389cd9980e8696e7b1e08901bca321f60f2c7
 okf_id: okf_0c7e264f23866fc1f562abcb55a91de2
 ---
 

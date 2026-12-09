@@ -8,12 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:10:16+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-09T22:04:23+00:00'
+  last_modified: '2026-12-09T22:10:16+00:00'
+x-okfoo-source-hash: 78aa82e58b314138c255a814094eeb1e7a3525643d8e72023f4c534156e04f74
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -28,50 +29,50 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 55970 |
-| Lines | 1522 |
+| Bytes | 56151 |
+| Lines | 1524 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_print_audit_stats` | 148 |
-| function | `_aggregate_audit_stats` | 176 |
-| function | `_write_audit_report` | 199 |
-| function | `_diff_indexes` | 211 |
-| function | `_vault_index` | 233 |
-| function | `_validate_full_vault` | 247 |
-| function | `_cmd_validate` | 304 |
-| function | `_cmd_validate_manifest` | 372 |
-| function | `_cmd_audit` | 388 |
-| function | `_index_one` | 494 |
-| function | `_cmd_index` | 515 |
-| function | `_cmd_init` | 554 |
-| function | `_cmd_sync` | 577 |
-| function | `_cmd_watch` | 601 |
-| function | `_cmd_add` | 612 |
-| function | `_cmd_prune` | 632 |
-| function | `_default_index_path` | 646 |
-| function | `_embedder_for_store` | 650 |
-| function | `_cmd_search` | 658 |
-| function | `_cmd_status` | 743 |
-| function | `_cmd_graph` | 769 |
-| function | `_dot_escape` | 805 |
-| function | `_cmd_export` | 809 |
-| function | `_cmd_doctor` | 842 |
-| function | `_cmd_manifest` | 870 |
-| function | `_cmd_context` | 913 |
-| function | `_cmd_mcp` | 926 |
-| function | `_cmd_identity` | 936 |
-| function | `_cmd_memory` | 970 |
-| function | `_cmd_capture` | 1002 |
-| function | `_cmd_hook` | 1032 |
-| function | `_cmd_vector` | 1050 |
-| function | `_cmd_eval` | 1096 |
-| function | `_cmd_agent` | 1162 |
-| function | `_cmd_dashboard` | 1192 |
-| function | `build_parser` | 1203 |
-| function | `main` | 1513 |
+| function | `_print_audit_stats` | 150 |
+| function | `_aggregate_audit_stats` | 178 |
+| function | `_write_audit_report` | 201 |
+| function | `_diff_indexes` | 213 |
+| function | `_vault_index` | 235 |
+| function | `_validate_full_vault` | 249 |
+| function | `_cmd_validate` | 306 |
+| function | `_cmd_validate_manifest` | 374 |
+| function | `_cmd_audit` | 390 |
+| function | `_index_one` | 496 |
+| function | `_cmd_index` | 517 |
+| function | `_cmd_init` | 556 |
+| function | `_cmd_sync` | 579 |
+| function | `_cmd_watch` | 603 |
+| function | `_cmd_add` | 614 |
+| function | `_cmd_prune` | 634 |
+| function | `_default_index_path` | 648 |
+| function | `_embedder_for_store` | 652 |
+| function | `_cmd_search` | 660 |
+| function | `_cmd_status` | 745 |
+| function | `_cmd_graph` | 771 |
+| function | `_dot_escape` | 807 |
+| function | `_cmd_export` | 811 |
+| function | `_cmd_doctor` | 844 |
+| function | `_cmd_manifest` | 872 |
+| function | `_cmd_context` | 915 |
+| function | `_cmd_mcp` | 928 |
+| function | `_cmd_identity` | 938 |
+| function | `_cmd_memory` | 972 |
+| function | `_cmd_capture` | 1004 |
+| function | `_cmd_hook` | 1034 |
+| function | `_cmd_vector` | 1052 |
+| function | `_cmd_eval` | 1098 |
+| function | `_cmd_agent` | 1164 |
+| function | `_cmd_dashboard` | 1194 |
+| function | `build_parser` | 1205 |
+| function | `main` | 1515 |
 
 ## Content
 
@@ -163,39 +164,39 @@ profile:
     Source:
       required: [type]
       optional: [title, description, resource, tags, sources, generated, verified,
-                 status, superseded_by, stale_after, okf_id]
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Document:
       required: [type]
       optional: [title, description, resource, tags, sources, generated, verified,
-                 status, superseded_by, stale_after, okf_id]
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     "Document Chunk":
       required: [type]
       optional: [title, description, resource, tags, generated, derived,
-                 derived_from, status, okf_id]
+                 derived_from, status, okf_id, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     File:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Configuration:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Script:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Query:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Note:
-      required: [type]
-      optional: [title, description, tags, generated, verified, status, okf_id,
 ```

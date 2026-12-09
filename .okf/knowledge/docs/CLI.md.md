@@ -14,6 +14,7 @@ sources:
   resource: /docs/CLI.md
   title: docs/CLI.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 12cce0931f2d1daccad2946d015d065b149c610bbe72512fe788a339df89b273
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 

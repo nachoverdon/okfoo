@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/mcp.py
   title: src/okfoo/mcp.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: d06883a61fd8407ef0294766fb118c810314f51ea8f446bdb3207e9d5cb51638
 okf_id: okf_31e741b0ec46b1b710b57f12c9c5c94f
 ---
 

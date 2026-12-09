@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/agent.py
   title: src/okfoo/agent.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: b8e3fedc2a1f1b185ff74872c13940fd706f28c42eeac1d30ed603d25ec6fc1f
 okf_id: okf_669ad51229bb6924af38369b837728db
 ---
 

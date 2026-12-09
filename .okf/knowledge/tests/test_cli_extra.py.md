@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_cli_extra.py
   title: tests/test_cli_extra.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 523ef75a67ffca7c5de09c5ef9517b596fd57745a16ad3c25782b38d3c635230
 okf_id: okf_8d8b73cf7f906656835edc86de12c4d3
 ---
 

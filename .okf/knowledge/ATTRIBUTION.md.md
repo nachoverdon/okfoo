@@ -14,6 +14,7 @@ sources:
   resource: /ATTRIBUTION.md
   title: ATTRIBUTION.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: dc25d6b1dfe96ed69b824053baf14d2d84fb0b4f19712f1bcf0433851dff9c63
 okf_id: okf_30552ee157d38dc826a858609895337b
 ---
 

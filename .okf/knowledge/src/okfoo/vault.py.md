@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/vault.py
   title: src/okfoo/vault.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 17f20ce4e39ee6eccd833bc1baf89d43ae2e552c89b07ed4e86e9ee794b8d5ee
 okf_id: okf_a37163c99af36824e9599e08dbc5fef1
 ---
 

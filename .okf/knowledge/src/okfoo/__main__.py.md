@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/__main__.py
   title: src/okfoo/__main__.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 33b1531b17a74813861a50957143f182173c08eabbbdb2bec855da747c5af655
 okf_id: okf_2fea9b9a269afb3d971b06e21058c737
 ---
 

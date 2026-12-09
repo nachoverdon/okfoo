@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/fixtures/base/note1.md
   title: tests/upstream/fixtures/base/note1.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: ccfed378512b19f0f16691de8a9d08574b29c81376c45c5fa8cd688067dbbdcb
 okf_id: okf_20c654854fbfcfb07157262eacc57e82
 ---
 

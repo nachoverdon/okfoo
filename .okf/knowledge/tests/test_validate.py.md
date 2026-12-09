@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_validate.py
   title: tests/test_validate.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: b24c2cb4ca198bf639384d16f9df0dbd195d4ba27025f378d0323c98a88ad12a
 okf_id: okf_7505b6464d1a3b69b493fb2b2f00be90
 ---
 

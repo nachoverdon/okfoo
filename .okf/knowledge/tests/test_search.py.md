@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_search.py
   title: tests/test_search.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 5f9d53a4f49f099effbbf430f0b7913a9b9fbb3744f320fe5bd33dabc63bf76e
 okf_id: okf_6482ebbf4f51be31931c70c497c58ec4
 ---
 

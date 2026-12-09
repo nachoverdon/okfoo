@@ -14,6 +14,7 @@ sources:
   resource: /tests/test_embeddings.py
   title: tests/test_embeddings.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 1734a1b313258201f5d1f5f80dc7aae1270508becac0ad96a8caa9d0aa9dc31b
 okf_id: okf_aba8fe33488f02aeb3bd3c86907c983b
 ---
 

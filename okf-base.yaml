@@ -19,37 +19,39 @@ profile:
     Source:
       required: [type]
       optional: [title, description, resource, tags, sources, generated, verified,
-                 status, superseded_by, stale_after, okf_id]
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Document:
       required: [type]
       optional: [title, description, resource, tags, sources, generated, verified,
-                 status, superseded_by, stale_after, okf_id]
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     "Document Chunk":
       required: [type]
       optional: [title, description, resource, tags, generated, derived,
-                 derived_from, status, okf_id]
+                 derived_from, status, okf_id, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     File:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Configuration:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Script:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Query:
       required: [type]
       optional: [title, description, resource, tags, generated, sources, status,
-                 okf_id, verified, superseded_by, stale_after]
+                 okf_id, verified, superseded_by, stale_after, x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
     Note:
       required: [type]

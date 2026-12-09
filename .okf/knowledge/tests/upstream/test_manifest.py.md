@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/test_manifest.py
   title: tests/upstream/test_manifest.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 45ff1e9ca48741a5e30201d13f745c2ac64f8d273cf68e6ec87a2ce16cbd4cb7
 okf_id: okf_9e48b38dccdc5e9827444a42844cb08f
 ---
 

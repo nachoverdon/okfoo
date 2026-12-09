@@ -8,12 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:10:16+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-09T22:04:23+00:00'
+  last_modified: '2026-12-09T22:10:16+00:00'
+x-okfoo-source-hash: 5b165f3595cd9baea7c9d9397d9253da8ad122731405f734ad6b298c1e913aed
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -28,8 +29,8 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 7216 |
-| Lines | 202 |
+| Bytes | 7833 |
+| Lines | 216 |
 
 ## Symbols
 
@@ -46,11 +47,12 @@ Auto-generated concept for `tests/test_generate.py`.
 | function | `test_generate_creates_concepts` | 94 |
 | function | `test_generate_is_incremental_and_prunes` | 108 |
 | function | `test_generate_is_idempotent` | 129 |
-| function | `test_generate_preserves_okf_id` | 140 |
-| function | `test_prune_orphans_only_touches_generated` | 163 |
-| function | `test_git_hook_install_uninstall` | 179 |
-| function | `test_pre_commit_hook_validates` | 188 |
-| function | `test_git_head` | 196 |
+| function | `test_generate_is_idempotent_without_state` | 140 |
+| function | `test_generate_preserves_okf_id` | 154 |
+| function | `test_prune_orphans_only_touches_generated` | 177 |
+| function | `test_git_hook_install_uninstall` | 193 |
+| function | `test_pre_commit_hook_validates` | 202 |
+| function | `test_git_head` | 210 |
 
 ## Content
 

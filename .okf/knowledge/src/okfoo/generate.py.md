@@ -8,12 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T22:10:16+00:00'
 sources:
 - id: source
   resource: /src/okfoo/generate.py
   title: src/okfoo/generate.py
-  last_modified: '2026-12-09T22:04:23+00:00'
+  last_modified: '2026-12-09T22:10:16+00:00'
+x-okfoo-source-hash: 22761001a19937dad0121607be6e7027436cda4234b648d834992322dbdda371
 okf_id: okf_ecbb7cb2b1cdc837988c3daedf003478
 ---
 
@@ -28,8 +29,8 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/generate.py` |
-| Bytes | 26272 |
-| Lines | 848 |
+| Bytes | 26793 |
+| Lines | 860 |
 
 ## Symbols
 
@@ -51,12 +52,12 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | function | `scan_files` | 405 |
 | function | `concept_path_for` | 497 |
 | function | `render_source_concept` | 503 |
-| function | `load_state` | 573 |
-| function | `save_state` | 588 |
-| function | `generate` | 602 |
-| function | `prune_orphans` | 735 |
-| function | `install_hook` | 777 |
-| function | `uninstall_hook` | 816 |
+| function | `load_state` | 578 |
+| function | `save_state` | 593 |
+| function | `generate` | 607 |
+| function | `prune_orphans` | 747 |
+| function | `install_hook` | 789 |
+| function | `uninstall_hook` | 828 |
 
 ## Content
 

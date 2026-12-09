@@ -14,6 +14,7 @@ sources:
   resource: /LICENSE
   title: LICENSE
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: fadaeb18426026cc5415b61a3c0c59199f6778f7ff0495711953ee52ed2b63d0
 okf_id: okf_460ddc7998fa8dbf2c36422f76c66172
 ---
 

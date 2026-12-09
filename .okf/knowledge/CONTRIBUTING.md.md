@@ -14,6 +14,7 @@ sources:
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: e277d55d875d06625e83de7e51b42e79ec6e07064a73cf8399d2d0d4b53e54c4
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 

@@ -14,6 +14,7 @@ sources:
   resource: /tests/upstream/test_index.py
   title: tests/upstream/test_index.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 951f10d8fa234aca4b69d20d212aa25c3df2c0388365c9fdb8c1c24699d5bfe1
 okf_id: okf_e69ae5403da3ffe9646b8cab305cc6fe
 ---
 

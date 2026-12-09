@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/vector.py
   title: src/okfoo/vector.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 90e900f7bb584ea65ef8b4b84aed42814d394e2edc1acbc4005750f6ac89d7f9
 okf_id: okf_a3f59cdc5b80f1c5e88472db4ae715ab
 ---
 

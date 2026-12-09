@@ -14,6 +14,7 @@ sources:
   resource: /src/okfoo/capture.py
   title: src/okfoo/capture.py
   last_modified: '2026-12-09T22:04:23+00:00'
+x-okfoo-source-hash: 15771aba5b03370e23d42f9bb3c24667201fa5f63f656884601983c9b63cb725
 okf_id: okf_e245df260613bffce1296d7908be5260
 ---
 
