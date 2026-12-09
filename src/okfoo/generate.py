@@ -1,0 +1,685 @@
+"""Generate an OKF bundle from a Git repository.
+
+Ported from ``superops-team/okf``'s automatic Git scanning, simplified to a
+deterministic, dependency-free Python implementation:
+
+* walk the working tree (or a set of changed paths),
+* classify each source/document file into a concept type,
+* emit one Markdown concept per file under ``.okf/knowledge``,
+* track state in ``.okf/state.json`` for incremental sync, and
+* optionally install a ``post-commit`` Git hook.
+
+The generator never touches author-owned concepts: emitted files carry
+``generated.by: okfoo/scanner`` and are pruned only when they are still
+marked as generated.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from beartype import beartype
+
+from okfoo.parser import new_concept, serialize_concept
+
+DEFAULT_OUTPUT = Path(".okf/knowledge")
+DEFAULT_STATE = Path(".okf/state.json")
+GENERATOR_ACTOR = "okfoo/scanner"
+GENERATOR_MARKER = "okfoo/scanner"
+
+#: Directories never scanned.
+DEFAULT_EXCLUDES: tuple[str, ...] = (
+    ".git",
+    ".hg",
+    ".svn",
+    ".okf",
+    ".ignored",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".pytest_cache",
+    "dist",
+    "build",
+    "target",
+    ".idea",
+    ".vscode",
+)
+
+#: Extensions never scanned (binaries, media, archives).
+_BINARY_EXTENSIONS: frozenset[str] = frozenset(
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".bmp",
+        ".ico",
+        ".webp",
+        ".svg",
+        ".pdf",
+        ".zip",
+        ".gz",
+        ".tar",
+        ".bz2",
+        ".xz",
+        ".7z",
+        ".rar",
+        ".mp3",
+        ".mp4",
+        ".mov",
+        ".avi",
+        ".mkv",
+        ".wav",
+        ".ogg",
+        ".woff",
+        ".woff2",
+        ".ttf",
+        ".otf",
+        ".eot",
+        ".pyc",
+        ".pyo",
+        ".class",
+        ".jar",
+        ".war",
+        ".so",
+        ".dylib",
+        ".dll",
+        ".exe",
+        ".bin",
+        ".o",
+        ".a",
+        ".lock",
+        ".sum",
+    }
+)
+
+#: Extension -> (concept type, language tag).
+_LANGUAGES: dict[str, tuple[str, str]] = {
+    ".py": ("Source", "python"),
+    ".go": ("Source", "go"),
+    ".rs": ("Source", "rust"),
+    ".rb": ("Source", "ruby"),
+    ".java": ("Source", "java"),
+    ".kt": ("Source", "kotlin"),
+    ".scala": ("Source", "scala"),
+    ".c": ("Source", "c"),
+    ".h": ("Source", "c"),
+    ".cc": ("Source", "cpp"),
+    ".cpp": ("Source", "cpp"),
+    ".hpp": ("Source", "cpp"),
+    ".cs": ("Source", "csharp"),
+    ".php": ("Source", "php"),
+    ".swift": ("Source", "swift"),
+    ".ts": ("Source", "typescript"),
+    ".tsx": ("Source", "typescript"),
+    ".js": ("Source", "javascript"),
+    ".jsx": ("Source", "javascript"),
+    ".mjs": ("Source", "javascript"),
+    ".vue": ("Source", "vue"),
+    ".svelte": ("Source", "svelte"),
+    ".sh": ("Script", "shell"),
+    ".bash": ("Script", "shell"),
+    ".zsh": ("Script", "shell"),
+    ".ps1": ("Script", "powershell"),
+    ".sql": ("Query", "sql"),
+    ".md": ("Document", "markdown"),
+    ".rst": ("Document", "rst"),
+    ".txt": ("Document", "text"),
+    ".yaml": ("Configuration", "yaml"),
+    ".yml": ("Configuration", "yaml"),
+    ".toml": ("Configuration", "toml"),
+    ".json": ("Configuration", "json"),
+    ".ini": ("Configuration", "ini"),
+    ".cfg": ("Configuration", "ini"),
+    ".xml": ("Configuration", "xml"),
+}
+
+#: Default caps so a monorepo cannot explode the bundle.
+DEFAULT_MAX_FILES = 5000
+DEFAULT_MAX_BYTES = 1_000_000
+DEFAULT_MAX_EXCERPT_LINES = 120
+DEFAULT_MAX_EXCERPT_CHARS = 6000
+
+_STATE_VERSION = 1
+
+
+@beartype
+def _read_excerpt(
+    path: Path,
+    *,
+    max_lines: int = DEFAULT_MAX_EXCERPT_LINES,
+    max_chars: int = DEFAULT_MAX_EXCERPT_CHARS,
+) -> str:
+    """Read a bounded, searchable excerpt of a source file.
+
+    The excerpt stops at the first limit reached and never splits a line, so
+    the generated concept stays small even for very large files.
+    """
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            lines: list[str] = []
+            total = 0
+            for _ in range(max_lines):
+                line = handle.readline()
+                if not line:
+                    break
+                if total + len(line) > max_chars:
+                    lines.append(line[: max(0, max_chars - total)])
+                    break
+                lines.append(line)
+                total += len(line)
+    except OSError:
+        return ""
+    return "".join(lines).rstrip("\n")
+
+
+@dataclass(frozen=True)
+class SourceFile:
+    """A scanned repository file."""
+
+    path: Path
+    relative: PurePosixPath
+    concept_type: str
+    language: str
+    size: int
+    lines: int
+
+
+@dataclass
+class GenerateReport:
+    """Outcome of a generation/sync run."""
+
+    written: list[Path] = field(default_factory=list)
+    unchanged: list[Path] = field(default_factory=list)
+    pruned: list[Path] = field(default_factory=list)
+    skipped: list[Path] = field(default_factory=list)
+    commit: str | None = None
+
+    @property
+    def changed(self) -> bool:
+        """Return True when at least one file was written or pruned."""
+        return bool(self.written or self.pruned)
+
+
+# ---------------------------------------------------------------------------
+# Git helpers
+# ---------------------------------------------------------------------------
+
+
+@beartype
+def _git(repo: Path, *args: str) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repo), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except (OSError, ValueError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
+@beartype
+def git_root(start: Path) -> Path:
+    """Return the Git work-tree root for ``start``, or ``start`` itself."""
+    resolved = start.resolve()
+    toplevel = _git(resolved, "rev-parse", "--show-toplevel")
+    return Path(toplevel) if toplevel else resolved
+
+
+@beartype
+def git_head(repo: Path) -> str | None:
+    """Return the current commit SHA, or None outside a Git repository."""
+    return _git(repo, "rev-parse", "HEAD")
+
+
+@beartype
+def git_changed_files(repo: Path, since: str | None) -> list[Path] | None:
+    """List files changed since ``since``.
+
+    Args:
+        repo: Git work-tree root.
+        since: Base commit, or None to list every tracked file.
+
+    Returns:
+        Absolute paths, or None when Git is unavailable (caller should fall
+        back to a full scan).
+    """
+    if since:
+        output = _git(repo, "diff", "--name-only", "--diff-filter=ACMR", since, "HEAD")
+    else:
+        output = _git(repo, "ls-files")
+    if output is None:
+        return None
+    return [repo / line for line in output.splitlines() if line.strip()]
+
+
+# ---------------------------------------------------------------------------
+# Scanning
+# ---------------------------------------------------------------------------
+
+
+@beartype
+def _is_excluded(relative: PurePosixPath, excludes: Iterable[str]) -> bool:
+    parts = relative.parts
+    for pattern in excludes:
+        if "/" in pattern:
+            if relative.match(pattern):
+                return True
+        elif pattern in parts:
+            return True
+    return False
+
+
+@beartype
+def classify(path: Path) -> tuple[str, str]:
+    """Return ``(concept_type, language)`` for a file extension."""
+    return _LANGUAGES.get(path.suffix.lower(), ("File", "unknown"))
+
+
+@beartype
+def scan_files(
+    repo: Path,
+    *,
+    paths: Iterable[Path] | None = None,
+    excludes: Iterable[str] = DEFAULT_EXCLUDES,
+    max_files: int = DEFAULT_MAX_FILES,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+) -> tuple[list[SourceFile], list[Path]]:
+    """Scan repository files into :class:`SourceFile` records.
+
+    Args:
+        repo: Repository root.
+        paths: Restrict the scan to these absolute paths (incremental mode).
+        excludes: Path components or glob patterns to skip.
+        max_files: Hard cap on emitted files.
+        max_bytes: Per-file size cap.
+
+    Returns:
+        ``(source_files, skipped)``.
+    """
+    root = repo.resolve()
+    excludes = tuple(excludes)
+    candidates: list[Path]
+    if paths is not None:
+        candidates = [
+            p
+            for p in paths
+            if p.suffix != ".md" or p.name not in {"index.md", "log.md"}
+        ]
+    else:
+        candidates = []
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            current = Path(dirpath)
+            dirnames[:] = [d for d in dirnames if d not in excludes]
+            candidates.extend(current / name for name in filenames)
+
+    sources: list[SourceFile] = []
+    skipped: list[Path] = []
+    seen: set[PurePosixPath] = set()
+    for candidate in sorted(candidates):
+        resolved = candidate.resolve()
+        try:
+            relative = PurePosixPath(resolved.relative_to(root).as_posix())
+        except ValueError:
+            skipped.append(candidate)
+            continue
+        if relative in seen:
+            continue
+        seen.add(relative)
+        if _is_excluded(relative, excludes):
+            continue
+        if resolved.suffix.lower() in _BINARY_EXTENSIONS:
+            continue
+        try:
+            stat = resolved.stat()
+        except OSError:
+            skipped.append(candidate)
+            continue
+        if not resolved.is_file() or stat.st_size > max_bytes:
+            skipped.append(candidate)
+            continue
+        concept_type, language = classify(resolved)
+        try:
+            text = resolved.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            skipped.append(candidate)
+            continue
+        sources.append(
+            SourceFile(
+                path=resolved,
+                relative=relative,
+                concept_type=concept_type,
+                language=language,
+                size=stat.st_size,
+                lines=text.count("\n") + (1 if text and not text.endswith("\n") else 0),
+            )
+        )
+        if len(sources) >= max_files:
+            break
+    return sources, skipped
+
+
+@beartype
+def concept_path_for(output: Path, source: SourceFile) -> Path:
+    """Return the concept file path mirroring a source file."""
+    return output / f"{source.relative.as_posix()}.md"
+
+
+@beartype
+def render_source_concept(
+    source: SourceFile,
+    *,
+    generated_at: str | None = None,
+    excerpt: str | None = None,
+) -> str:
+    """Render the generated concept for one source file.
+
+    A bounded excerpt of the file is embedded under ``## Content`` so lexical
+    search can match the file's actual text, not only its metadata.
+    """
+    stamp = generated_at or datetime.now(UTC).replace(microsecond=0).isoformat()
+    stem = PurePosixPath(source.relative).name
+    body = (
+        f"# Overview\n\n"
+        f"Auto-generated concept for `{source.relative.as_posix()}`.\n\n"
+        f"## Metadata\n\n"
+        f"| Field | Value |\n"
+        f"| --- | --- |\n"
+        f"| Type | {source.concept_type} |\n"
+        f"| Language | {source.language} |\n"
+        f"| Path | `{source.relative.as_posix()}` |\n"
+        f"| Bytes | {source.size} |\n"
+        f"| Lines | {source.lines} |\n"
+    )
+    if excerpt is None:
+        excerpt = _read_excerpt(source.path)
+    if excerpt:
+        fence = "```"
+        body += (
+            f"\n## Content\n\n"
+            f"Excerpt of `{source.relative.as_posix()}` (captured at generation).\n\n"
+            f"{fence}{source.language if source.language != 'unknown' else ''}\n"
+            f"{excerpt}\n{fence}\n"
+        )
+    concept = new_concept(
+        concept_type=source.concept_type,
+        title=stem,
+        description=f"{source.concept_type} file {source.relative} ({source.language}).",
+        resource=f"/{source.relative.as_posix()}",
+        tags=(source.language, source.concept_type.lower()),
+        body=body,
+    )
+    concept.frontmatter["generated"] = {"by": GENERATOR_ACTOR, "at": stamp}
+    concept.frontmatter["sources"] = [
+        {
+            "id": "source",
+            "resource": f"/{source.relative.as_posix()}",
+            "title": source.relative.as_posix(),
+            "last_modified": stamp,
+        }
+    ]
+    return serialize_concept(concept)
+
+
+# ---------------------------------------------------------------------------
+# State
+# ---------------------------------------------------------------------------
+
+
+@beartype
+def load_state(path: Path) -> dict[str, Any]:
+    """Load the incremental state file, returning an empty state if absent."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"version": _STATE_VERSION, "last_commit": None, "files": {}}
+    if not isinstance(data, dict):
+        return {"version": _STATE_VERSION, "last_commit": None, "files": {}}
+    data.setdefault("version", _STATE_VERSION)
+    data.setdefault("last_commit", None)
+    data.setdefault("files", {})
+    return data
+
+
+@beartype
+def save_state(path: Path, state: dict[str, Any]) -> None:
+    """Write the incremental state file atomically."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
+
+
+# ---------------------------------------------------------------------------
+# Generation
+# ---------------------------------------------------------------------------
+
+
+@beartype
+def generate(
+    repo: Path,
+    *,
+    output: Path = DEFAULT_OUTPUT,
+    state_path: Path = DEFAULT_STATE,
+    incremental: bool = True,
+    dry_run: bool = False,
+    excludes: Iterable[str] = DEFAULT_EXCLUDES,
+    max_files: int = DEFAULT_MAX_FILES,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+) -> GenerateReport:
+    """Generate or incrementally update a knowledge bundle from ``repo``.
+
+    Args:
+        repo: Repository root.
+        output: Bundle output directory (relative paths resolve under ``repo``).
+        state_path: Incremental state file (relative to ``repo``).
+        incremental: Only rescan files changed since the last run.
+        dry_run: Compute the plan without writing anything.
+        excludes: Directories/patterns to skip.
+        max_files: Hard cap on emitted files.
+        max_bytes: Per-file size cap.
+
+    Returns:
+        A :class:`GenerateReport`.
+    """
+    root = git_root(repo)
+    output_dir = output if output.is_absolute() else root / output
+    state_file = state_path if state_path.is_absolute() else root / state_path
+    report = GenerateReport()
+
+    state = load_state(state_file)
+    head = git_head(root)
+    changed: list[Path] | None = None
+    if incremental and state.get("last_commit"):
+        changed = git_changed_files(root, str(state["last_commit"]))
+        if changed is None:
+            changed = None  # Git missing: fall back to full scan
+
+    sources, skipped = scan_files(
+        root,
+        paths=changed,
+        excludes=excludes,
+        max_files=max_files,
+        max_bytes=max_bytes,
+    )
+    report.skipped.extend(skipped)
+    stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
+
+    new_records: dict[str, Any] = (
+        dict(state.get("files", {})) if incremental and changed is not None else {}
+    )
+    for source in sources:
+        destination = concept_path_for(output_dir, source)
+        record = {
+            "source": source.relative.as_posix(),
+            "concept": destination.relative_to(root).as_posix(),
+            "size": source.size,
+            "lines": source.lines,
+        }
+        new_records[source.relative.as_posix()] = record
+        if dry_run:
+            report.written.append(destination)
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        content = render_source_concept(source, generated_at=stamp)
+        if destination.exists() and destination.read_text(encoding="utf-8") == content:
+            report.unchanged.append(destination)
+            continue
+        destination.write_text(content, encoding="utf-8")
+        report.written.append(destination)
+
+    # Prune generated concepts whose source no longer exists. Checking the
+    # filesystem (rather than only the changed-set) also catches deletions,
+    # which Git's ACMR diff filter intentionally omits.
+    if changed is not None:
+        for source_key, record in list(state.get("files", {}).items()):
+            if not isinstance(record, dict):
+                continue
+            source_rel = record.get("source")
+            if not isinstance(source_rel, str):
+                continue
+            if (root / source_rel).exists():
+                continue
+            concept_rel = record.get("concept")
+            if not isinstance(concept_rel, str):
+                continue
+            concept_file = root / concept_rel
+            if concept_file.exists():
+                if not dry_run:
+                    concept_file.unlink()
+                report.pruned.append(concept_file)
+            new_records.pop(source_key, None)
+
+    if not dry_run:
+        state = {
+            "version": _STATE_VERSION,
+            "last_commit": head,
+            "generated_at": stamp,
+            "files": new_records,
+        }
+        save_state(state_file, state)
+        report.commit = head
+    return report
+
+
+@beartype
+def prune_orphans(
+    repo: Path,
+    *,
+    output: Path = DEFAULT_OUTPUT,
+    dry_run: bool = False,
+) -> list[Path]:
+    """Remove generated concepts whose source file no longer exists.
+
+    Only concepts whose ``generated.by`` starts with :data:`GENERATOR_MARKER`
+    are candidates; author-owned files are never removed.
+    """
+    from okfoo.parser import parse_concept
+
+    root = git_root(repo)
+    bundle = output if output.is_absolute() else root / output
+    removed: list[Path] = []
+    if not bundle.exists():
+        return removed
+    for path in sorted(bundle.rglob("*.md")):
+        concept = parse_concept(path, root=bundle)
+        if concept is None or concept.generated is None:
+            continue
+        if not concept.generated.by.startswith(GENERATOR_MARKER):
+            continue
+        raw = concept.frontmatter.get("resource")
+        if not isinstance(raw, str):
+            continue
+        source = root / raw.lstrip("/")
+        if source.exists():
+            continue
+        if not dry_run:
+            path.unlink()
+        removed.append(path)
+    return removed
+
+
+# ---------------------------------------------------------------------------
+# Git hook
+# ---------------------------------------------------------------------------
+
+
+@beartype
+def install_hook(repo: Path, *, hook_type: str = "post-commit") -> Path:
+    """Install a Git hook that refreshes the bundle after each commit.
+
+    Args:
+        repo: Repository root.
+        hook_type: ``post-commit`` or ``pre-commit``.
+
+    Returns:
+        The hook path written.
+
+    Raises:
+        FileNotFoundError: If ``repo`` is not a Git repository.
+    """
+    root = git_root(repo)
+    git_dir = _git(root, "rev-parse", "--git-dir")
+    if git_dir is None:
+        raise FileNotFoundError(f"not a git repository: {root}")
+    hooks_dir = (root / git_dir / "hooks").resolve()
+    hooks_dir.mkdir(parents=True, exist_ok=True)
+    hook = hooks_dir / hook_type
+    script = (
+        "#!/bin/sh\n"
+        "# Installed by okfoo: refresh the knowledge bundle after each commit.\n"
+        "command -v okfoo >/dev/null 2>&1 || exit 0\n"
+        "okfoo sync --quiet || true\n"
+    )
+    hook.write_text(script, encoding="utf-8")
+    hook.chmod(0o755)
+    return hook
+
+
+@beartype
+def uninstall_hook(repo: Path, *, hook_type: str = "post-commit") -> bool:
+    """Remove a hook previously installed by :func:`install_hook`."""
+    root = git_root(repo)
+    git_dir = _git(root, "rev-parse", "--git-dir")
+    if git_dir is None:
+        return False
+    hook = (root / git_dir / "hooks" / hook_type).resolve()
+    if hook.exists() and "Installed by okfoo" in hook.read_text(encoding="utf-8"):
+        hook.unlink()
+        return True
+    return False
+
+
+__all__ = [
+    "DEFAULT_OUTPUT",
+    "DEFAULT_STATE",
+    "GenerateReport",
+    "SourceFile",
+    "classify",
+    "concept_path_for",
+    "generate",
+    "git_changed_files",
+    "git_head",
+    "git_root",
+    "install_hook",
+    "load_state",
+    "prune_orphans",
+    "render_source_concept",
+    "save_state",
+    "scan_files",
+    "uninstall_hook",
+]
