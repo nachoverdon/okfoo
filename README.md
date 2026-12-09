@@ -118,7 +118,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
 | `okfoo graph` | Export the bundle graph as JSON, DOT or Mermaid. |
 | `okfoo export` | Export concepts as JSON or JSONL. |
-| `okfoo mcp` | Stdio MCP server: read tools + durable capture. |
+| `okfoo mcp` | Stdio MCP server: read tools, durable capture, `skill://` resource. |
 | `okfoo dashboard` | Local read-only web dashboard + JSON API. |
 | `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
 | `okfoo hook` | Install/remove a hook: `post-commit` syncs, `pre-commit` validates. |

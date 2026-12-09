@@ -42,8 +42,9 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
   compare-and-set review workflow.
 - **Tool surface (`tool.py`)** — metadata-only manifest, context retrieval,
   `code_refs` matching and duplicate detection.
-- **MCP server (`mcp.py`)** — stdio JSON-RPC server with read tools plus
-  idempotent note/feedback/log capture.
+- **MCP server (`mcp.py`)** — stdio JSON-RPC server with read tools,
+  idempotent note/feedback/log capture, and a `skill://okfoo/SKILL.md`
+  resource.
 - **Graph/export** — `okfoo graph` (JSON/DOT/Mermaid) and `okfoo export`
   (JSON/JSONL).
 - **Agent config (`agent.py`)** — project-local Cursor, Claude Code and Codex

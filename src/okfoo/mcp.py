@@ -28,6 +28,26 @@ from okfoo.validate import run_validate
 SERVER_NAME = "okfoo"
 SERVER_VERSION = "0.1.0"
 PROTOCOL_VERSION = "2024-11-05"
+SKILL_URI = "skill://okfoo/SKILL.md"
+
+SKILL_MARKDOWN = """\
+# okfoo agent skill
+
+Use the okfoo MCP server to consult this repository's OKF v0.3 bundle.
+
+1. Call `okfoo_status` to confirm the bundle exists and see its size.
+2. Call `okfoo_search` before answering questions about the project.
+3. Call `okfoo_context` to read a concept in full by stable ID or path.
+4. Cite the concept paths returned by the tools.
+5. Call `okfoo_validate` before proposing knowledge changes.
+6. Prefer `okfoo_manifest` for cheap metadata scans (`summary`/`hit` modes).
+7. Capture durable knowledge with `okfoo_note`, `okfoo_feedback` or
+   `okfoo_log`, always with a stable `idempotency_key`.
+8. Propose, never self-approve: capture writes start as `proposed` memory;
+   approval is a human decision (`okfoo memory review`).
+
+Writes are bounded: no caller-supplied paths, 64 KiB bodies, sanitised slugs.
+"""
 
 
 @dataclass(frozen=True)
@@ -332,12 +352,40 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
         return ok(
             {
                 "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}},
+                "capabilities": {"tools": {}, "resources": {}},
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
             }
         )
     if method == "ping":
         return ok({})
+    if method == "resources/list":
+        return ok(
+            {
+                "resources": [
+                    {
+                        "uri": SKILL_URI,
+                        "name": "okfoo skill",
+                        "description": "Agent workflow for consuming an OKF bundle.",
+                        "mimeType": "text/markdown",
+                    }
+                ]
+            }
+        )
+    if method == "resources/read":
+        uri = str(params.get("uri", ""))
+        if uri != SKILL_URI:
+            return error(-32602, f"unknown resource: {uri}")
+        return ok(
+            {
+                "contents": [
+                    {
+                        "uri": SKILL_URI,
+                        "mimeType": "text/markdown",
+                        "text": SKILL_MARKDOWN,
+                    }
+                ]
+            }
+        )
     if method == "tools/list":
         return ok(
             {
@@ -409,6 +457,8 @@ __all__ = [
     "PROTOCOL_VERSION",
     "SERVER_NAME",
     "SERVER_VERSION",
+    "SKILL_MARKDOWN",
+    "SKILL_URI",
     "TOOLS",
     "handle_request",
     "serve",
