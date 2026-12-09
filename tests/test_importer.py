@@ -48,3 +48,19 @@ def test_import_creates_concept_and_chunks(tmp_path: Path) -> None:
     assert len(result.concepts) > 1
     chunks = [parse_concept(p, root=output) for p in result.concepts[1:]]
     assert all(c is not None and c.type == "Document Chunk" for c in chunks)
+
+
+def test_imported_concepts_are_pruned_with_source(tmp_path: Path) -> None:
+    from okfoo.generate import prune_orphans
+
+    source = tmp_path / "report.md"
+    body = "\n\n".join(f"## Section {i}\n\n" + ("word " * 400) for i in range(6))
+    source.write_text(body, encoding="utf-8")
+    output = tmp_path / "bundle"
+    import_document(source, output=output, repo_root=tmp_path)
+    source.unlink()
+
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert any(path.name == "report.md.md" for path in removed)
+    assert any("__c1" in path.name for path in removed)
+    assert not list(output.glob("report.md*"))

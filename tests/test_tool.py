@@ -56,6 +56,7 @@ def test_manifest_for_path_matches_glob(tmp_path: Path) -> None:
     )
     concepts = load_bundle(tmp_path)
     assert manifest(concepts, for_path="src/pkg/app.py")["total"] == 1
+    assert manifest(concepts, for_path="src/app.py")["total"] == 1
     assert manifest(concepts, for_path="docs/readme.md")["total"] == 0
 
 

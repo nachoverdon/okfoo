@@ -585,8 +585,8 @@ def prune_orphans(
 ) -> list[Path]:
     """Remove generated concepts whose source file no longer exists.
 
-    Only concepts whose ``generated.by`` starts with :data:`GENERATOR_MARKER`
-    are candidates; author-owned files are never removed.
+    Only concepts whose ``generated.by`` starts with ``okfoo/`` are
+    candidates; author-owned files are never removed.
     """
     from okfoo.parser import parse_concept
 
@@ -599,7 +599,7 @@ def prune_orphans(
         concept = parse_concept(path, root=bundle)
         if concept is None or concept.generated is None:
             continue
-        if not concept.generated.by.startswith(GENERATOR_MARKER):
+        if not concept.generated.by.startswith("okfoo/"):
             continue
         raw = concept.frontmatter.get("resource")
         if not isinstance(raw, str):

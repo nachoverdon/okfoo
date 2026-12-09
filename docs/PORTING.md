@@ -71,6 +71,8 @@ attributed) as the correctness core.
 | MCP tool server | Ported, read-only (`mcp.py`) |
 | Agent config (Cursor/Claude/Codex) | Ported (`agent.py`) |
 | Dashboard | Ported, read-only (`dashboard.py`) |
+| Tool manifest/context/memory-check | Ported (`tool.py`) |
+| Health checks | Added (`doctor.py`) |
 | HNSW approximate index | Deliberately replaced by exact scan (deterministic, no C extension) |
 | Native ONNX asset pipeline | Replaced by optional `sentence-transformers` / hash fallback |
 | Go-only eval traps / stress harness | Not ported (Go-specific) |

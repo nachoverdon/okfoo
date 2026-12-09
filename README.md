@@ -103,6 +103,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo vector index\|status\|rebuild` | Build/inspect a persistent vector index. |
 | `okfoo eval --golden <file>` | Score retrieval: Recall@K, Precision, MRR, NDCG. |
 | `okfoo status` | Concept counts, types and staleness. |
+| `okfoo doctor` | Health checks: manifest, bundle, conformance, hook, index. |
 | `okfoo manifest` | Metadata-only listing, filters, `--for-path`, `--stale-refs`. |
 | `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
 | `okfoo mcp` | Read-only MCP server over stdio. |
@@ -159,6 +160,7 @@ src/okfoo/
 ├── identity.py   # stable okf_id migration/resolution
 ├── memory.py     # temporal memory + review
 ├── tool.py       # manifest/context/duplicate-check tool surface
+├── doctor.py     # manifest/bundle/conformance/index health checks
 ├── agent.py      # Cursor/Claude/Codex project config
 ├── dashboard.py  # read-only web dashboard + JSON API
 └── mcp.py        # stdio JSON-RPC MCP server

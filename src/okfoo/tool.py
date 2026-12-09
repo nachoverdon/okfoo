@@ -120,7 +120,10 @@ def _pattern_matches(pattern: str, path: str) -> bool:
     regex = ""
     i = 0
     while i < len(pattern):
-        if pattern.startswith("**", i):
+        if pattern.startswith("**/", i):
+            regex += "(?:.*/)?"
+            i += 3
+        elif pattern.startswith("**", i):
             regex += ".*"
             i += 2
         elif pattern[i] == "*":

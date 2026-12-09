@@ -21,6 +21,8 @@ from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
 from okfoo.dashboard import serve as serve_dashboard
+from okfoo.doctor import exit_code as doctor_exit_code
+from okfoo.doctor import run_checks as run_doctor_checks
 from okfoo.embeddings import Embedder, get_embedder
 from okfoo.eval import GoldenSet, evaluate
 from okfoo.generate import (
@@ -87,23 +89,28 @@ profile:
       status_values: [draft, stable, deprecated]
     "Document Chunk":
       required: [type]
-      optional: [title, description, resource, tags, generated, derived, status]
+      optional: [title, description, resource, tags, generated, derived,
+                 derived_from, status, okf_id]
       status_values: [draft, stable, deprecated]
     File:
       required: [type]
-      optional: [title, description, resource, tags, generated, sources, status]
+      optional: [title, description, resource, tags, generated, sources, status,
+                 okf_id, verified, superseded_by, stale_after]
       status_values: [draft, stable, deprecated]
     Configuration:
       required: [type]
-      optional: [title, description, resource, tags, generated, sources, status]
+      optional: [title, description, resource, tags, generated, sources, status,
+                 okf_id, verified, superseded_by, stale_after]
       status_values: [draft, stable, deprecated]
     Script:
       required: [type]
-      optional: [title, description, resource, tags, generated, sources, status]
+      optional: [title, description, resource, tags, generated, sources, status,
+                 okf_id, verified, superseded_by, stale_after]
       status_values: [draft, stable, deprecated]
     Query:
       required: [type]
-      optional: [title, description, resource, tags, generated, sources, status]
+      optional: [title, description, resource, tags, generated, sources, status,
+                 okf_id, verified, superseded_by, stale_after]
       status_values: [draft, stable, deprecated]
     Note:
       required: [type]
@@ -722,6 +729,34 @@ def _cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    bundle = Path(args.bundle)
+    bundle_path = bundle if bundle.is_absolute() else repo / bundle
+    index_path = _default_index_path(bundle_path, args.index)
+    checks = run_doctor_checks(
+        repo,
+        manifest=Path(args.manifest),
+        bundle=bundle,
+        index_path=index_path,
+    )
+    if args.json_output:
+        print(
+            json.dumps(
+                [
+                    {"name": c.name, "status": c.status, "detail": c.detail}
+                    for c in checks
+                ],
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    else:
+        for check in checks:
+            print(f"[{check.status:<4}] {check.name:<12} {check.detail}")
+    return doctor_exit_code(checks)
+
+
 def _cmd_manifest(args: argparse.Namespace) -> int:
     bundle = Path(args.bundle).resolve()
     concepts = load_bundle(bundle)
@@ -1117,6 +1152,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
     p_status.add_argument("--json", dest="json_output", action="store_true")
     p_status.set_defaults(func=_cmd_status)
+
+    p_doctor = subparsers.add_parser(
+        "doctor", help="Run manifest/bundle/conformance/index health checks."
+    )
+    p_doctor.add_argument("--repo", default=".")
+    p_doctor.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    p_doctor.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_doctor.add_argument("--index", default=None)
+    p_doctor.add_argument("--json", dest="json_output", action="store_true")
+    p_doctor.set_defaults(func=_cmd_doctor)
 
     p_manifest = subparsers.add_parser(
         "manifest", help="List concept metadata without reading bodies."

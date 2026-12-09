@@ -344,12 +344,9 @@ def _render_document(
     markdown: str,
     title: str,
     source: Path,
-    repo_root: Path | None,
+    resource: str,
     stamp: str,
 ) -> str:
-    resource = (
-        f"/{source.relative_to(repo_root).as_posix()}" if repo_root else str(source)
-    )
     concept = new_concept(
         concept_type="Document",
         title=title,
@@ -403,6 +400,14 @@ def import_document(
     stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
 
     destination = _target_for(output, source, repo_root)
+    try:
+        resource = (
+            f"/{source.resolve().relative_to(repo_root.resolve()).as_posix()}"
+            if repo_root is not None
+            else str(source)
+        )
+    except ValueError:
+        resource = str(source)
     written: list[Path] = [destination]
 
     if not dry_run:
@@ -412,7 +417,7 @@ def import_document(
                 markdown=markdown,
                 title=title,
                 source=source,
-                repo_root=repo_root,
+                resource=resource,
                 stamp=stamp,
             ),
             encoding="utf-8",
@@ -430,7 +435,7 @@ def import_document(
                 concept_type="Document Chunk",
                 title=f"{title} — chunk {index}",
                 description=f"Derived chunk {index}/{len(chunks)} of {source.name}.",
-                resource=destination.relative_to(output).as_posix(),
+                resource=resource,
                 tags=("imported", "chunk"),
                 body=chunk,
             )
@@ -439,6 +444,9 @@ def import_document(
                 "at": stamp,
             }
             chunk_concept.frontmatter["derived"] = True
+            chunk_concept.frontmatter["derived_from"] = destination.relative_to(
+                output
+            ).as_posix()
             chunk_path.write_text(serialize_concept(chunk_concept), encoding="utf-8")
 
     return ImportResult(
