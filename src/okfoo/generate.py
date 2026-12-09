@@ -17,6 +17,7 @@ marked as generated.
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -29,7 +30,7 @@ from typing import Any
 
 from beartype import beartype
 
-from okfoo.parser import new_concept, serialize_concept
+from okfoo.parser import new_concept, parse_concept, serialize_concept
 
 DEFAULT_OUTPUT = Path(".okf/knowledge")
 DEFAULT_STATE = Path(".okf/state.json")
@@ -195,6 +196,7 @@ class SourceFile:
     language: str
     size: int
     lines: int
+    content_hash: str = ""
 
 
 @dataclass
@@ -469,6 +471,7 @@ def scan_files(
                 language=language,
                 size=stat.st_size,
                 lines=text.count("\n") + (1 if text and not text.endswith("\n") else 0),
+                content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
             )
         )
         if len(sources) >= max_files:
@@ -488,11 +491,13 @@ def render_source_concept(
     *,
     generated_at: str | None = None,
     excerpt: str | None = None,
+    okf_id: str | None = None,
 ) -> str:
     """Render the generated concept for one source file.
 
     A bounded excerpt of the file is embedded under ``## Content`` so lexical
-    search can match the file's actual text, not only its metadata.
+    search can match the file's actual text, not only its metadata. An existing
+    ``okf_id`` is carried over so identity survives regeneration.
     """
     stamp = generated_at or datetime.now(UTC).replace(microsecond=0).isoformat()
     stem = PurePosixPath(source.relative).name
@@ -540,6 +545,8 @@ def render_source_concept(
             "last_modified": stamp,
         }
     ]
+    if okf_id:
+        concept.frontmatter["okf_id"] = okf_id
     return serialize_concept(concept)
 
 
@@ -630,6 +637,7 @@ def generate(
     new_records: dict[str, Any] = (
         dict(state.get("files", {})) if incremental and changed is not None else {}
     )
+    previous_files = state.get("files", {})
     for source in sources:
         destination = concept_path_for(output_dir, source)
         record = {
@@ -637,16 +645,41 @@ def generate(
             "concept": destination.relative_to(root).as_posix(),
             "size": source.size,
             "lines": source.lines,
+            "hash": source.content_hash,
         }
         new_records[source.relative.as_posix()] = record
+
+        existing = (
+            parse_concept(destination, root=output_dir)
+            if destination.exists()
+            else None
+        )
+        preserved_id = existing.okf_id if existing is not None else None
+        prior = (
+            previous_files.get(source.relative.as_posix())
+            if isinstance(previous_files, dict)
+            else None
+        )
+        file_stamp = stamp
+        if (
+            isinstance(prior, dict)
+            and prior.get("hash") == source.content_hash
+            and existing is not None
+            and existing.generated is not None
+            and existing.generated.at
+        ):
+            file_stamp = existing.generated.at
+
+        content = render_source_concept(
+            source, generated_at=file_stamp, okf_id=preserved_id
+        )
+        if destination.exists() and destination.read_text(encoding="utf-8") == content:
+            report.unchanged.append(destination)
+            continue
         if dry_run:
             report.written.append(destination)
             continue
         destination.parent.mkdir(parents=True, exist_ok=True)
-        content = render_source_concept(source, generated_at=stamp)
-        if destination.exists() and destination.read_text(encoding="utf-8") == content:
-            report.unchanged.append(destination)
-            continue
         destination.write_text(content, encoding="utf-8")
         report.written.append(destination)
 
