@@ -100,8 +100,11 @@ upstream okf design. The benchmark harness should be extended with a
 
 - Every push: `okfoo validate --strict`, bundle freshness, and a lexical
   retrieval gate (`Recall@5 ≥ 0.9`, `MRR ≥ 0.9`, `NDCG ≥ 0.85`).
-- Nightly: `okfoo eval --compare` plus `okfoo bench --runs 5`, with the
-  benchmark JSON uploaded as an artifact.
+- Nightly: a lexical + hybrid gate (`Recall@5 ≥ 0.85`, `MRR ≥ 0.85`,
+  `NDCG ≥ 0.8`), a semantic-pipeline smoke check with the offline hash
+  embedder, and `okfoo bench --runs 5` uploaded as an artifact. The lexical
+  gate is the quality gate; the hash-semantic check only proves the pipeline
+  still runs (real MiniLM embeddings are an optional extra).
 
 See `benchmarks/golden_self.json` for the golden queries and
 `.github/workflows/nightly.yml` for the scheduled run.

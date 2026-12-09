@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:37:44+00:00'
+  at: '2026-12-09T23:40:44+00:00'
 sources:
 - id: source
   resource: /docs/PERFORMANCE.md
   title: docs/PERFORMANCE.md
-  last_modified: '2026-12-09T23:37:44+00:00'
-x-okfoo-source-hash: 020c6f13fb02f91d8ed790ed3c72d628fb6c549b693ef2b1894d0fa56cd8b8fb
+  last_modified: '2026-12-09T23:40:44+00:00'
+x-okfoo-source-hash: 97646ca64ee4465716a50d2ca88a9f267ad9c29796de471fe9c612b29b69ffd2
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/PERFORMANCE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PERFORMANCE.md` |
-| Bytes | 4456 |
-| Lines | 107 |
+| Bytes | 4702 |
+| Lines | 110 |
 
 ## Content
 
@@ -138,8 +138,11 @@ upstream okf design. The benchmark harness should be extended with a
 
 - Every push: `okfoo validate --strict`, bundle freshness, and a lexical
   retrieval gate (`Recall@5 ≥ 0.9`, `MRR ≥ 0.9`, `NDCG ≥ 0.85`).
-- Nightly: `okfoo eval --compare` plus `okfoo bench --runs 5`, with the
-  benchmark JSON uploaded as an artifact.
+- Nightly: a lexical + hybrid gate (`Recall@5 ≥ 0.85`, `MRR ≥ 0.85`,
+  `NDCG ≥ 0.8`), a semantic-pipeline smoke check with the offline hash
+  embedder, and `okfoo bench --runs 5` uploaded as an artifact. The lexical
+  gate is the quality gate; the hash-semantic check only proves the pipeline
+  still runs (real MiniLM embeddings are an optional extra).
 
 See `benchmarks/golden_self.json` for the golden queries and
 `.github/workflows/nightly.yml` for the scheduled run.

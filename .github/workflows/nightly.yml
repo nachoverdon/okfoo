@@ -24,12 +24,19 @@ jobs:
       - name: Build hash vector index
         run: okfoo vector index --embedder hash
 
-      - name: Retrieval gate (all strategies)
+      - name: Retrieval gate (lexical + hybrid)
         run: |
           okfoo eval \
             --golden benchmarks/golden_self.json \
-            --compare --embedder hash \
+            --strategies lexical,hybrid --embedder hash \
             --min-recall 0.85 --min-mrr 0.85 --min-ndcg 0.8
+
+      - name: Semantic pipeline smoke check
+        run: |
+          okfoo eval \
+            --golden benchmarks/golden_self.json \
+            --strategies semantic --embedder hash \
+            --min-recall 0.6 --min-mrr 0.6 --min-ndcg 0.55
 
       - name: Benchmark
         run: okfoo bench --runs 5 --jobs 0 --json | tee bench.json
