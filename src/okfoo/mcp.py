@@ -1,11 +1,12 @@
 """Minimal Model Context Protocol server for an OKF bundle.
 
-A dependency-free stdio JSON-RPC server exposing the read-only tools an agent
-needs to consume a bundle: status, search, context, manifest and validate.
-Messages are newline-delimited JSON-RPC 2.0, matching the MCP stdio transport.
+A dependency-free stdio JSON-RPC server exposing the tools an agent needs to
+consume a bundle (status, search, context, manifest, validate) plus explicit,
+bounded durable-capture tools (note, feedback, log).
 
-The server is intentionally small and deterministic; write-side tools are left
-to the CLI so an agent cannot silently mutate a bundle over MCP.
+Messages are newline-delimited JSON-RPC 2.0, matching the MCP stdio transport.
+Capture writes never accept a caller-supplied path, require an idempotency key,
+and are size-limited (see :mod:`okfoo.capture`).
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from typing import Any
 
 from beartype import beartype
 
+from okfoo.capture import append_log, capture_feedback, capture_note
 from okfoo.parser import load_bundle
 from okfoo.search import search as search_concepts
 from okfoo.validate import run_validate
@@ -89,6 +91,46 @@ TOOLS: tuple[Tool, ...] = (
             "type": "object",
             "properties": {"manifest": {"type": "string"}},
             "required": ["manifest"],
+        },
+    ),
+    Tool(
+        name="okfoo_note",
+        description="Capture a durable note (proposed memory). Idempotent.",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "title": {"type": "string"},
+                "body": {"type": "string"},
+                "idempotency_key": {"type": "string"},
+                "tags": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["title", "body", "idempotency_key"],
+        },
+    ),
+    Tool(
+        name="okfoo_feedback",
+        description="Capture user feedback as a concept. Idempotent.",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "title": {"type": "string"},
+                "body": {"type": "string"},
+                "idempotency_key": {"type": "string"},
+                "tags": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["title", "body", "idempotency_key"],
+        },
+    ),
+    Tool(
+        name="okfoo_log",
+        description="Append a dated entry to log.md. Optionally idempotent.",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "entry": {"type": "string"},
+                "idempotency_key": {"type": "string"},
+            },
+            "required": ["entry"],
         },
     ),
 )
@@ -203,12 +245,66 @@ def _tool_validate(bundle: Path, args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@beartype
+def _tool_note(bundle: Path, args: dict[str, Any]) -> dict[str, Any]:
+    tags = args.get("tags", [])
+    result = capture_note(
+        bundle,
+        title=str(args.get("title", "")),
+        body=str(args.get("body", "")),
+        idempotency_key=str(args.get("idempotency_key", "")),
+        tags=tags if isinstance(tags, list) else [],
+    )
+    return {
+        "path": result.path,
+        "created": result.created,
+        "tool": result.tool,
+        "idempotency_key": result.idempotency_key,
+    }
+
+
+@beartype
+def _tool_feedback(bundle: Path, args: dict[str, Any]) -> dict[str, Any]:
+    tags = args.get("tags", [])
+    result = capture_feedback(
+        bundle,
+        title=str(args.get("title", "")),
+        body=str(args.get("body", "")),
+        idempotency_key=str(args.get("idempotency_key", "")),
+        tags=tags if isinstance(tags, list) else [],
+    )
+    return {
+        "path": result.path,
+        "created": result.created,
+        "tool": result.tool,
+        "idempotency_key": result.idempotency_key,
+    }
+
+
+@beartype
+def _tool_log(bundle: Path, args: dict[str, Any]) -> dict[str, Any]:
+    key = args.get("idempotency_key")
+    result = append_log(
+        bundle,
+        entry=str(args.get("entry", "")),
+        idempotency_key=str(key) if key else None,
+    )
+    return {
+        "path": result.path,
+        "created": result.created,
+        "tool": result.tool,
+    }
+
+
 _HANDLERS: dict[str, Callable[[Path, dict[str, Any]], dict[str, Any]]] = {
     "okfoo_status": _tool_status,
     "okfoo_search": _tool_search,
     "okfoo_context": _tool_context,
     "okfoo_manifest": _tool_manifest,
     "okfoo_validate": _tool_validate,
+    "okfoo_note": _tool_note,
+    "okfoo_feedback": _tool_feedback,
+    "okfoo_log": _tool_log,
 }
 
 
@@ -272,7 +368,9 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
                 "content": [
                     {
                         "type": "text",
-                        "text": json.dumps(result, indent=2, ensure_ascii=False),
+                        "text": json.dumps(
+                            _json_ready(result), indent=2, ensure_ascii=False
+                        ),
                     }
                 ]
             }

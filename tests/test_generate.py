@@ -7,6 +7,7 @@ from pathlib import Path
 
 from okfoo.generate import (
     classify,
+    extract_symbols,
     generate,
     git_head,
     install_hook,
@@ -36,6 +37,39 @@ def test_classify() -> None:
     assert classify(Path("a.py")) == ("Source", "python")
     assert classify(Path("a.md")) == ("Document", "markdown")
     assert classify(Path("a.unknown")) == ("File", "unknown")
+
+
+def test_extract_symbols_python(tmp_path: Path) -> None:
+    path = tmp_path / "a.py"
+    path.write_text(
+        "def f():\n    pass\n\nclass C:\n    def m(self):\n        pass\n",
+        encoding="utf-8",
+    )
+    symbols = extract_symbols(path)
+    assert ("function", "f", 1) in symbols
+    assert ("class", "C", 4) in symbols
+    assert ("method", "C.m", 5) in symbols
+
+
+def test_extract_symbols_go(tmp_path: Path) -> None:
+    path = tmp_path / "a.go"
+    path.write_text(
+        "package a\n\nfunc Run() {}\n\ntype Config struct {}\n", encoding="utf-8"
+    )
+    symbols = extract_symbols(path)
+    assert ("function", "Run", 3) in symbols
+    assert ("struct", "Config", 5) in symbols
+
+
+def test_generated_concept_includes_symbols(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(tmp_path, output=Path(".okf/knowledge"))
+    concept = load_bundle(tmp_path / ".okf" / "knowledge")[0]
+    assert "## Symbols" in concept.body
+    assert "`retry`" in concept.body
 
 
 def test_scan_files_respects_excludes(tmp_path: Path) -> None:

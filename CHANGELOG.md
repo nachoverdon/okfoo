@@ -21,7 +21,11 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
 - **Audit / index / vault** — inventory diagnostics, `index.md` generation, and
   multi-bundle vault support.
 - **Generator (`generate.py`)** — Git scan, deterministic concept emission,
-  incremental state, orphan pruning, and `post-commit` hook installation.
+  incremental state, orphan pruning, `post-commit` hook installation, and
+  best-effort symbol extraction (Python AST + Go/Rust/JS/TS/Java regexes).
+- **Watcher (`watch.py`)** — dependency-free polling sync (`--once` for CI).
+- **Durable capture (`capture.py`)** — idempotent, size-limited note, feedback
+  and dated log writes; exposed through both the CLI and MCP.
 - **Importer (`importer.py`)** — PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT and
   Markdown, with heading-aware derived chunks.
 - **Search (`search.py`)** — BM25 with identifier/CJK tokenization, optional
@@ -36,7 +40,10 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
   compare-and-set review workflow.
 - **Tool surface (`tool.py`)** — metadata-only manifest, context retrieval,
   `code_refs` matching and duplicate detection.
-- **MCP server (`mcp.py`)** — read-only stdio JSON-RPC server.
+- **MCP server (`mcp.py`)** — stdio JSON-RPC server with read tools plus
+  idempotent note/feedback/log capture.
+- **Graph/export** — `okfoo graph` (JSON/DOT/Mermaid) and `okfoo export`
+  (JSON/JSONL).
 - **Agent config (`agent.py`)** — project-local Cursor, Claude Code and Codex
   configuration with explicit ownership markers.
 - **Dashboard (`dashboard.py`)** — local read-only web UI and JSON API.

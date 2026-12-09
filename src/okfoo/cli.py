@@ -20,6 +20,8 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
+from okfoo.capture import CaptureError, append_log, capture_feedback, capture_note
+from okfoo.dashboard import build_graph
 from okfoo.dashboard import serve as serve_dashboard
 from okfoo.doctor import exit_code as doctor_exit_code
 from okfoo.doctor import run_checks as run_doctor_checks
@@ -55,6 +57,7 @@ from okfoo.vector import (
     search_hits,
 )
 from okfoo.vector import status as vector_status
+from okfoo.watch import watch
 
 DEFAULT_MANIFEST = Path("okf-base.yaml")
 
@@ -115,7 +118,14 @@ profile:
     Note:
       required: [type]
       optional: [title, description, tags, generated, verified, status, okf_id,
-                 memory_state, memory_confidence, memory_relation, memory_review]
+                 memory_state, memory_confidence, memory_relation, memory_review,
+                 x-okfoo-idempotency-key]
+      status_values: [draft, stable, deprecated]
+    Feedback:
+      required: [type]
+      optional: [title, description, tags, generated, verified, status, okf_id,
+                 memory_state, memory_confidence, memory_relation, memory_review,
+                 x-okfoo-idempotency-key]
       status_values: [draft, stable, deprecated]
 
 hygiene:
@@ -572,6 +582,17 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_watch(args: argparse.Namespace) -> int:
+    watch(
+        Path(args.repo).resolve(),
+        output=Path(args.output),
+        interval=args.interval,
+        once=args.once,
+        quiet=args.quiet,
+    )
+    return 0
+
+
 def _cmd_add(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     output = Path(args.output)
@@ -726,6 +747,79 @@ def _cmd_status(args: argparse.Namespace) -> int:
         print(f"Stale: {payload['stale']}")
         for concept_type, count in payload["by_type"].items():
             print(f"  {concept_type}: {count}")
+    return 0
+
+
+def _cmd_graph(args: argparse.Namespace) -> int:
+    bundle = Path(args.bundle).resolve()
+    graph = build_graph(load_bundle(bundle), bundle)
+    if args.format == "json":
+        text = json.dumps(graph, indent=2, ensure_ascii=False)
+    elif args.format == "dot":
+        lines = ["digraph okf {", '  rankdir="LR";']
+        for node in graph["nodes"]:
+            lines.append(
+                f'  "{node["id"]}" [label="{_dot_escape(str(node["title"]))}"];'
+            )
+        for edge in graph["edges"]:
+            lines.append(f'  "{edge["source"]}" -> "{edge["target"]}";')
+        lines.append("}")
+        text = "\n".join(lines)
+    else:
+        ids = {node["id"]: f"n{index}" for index, node in enumerate(graph["nodes"])}
+        lines = ["graph LR"]
+        for node in graph["nodes"]:
+            lines.append(f'  {ids[node["id"]]}["{_dot_escape(str(node["title"]))}"]')
+        for edge in graph["edges"]:
+            source = ids.get(edge["source"])
+            target = ids.get(edge["target"])
+            if source and target:
+                lines.append(f"  {source} --> {target}")
+        text = "\n".join(lines)
+
+    if args.output:
+        Path(args.output).write_text(text + "\n", encoding="utf-8")
+        print(f"Wrote {args.output}")
+    else:
+        print(text)
+    return 0
+
+
+@beartype
+def _dot_escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+
+
+def _cmd_export(args: argparse.Namespace) -> int:
+    concepts = load_bundle(Path(args.bundle).resolve())
+    records = [
+        {
+            "path": concept.concept_id,
+            "id": concept.okf_id,
+            "type": concept.type,
+            "title": concept.title,
+            "description": concept.description,
+            "tags": list(concept.tags),
+            "status": concept.status,
+            "trust": concept.trust_tier().value,
+            "stale": concept.is_stale,
+            "frontmatter": concept.frontmatter,
+            "body": concept.body,
+        }
+        for concept in concepts
+    ]
+    if args.format == "jsonl":
+        text = "\n".join(json.dumps(r, ensure_ascii=False) for r in records)
+        if records:
+            text += "\n"
+    else:
+        text = json.dumps(records, indent=2, ensure_ascii=False) + "\n"
+
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"Exported {len(records)} concept(s) to {args.output}")
+    else:
+        sys.stdout.write(text)
     return 0
 
 
@@ -886,6 +980,36 @@ def _cmd_memory(args: argparse.Namespace) -> int:
         print(f"Memory error: {exc}", file=sys.stderr)
         return 1
     print(f"{concept.path}: memory_state={concept.frontmatter.get('memory_state')}")
+    return 0
+
+
+def _cmd_capture(args: argparse.Namespace) -> int:
+    bundle = Path(args.bundle).resolve()
+    tags = tuple(getattr(args, "tag", None) or ())
+    try:
+        if args.command == "note":
+            result = capture_note(
+                bundle,
+                title=args.title,
+                body=args.body,
+                idempotency_key=args.key,
+                tags=tags,
+            )
+        elif args.command == "feedback":
+            result = capture_feedback(
+                bundle,
+                title=args.title,
+                body=args.body,
+                idempotency_key=args.key,
+                tags=tags,
+            )
+        else:
+            result = append_log(bundle, entry=args.entry, idempotency_key=args.key)
+    except CaptureError as exc:
+        print(f"Capture error: {exc}", file=sys.stderr)
+        return 1
+    state = "created" if result.created else "existing"
+    print(f"{state}: {result.path}")
     return 0
 
 
@@ -1076,6 +1200,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--max-bytes", type=int, default=1_000_000)
     p_sync.set_defaults(func=_cmd_sync)
 
+    p_watch = subparsers.add_parser(
+        "watch", help="Poll the working tree and sync on change."
+    )
+    p_watch.add_argument("--repo", default=".")
+    p_watch.add_argument("--output", default=str(DEFAULT_OUTPUT))
+    p_watch.add_argument("--interval", type=float, default=1.0)
+    p_watch.add_argument("--once", action="store_true")
+    p_watch.add_argument("--quiet", action="store_true")
+    p_watch.set_defaults(func=_cmd_watch)
+
     p_add = subparsers.add_parser(
         "add", help="Import documents (PDF/DOCX/XLSX/PPTX/HTML/CSV/TXT)."
     )
@@ -1153,6 +1287,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--json", dest="json_output", action="store_true")
     p_status.set_defaults(func=_cmd_status)
 
+    p_graph = subparsers.add_parser(
+        "graph", help="Export the bundle graph (json/dot/mermaid)."
+    )
+    p_graph.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_graph.add_argument("--format", choices=["json", "dot", "mermaid"], default="json")
+    p_graph.add_argument("--output", default=None)
+    p_graph.set_defaults(func=_cmd_graph)
+
+    p_export = subparsers.add_parser("export", help="Export concepts as JSON or JSONL.")
+    p_export.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_export.add_argument("--format", choices=["json", "jsonl"], default="jsonl")
+    p_export.add_argument("--output", default=None)
+    p_export.set_defaults(func=_cmd_export)
+
     p_doctor = subparsers.add_parser(
         "doctor", help="Run manifest/bundle/conformance/index health checks."
     )
@@ -1189,6 +1337,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_context.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
     p_context.add_argument("--json", dest="json_output", action="store_true")
     p_context.set_defaults(func=_cmd_context)
+
+    for capture_action, capture_help in (
+        ("note", "Capture a durable note (proposed memory)."),
+        ("feedback", "Capture feedback as a concept."),
+    ):
+        p_capture = subparsers.add_parser(capture_action, help=capture_help)
+        p_capture.add_argument("--title", required=True)
+        p_capture.add_argument("--body", required=True)
+        p_capture.add_argument("--key", required=True, help="Idempotency key.")
+        p_capture.add_argument("--tag", action="append", default=None)
+        p_capture.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+        p_capture.set_defaults(func=_cmd_capture)
+
+    p_log = subparsers.add_parser("log", help="Append a dated entry to log.md.")
+    p_log.add_argument("--entry", required=True)
+    p_log.add_argument("--key", default=None, help="Optional idempotency key.")
+    p_log.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_log.set_defaults(func=_cmd_capture)
 
     p_mcp = subparsers.add_parser("mcp", help="Serve the bundle over MCP (stdio).")
     p_mcp.add_argument("--bundle", default=str(DEFAULT_OUTPUT))

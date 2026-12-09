@@ -16,8 +16,10 @@ marked as generated.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
+import re
 import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -290,6 +292,107 @@ def classify(path: Path) -> tuple[str, str]:
     return _LANGUAGES.get(path.suffix.lower(), ("File", "unknown"))
 
 
+_SYMBOL_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
+    ".go": (
+        (re.compile(r"^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"), "function"),
+        (re.compile(r"^type\s+([A-Za-z_]\w*)\s+struct"), "struct"),
+        (re.compile(r"^type\s+([A-Za-z_]\w*)\s+interface"), "interface"),
+    ),
+    ".rs": (
+        (re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)"), "function"),
+        (re.compile(r"^\s*(?:pub\s+)?(?:struct|enum|trait)\s+([A-Za-z_]\w*)"), "type"),
+    ),
+    ".js": (
+        (
+            re.compile(r"^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$]\w*)"),
+            "function",
+        ),
+        (
+            re.compile(r"^\s*(?:export\s+)?(?:default\s+)?class\s+([A-Za-z_$]\w*)"),
+            "class",
+        ),
+        (
+            re.compile(
+                r"^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$]\w*)\s*=\s*(?:async\s*)?\("
+            ),
+            "function",
+        ),
+    ),
+    ".java": (
+        (re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_]\w*)"), "class"),
+        (
+            re.compile(
+                r"^\s*(?:public|private|protected)\s+[\w<>\[\]]+\s+([A-Za-z_]\w*)\s*\("
+            ),
+            "method",
+        ),
+    ),
+}
+_SYMBOL_PATTERNS[".jsx"] = _SYMBOL_PATTERNS[".js"]
+_SYMBOL_PATTERNS[".ts"] = _SYMBOL_PATTERNS[".js"]
+_SYMBOL_PATTERNS[".tsx"] = _SYMBOL_PATTERNS[".js"]
+
+
+@beartype
+def _python_symbols(path: Path, *, max_symbols: int) -> list[tuple[str, str, int]]:
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return []
+    symbols: list[tuple[str, str, int]] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            symbols.append(("function", node.name, node.lineno))
+        elif isinstance(node, ast.ClassDef):
+            symbols.append(("class", node.name, node.lineno))
+            for child in node.body:
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    symbols.append(
+                        ("method", f"{node.name}.{child.name}", child.lineno)
+                    )
+        if len(symbols) >= max_symbols:
+            break
+    return symbols[:max_symbols]
+
+
+@beartype
+def extract_symbols(
+    path: Path, *, max_symbols: int = 200
+) -> list[tuple[str, str, int]]:
+    """Extract named symbols from a source file (best effort).
+
+    Python uses :mod:`ast`; Go, Rust, JS/TS and Java use conservative line
+    regexes. Unknown extensions return an empty list.
+
+    Args:
+        path: Source file.
+        max_symbols: Cap on returned symbols.
+
+    Returns:
+        ``(kind, name, line)`` tuples in file order.
+    """
+    suffix = path.suffix.lower()
+    if suffix == ".py":
+        return _python_symbols(path, max_symbols=max_symbols)
+    patterns = _SYMBOL_PATTERNS.get(suffix)
+    if not patterns:
+        return []
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    symbols: list[tuple[str, str, int]] = []
+    for number, line in enumerate(lines, start=1):
+        for pattern, kind in patterns:
+            match = pattern.search(line)
+            if match:
+                symbols.append((kind, match.group(1), number))
+                break
+        if len(symbols) >= max_symbols:
+            break
+    return symbols[:max_symbols]
+
+
 @beartype
 def scan_files(
     repo: Path,
@@ -407,6 +510,11 @@ def render_source_concept(
     )
     if excerpt is None:
         excerpt = _read_excerpt(source.path)
+    symbols = extract_symbols(source.path)
+    if symbols:
+        body += "\n## Symbols\n\n| Kind | Name | Line |\n| --- | --- | --- |\n"
+        for kind, name, line in symbols:
+            body += f"| {kind} | `{name}` | {line} |\n"
     if excerpt:
         fence = "```"
         body += (
@@ -671,6 +779,7 @@ __all__ = [
     "SourceFile",
     "classify",
     "concept_path_for",
+    "extract_symbols",
     "generate",
     "git_changed_files",
     "git_head",

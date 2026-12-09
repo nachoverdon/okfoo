@@ -1,0 +1,81 @@
+"""Tests for MCP durable-capture tools."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from okfoo.mcp import handle_request
+
+
+def _call(bundle: Path, name: str, arguments: dict) -> dict:
+    response = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": arguments},
+        },
+    )
+    assert response is not None
+    payload = json.loads(response["result"]["content"][0]["text"])
+    return payload
+
+
+def test_tools_list_includes_capture(bundle: Path) -> None:
+    response = handle_request(
+        bundle, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    )
+    assert response is not None
+    names = {tool["name"] for tool in response["result"]["tools"]}
+    assert {"okfoo_note", "okfoo_feedback", "okfoo_log"} <= names
+
+
+def test_mcp_note_is_idempotent(bundle: Path) -> None:
+    args = {
+        "title": "MCP note",
+        "body": "Captured over MCP.",
+        "idempotency_key": "mcp-note-1",
+    }
+    first = _call(bundle, "okfoo_note", args)
+    assert first["created"] is True
+    assert Path(first["path"]).exists()
+
+    second = _call(bundle, "okfoo_note", args)
+    assert second["created"] is False
+    assert second["path"] == first["path"]
+
+
+def test_mcp_feedback_and_log(bundle: Path) -> None:
+    feedback = _call(
+        bundle,
+        "okfoo_feedback",
+        {
+            "title": "Feedback",
+            "body": "Useful results.",
+            "idempotency_key": "mcp-fb-1",
+        },
+    )
+    assert feedback["created"] is True
+
+    log = _call(bundle, "okfoo_log", {"entry": "Captured a note."})
+    assert log["created"] is True
+    assert "Captured a note." in Path(log["path"]).read_text(encoding="utf-8")
+
+
+def test_mcp_capture_rejects_bad_key(bundle: Path) -> None:
+    response = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "okfoo_note",
+                "arguments": {"title": "x", "body": "y", "idempotency_key": "bad key"},
+            },
+        },
+    )
+    assert response is not None
+    assert response["result"]["isError"] is True

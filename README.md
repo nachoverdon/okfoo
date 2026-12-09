@@ -64,6 +64,14 @@ Keep the bundle fresh on every commit:
 okfoo hook            # installs .git/hooks/post-commit
 ```
 
+Watch while you work, and capture durable knowledge:
+
+```bash
+okfoo watch                          # polling sync
+okfoo note --title "Retry policy" --body "Use exponential backoff." --key n1
+okfoo log --entry "Decided on retry strategy." --key l1
+```
+
 Serve it to an agent over MCP:
 
 ```bash
@@ -93,7 +101,9 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | --- | --- |
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
 | `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default. |
+| `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
 | `okfoo add <files>` | Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown. |
+| `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |
 | `okfoo prune` | Remove generated concepts whose source file disappeared. |
 | `okfoo validate` / `okfoo lint` | Normative v0.3 conformance gate (exit 0/1). |
 | `okfoo validate-manifest` | Validate a manifest's structure alone (exit 0/2). |
@@ -106,7 +116,9 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo doctor` | Health checks: manifest, bundle, conformance, hook, index. |
 | `okfoo manifest` | Metadata-only listing, filters, `--for-path`, `--stale-refs`. |
 | `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
-| `okfoo mcp` | Read-only MCP server over stdio. |
+| `okfoo graph` | Export the bundle graph as JSON, DOT or Mermaid. |
+| `okfoo export` | Export concepts as JSON or JSONL. |
+| `okfoo mcp` | Stdio MCP server: read tools + durable capture. |
 | `okfoo dashboard` | Local read-only web dashboard + JSON API. |
 | `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
 | `okfoo hook` | Install/remove a Git hook. |
@@ -151,8 +163,10 @@ src/okfoo/
 ├── cohesion.py   # split/cohesion analysis (from okflint)
 ├── index.py      # index.md generation (from okflint)
 ├── vault.py      # multi-bundle vault (from okflint)
-├── generate.py   # Git scan → concepts, incremental state, hook
+├── generate.py   # Git scan → concepts (symbols, excerpts), incremental sync, hook
+├── watch.py      # polling watcher
 ├── importer.py   # document → Markdown, heading-aware chunks
+├── capture.py    # idempotent note/feedback/log writes
 ├── search.py     # BM25, optional semantic, weighted RRF, grouping
 ├── embeddings.py # MiniLM (optional) + deterministic hashing fallback
 ├── vector.py     # persistent JSON vector index + exact cosine search
