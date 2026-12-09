@@ -82,6 +82,15 @@ def test_scan_files_respects_excludes(tmp_path: Path) -> None:
     assert {s.relative.as_posix() for s in sources} == {"src/app.py"}
 
 
+def test_scan_files_skips_hidden_paths(tmp_path: Path) -> None:
+    (tmp_path / ".hidden.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github" / "ci.yml").write_text("name: ci\n", encoding="utf-8")
+    (tmp_path / "visible.py").write_text("y = 2\n", encoding="utf-8")
+    sources, _ = scan_files(tmp_path)
+    assert {s.relative.as_posix() for s in sources} == {"visible.py"}
+
+
 def test_generate_creates_concepts(tmp_path: Path) -> None:
     _init_repo(tmp_path)
     (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")

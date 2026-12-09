@@ -79,13 +79,16 @@ def fingerprint(
             path = Path(dirpath) / name
             if path.suffix.lower() in _BINARY_SUFFIXES:
                 continue
+            relative_path = path.relative_to(root)
+            if any(part.startswith(".") for part in relative_path.parts):
+                continue
             try:
                 stat = path.stat()
             except OSError:
                 continue
             if stat.st_size > max_bytes:
                 continue
-            relative = path.relative_to(root).as_posix()
+            relative = relative_path.as_posix()
             digest.update(f"{relative}\0{stat.st_size}\0{stat.st_mtime_ns}\n".encode())
             count += 1
             if count >= max_files:

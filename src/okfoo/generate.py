@@ -289,6 +289,12 @@ def _is_excluded(relative: PurePosixPath, excludes: Iterable[str]) -> bool:
 
 
 @beartype
+def _is_hidden(relative: PurePosixPath) -> bool:
+    """Return True when any path component starts with ``.``."""
+    return any(part.startswith(".") for part in relative.parts)
+
+
+@beartype
 def classify(path: Path) -> tuple[str, str]:
     """Return ``(concept_type, language)`` for a file extension."""
     return _LANGUAGES.get(path.suffix.lower(), ("File", "unknown"))
@@ -403,6 +409,7 @@ def scan_files(
     excludes: Iterable[str] = DEFAULT_EXCLUDES,
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
+    include_dot: bool = False,
 ) -> tuple[list[SourceFile], list[Path]]:
     """Scan repository files into :class:`SourceFile` records.
 
@@ -412,6 +419,7 @@ def scan_files(
         excludes: Path components or glob patterns to skip.
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
+        include_dot: Include dot-paths (hidden files/directories).
 
     Returns:
         ``(source_files, skipped)``.
@@ -429,7 +437,11 @@ def scan_files(
         candidates = []
         for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
             current = Path(dirpath)
-            dirnames[:] = [d for d in dirnames if d not in excludes]
+            dirnames[:] = [
+                d
+                for d in dirnames
+                if d not in excludes and (include_dot or not d.startswith("."))
+            ]
             candidates.extend(current / name for name in filenames)
 
     sources: list[SourceFile] = []
@@ -445,6 +457,8 @@ def scan_files(
         if relative in seen:
             continue
         seen.add(relative)
+        if not include_dot and _is_hidden(relative):
+            continue
         if _is_excluded(relative, excludes):
             continue
         if resolved.suffix.lower() in _BINARY_EXTENSIONS:
