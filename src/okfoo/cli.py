@@ -33,7 +33,7 @@ from okfoo.index import generate_indexes
 from okfoo.manifest import Manifest, ManifestError, RootConfig, load_manifest
 from okfoo.mcp import serve
 from okfoo.memory import MemoryError_, review, review_queue
-from okfoo.parser import load_bundle  # type: ignore[attr-defined]
+from okfoo.parser import load_bundle
 from okfoo.scanner import build_file_index
 from okfoo.search import SemanticUnavailable, group_hits
 from okfoo.search import search as search_concepts

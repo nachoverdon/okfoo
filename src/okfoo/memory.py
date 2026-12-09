@@ -189,13 +189,13 @@ def review(
             raise MemoryError_(f"{path}: cannot decline from {current}")
         concept.frontmatter["memory_state"] = "declined"
         concept.frontmatter.setdefault(
-            "_okfoo_original_confidence", _confidence_of(concept)
+            "x-okfoo-original-confidence", _confidence_of(concept)
         )
     elif action == "undo":
         if current not in {"active", "declined"}:
             raise MemoryError_(f"{path}: cannot undo from {current}")
         concept.frontmatter["memory_state"] = "proposed"
-        original = concept.frontmatter.pop("_okfoo_original_confidence", None)
+        original = concept.frontmatter.pop("x-okfoo-original-confidence", None)
         if original is not None:
             concept.frontmatter["memory_confidence"] = original
     else:  # pragma: no cover - exhaustive literal
