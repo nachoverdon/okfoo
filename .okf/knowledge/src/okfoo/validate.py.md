@@ -188,4 +188,384 @@ _ACTOR_V03_RE = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:\S+|[^\s/:]+/[^\s/:]+)$
 
 # SPEC-002 §5.4's default `status` vocabulary (a SHOULD, not among §11's three
 # MUSTs) — overridden by a profile's `status_values` for the concept's type.
+_DEFAULT_STATUS_VALUES = frozenset({"draft", "stable", "deprecated"})
+
+# OKF v0.1 default reserved file names, used whenever no manifest overrides
+# them via base.reserved_files. Single source of truth: callers with or
+# without a loaded manifest must use this instead of re-declaring their own
+# reserved-name set.
+DEFAULT_RESERVED_FILES: dict[str, str] = {"index": "index.md", "log": "log.md"}
+
+# OKF v0.2's one spec-prescribed concept type (SPEC-002 §7): hardcoded in the
+# engine rather than manifest-declared, exactly like the reserved file names
+# above are — the vocabulary comes from the spec, not from a producer.
+_ATTESTED_COMPUTATION_TYPE = "Attested Computation"
+
+# Re-export for importers (cli.py, audit.py)
+__all__ = [
+    "DEFAULT_RESERVED_FILES",
+    "Diagnostic",
+    "ManifestError",
+    "dispatch_reserved_file",
+    "run_validate",
+]
+
+
+@dataclass
+class Diagnostic:
+    """OKF validation error or warning."""
+
+    code: str
+    tier: str  # "core" | "profile" | "hygiene"
+    severity: str  # "error" | "warning"
+    file: str
+    message: str
+
+
+# ---------------------------------------------------------------------------
+# Stage 1 — OKF core (always active)
+# ---------------------------------------------------------------------------
+
+
+@beartype
+def undecodable_diagnostic(path: str) -> Diagnostic:
+    """Build the F001 diagnostic for a file that is not valid UTF-8.
+
+    Args:
+        path: Relative file path (for messages).
+
+    Returns:
+        F001 Diagnostic.
+    """
+    return Diagnostic(
+        code="F001",
+        tier="core",
+        severity="error",
+        file=path,
+        message="file is not valid UTF-8, frontmatter unparsable",
+    )
+
+
+def _has_type(frontmatter: dict[str, Any]) -> bool:
+    """Return True if a frontmatter carries a non-empty `type`.
+
+    Args:
+        frontmatter: Parsed frontmatter.
+
+    Returns:
+        False when `type` is absent, null or blank.
+    """
+    value = frontmatter.get("type")
+    return value is not None and str(value).strip() != ""
+
+
+@beartype
+def check_core_concept(
+    path: str,
+    frontmatter: dict[str, Any] | None,
+    *,
+    okf_version: str = "0.2",
+    frontmatter_present: bool | None = None,
+    untyped_level: Literal["off", "warn", "error"] = "warn",
+) -> list[Diagnostic]:
+    """Check OKF core rules on a concept file.
+
+    Args:
+        path: Relative file path (for messages).
+        frontmatter: Parsed frontmatter, or None if absent/invalid.
+        okf_version: Resolved OKF version driving the base (see
+            ``Manifest.resolved_okf_version``). Defaults to ``"0.2"``,
+            matching the engine's default when no manifest is loaded
+            (SPEC-002 §1). F003/F004/F005 fire from ``"0.2"`` on: a base
+            declaring ``"0.1"`` must be validated exactly as before
+            v0.2 support was added.
+        frontmatter_present: Whether the file opens with a delimited
+            frontmatter block (see ``scanner.has_frontmatter_block``). Only
+            read from OKF 0.3 on, when ``frontmatter`` is None, to tell a
+            file without frontmatter from one whose frontmatter does not
+            parse. None (unknown) is read as present, so a caller that does
+            not say gets the stricter verdict.
+        untyped_level: From OKF 0.3 on, the level (``hygiene.untyped_markdown``)
+            for a file without frontmatter (F001) or without `type` (F002).
+            Such a file is not a concept and does not break conformance
+            (OKF v0.3 §3.2). Ignored before 0.3, where both are errors.
+
+    Returns:
+        List of Diagnostic (F001, F002, and — from v0.2 — F003, F004, F005).
+    """
+    diags: list[Diagnostic] = []
+    lenient = okf_at_least(okf_version, "0.3")
+    untyped_severity: Literal["warning", "error"] = (
+        "error" if untyped_level == "error" else "warning"
+    )
+
+    # F001: frontmatter absent or unparsable
+    if frontmatter is None:
+        if not lenient:
+            diags.append(
+                Diagnostic(
+                    code="F001",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message="frontmatter absent or unparsable",
+                )
+            )
+        elif frontmatter_present is False:
+            if untyped_level != "off":
+                diags.append(
+                    Diagnostic(
+                        code="F001",
+                        tier="core",
+                        severity=untyped_severity,
+                        file=path,
+                        message="frontmatter absent: not an OKF concept",
+                    )
+                )
+        else:
+            diags.append(
+                Diagnostic(
+                    code="F001",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message="frontmatter does not parse as a YAML mapping",
+                )
+            )
+        return diags  # F002-F005 impossible without frontmatter
+
+    # F002: type field absent or empty
+    if not _has_type(frontmatter):
+        if not lenient:
+            diags.append(
+                Diagnostic(
+                    code="F002",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message="`type` field absent or empty",
+                )
+            )
+        elif untyped_level != "off":
+            diags.append(
+                Diagnostic(
+                    code="F002",
+                    tier="core",
+                    severity=untyped_severity,
+                    file=path,
+                    message="`type` field absent or empty: not an OKF concept",
+                )
+            )
+        if lenient:
+            return diags  # not a concept: F003-F005 do not apply
+
+    if not okf_at_least(okf_version, "0.2"):
+        return diags
+
+    # F003: `generated` present without `generated.by` (SPEC-002 §3a)
+    if "generated" in frontmatter:
+        generated = frontmatter["generated"]
+        by = generated.get("by") if isinstance(generated, dict) else None
+        if not by or str(by).strip() == "":
+            diags.append(
+                Diagnostic(
+                    code="F003",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message="`generated` present without `generated.by`",
+                )
+            )
+
+    # F004: `sources` entries without `resource` (SPEC-002 §3a)
+    if "sources" in frontmatter:
+        sources = frontmatter["sources"]
+        if not isinstance(sources, list) or not all(
+            isinstance(entry, dict) for entry in sources
+        ):
+            diags.append(
+                Diagnostic(
+                    code="F004",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message="`sources` must be a list of mappings",
+                )
+            )
+        else:
+            for index, entry in enumerate(sources):
+                resource = entry.get("resource")
+                if not resource or str(resource).strip() == "":
+                    diags.append(
+                        Diagnostic(
+                            code="F004",
+                            tier="core",
+                            severity="error",
+                            file=path,
+                            message=f"`sources[{index}]` missing `resource`",
+                        )
+                    )
+
+    # F005: `Attested Computation` concept without `runtime` (SPEC-002 §3a, §7)
+    if str(frontmatter.get("type", "")).strip() == _ATTESTED_COMPUTATION_TYPE:
+        runtime = frontmatter.get("runtime")
+        if not runtime or str(runtime).strip() == "":
+            diags.append(
+                Diagnostic(
+                    code="F005",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message=(
+                        f"`{_ATTESTED_COMPUTATION_TYPE}` concept without `runtime`"
+                    ),
+                )
+            )
+
+    return diags
+
+
+@beartype
+def check_core_reserved_index(
+    path: str,
+    content: str,
+    is_root_index: bool,
+    *,
+    okf_version: str = "0.2",
+) -> list[Diagnostic]:
+    """Check R001 rule on an index.md file.
+
+    Before OKF 0.3, only a root index may carry frontmatter, and only the
+    `okf_version` key. From 0.3 on (§8.1), a root index may carry any keys
+    (`okf_version`, `title`, `description`, `license`, extension keys), but
+    its frontmatter must parse as a YAML mapping; a subfolder index still
+    has no frontmatter.
+
+    Args:
+        path: Relative file path.
+        content: Raw file content.
+        is_root_index: True if the file is at a root's directory level.
+        okf_version: Resolved OKF version driving the base. Defaults to
+            ``"0.2"``.
+
+    Returns:
+        List of Diagnostic (R001).
+    """
+    diags: list[Diagnostic] = []
+    fm, _ = parse_frontmatter(content)
+
+    if okf_at_least(okf_version, "0.3"):
+        if not has_frontmatter_block(content):
+            return diags  # no frontmatter → conformant
+        if not is_root_index:
+            message = "frontmatter forbidden in a subfolder index.md"
+        elif fm is None:
+            message = "root index.md frontmatter does not parse as a YAML mapping"
+        else:
+            return diags  # §8.1: any keys allowed at root
+        diags.append(
+            Diagnostic(
+                code="R001",
+                tier="core",
+                severity="error",
+                file=path,
+                message=message,
+            )
+        )
+        return diags
+
+    if fm is None:
+        return diags  # no frontmatter → conformant
+
+    # Frontmatter present: only allowed at root AND with only okf_version
+    allowed_keys = {"okf_version"}
+    has_extra_keys = bool(set(fm.keys()) - allowed_keys)
+
+    if not is_root_index or has_extra_keys:
+        diags.append(
+            Diagnostic(
+                code="R001",
+                tier="core",
+                severity="error",
+                file=path,
+                message=(
+                    "frontmatter forbidden in index.md "
+                    "(only `okf_version` allowed at root)"
+                ),
+            )
+        )
+
+    return diags
+
+
+@beartype
+def check_core_reserved_log(
+    path: str,
+    content: str,
+    *,
+    okf_version: str = "0.2",
+) -> list[Diagnostic]:
+    """Check R002 rule on a log.md file.
+
+    Args:
+        path: Relative file path.
+        content: Raw file content.
+        okf_version: Resolved OKF version driving the base. Defaults to
+            ``"0.2"``. From ``"0.3"`` on, frontmatter in log.md is also an
+            error (OKF v0.3 §9: `log.md` has no frontmatter).
+
+    Returns:
+        List of Diagnostic (R002).
+    """
+    diags: list[Diagnostic] = []
+    if okf_at_least(okf_version, "0.3") and has_frontmatter_block(content):
+        diags.append(
+            Diagnostic(
+                code="R002",
+                tier="core",
+                severity="error",
+                file=path,
+                message="frontmatter forbidden in log.md",
+            )
+        )
+    _, body = parse_frontmatter(content)
+    safe_body = blank_code_spans(body)
+    headers = extract_headers(safe_body)
+
+    for h in headers:
+        if h.level == 2 and not re.match(r"^\d{4}-\d{2}-\d{2}$", h.text):
+            diags.append(
+                Diagnostic(
+                    code="R002",
+                    tier="core",
+                    severity="error",
+                    file=path,
+                    message=f"non-ISO date heading in log.md: `{h.text}`",
+                )
+            )
+
+    return diags
+
+
+@beartype
+def dispatch_reserved_file(
+    path: str,
+    file_path: Path,
+    content: str,
+    *,
+    reserved_files: dict[str, str],
+    is_root: bool,
+    okf_version: str = "0.2",
+) -> list[Diagnostic] | None:
+    """Route a file to its reserved-file check, or signal it is a concept file.
+
+    Single source of truth for "is this file reserved, and if so which rule
+    applies": both the manifest-driven path (``validate_file``) and the
+    manifest-less path (``run_audit``) must go through this instead of each
+    deciding independently which names are reserved — that duplication is
+    what let F001 fire on reserved files in the manifest-less audit path.
+
+    Args:
+        path: Relative file path (for diagnostic messages).
+        file_path: Absolute path of the file; its basename is matched
 ```

@@ -34,3 +34,9 @@ jobs:
         run: |
           okfoo sync --full --quiet
           git diff --exit-code -- .okf/knowledge
+
+      - name: Retrieval quality gate (lexical)
+        run: |
+          okfoo eval \
+            --golden benchmarks/golden_self.json \
+            --min-recall 0.9 --min-mrr 0.9 --min-ndcg 0.85

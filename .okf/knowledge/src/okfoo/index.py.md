@@ -165,4 +165,52 @@ def generate_indexes(manifest: Manifest) -> dict[Path, str]:
         for d in dirs:
             entries: list[IndexEntry] = []
             subdirs: list[str] = []
+
+            for child in d.iterdir():
+                if child.is_dir():
+                    if child in dirs:
+                        subdirs.append(child.name)
+                    continue
+                if child.suffix != ".md" or child.name in reserved:
+                    continue
+                if patterns and _is_excluded(child, root, patterns):
+                    continue
+                if skip_dot_paths and is_dot_path(child, root):
+                    continue
+                content = read_markdown(child, errors="replace")
+                fm, _ = parse_frontmatter(content)
+                title = str(fm["title"]) if fm and fm.get("title") else child.stem
+                description = (
+                    str(fm["description"]) if fm and fm.get("description") else None
+                )
+                entries.append(
+                    IndexEntry(
+                        filename=child.name, title=title, description=description
+                    )
+                )
+
+            index_path = d / index_name
+            body = build_index_content(d, entries, subdirs)
+            header = _existing_root_header(index_path) if d == root else None
+            result[index_path] = header + "\n" + body if header else body
+
+    return result
+
+
+def _existing_root_header(index_path: Path) -> str | None:
+    """Return the frontmatter block of an existing root index.md, as written.
+
+    Args:
+        index_path: Path of the root index.md.
+
+    Returns:
+        The raw block, ending with a line break, or None if the file does
+        not exist or has no frontmatter block.
+    """
+    if not index_path.is_file():
+        return None
+    block = frontmatter_block(read_markdown(index_path, errors="replace"))
+    if block is None:
+        return None
+    return block if block.endswith("\n") else block + "\n"
 ```

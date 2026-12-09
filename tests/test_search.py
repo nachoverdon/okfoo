@@ -59,6 +59,11 @@ def test_tokenize_cjk_bigrams() -> None:
     assert tokens == ["知识", "识库"]
 
 
+def test_tokenize_removes_stopwords() -> None:
+    tokens = tokenize("how do I validate a bundle")
+    assert tokens == ["validate", "bundle"]
+
+
 def test_bm25_ranks_relevant_concept(bundle: Path) -> None:
     concepts = load_bundle(bundle)
     index = BM25Index.build(concepts)
@@ -132,3 +137,38 @@ def test_fuse_hits_dedupes_and_labels_both() -> None:
     assert fused[0].title == "A"
     assert fused[0].channel == "both"
     assert fused[1].channel == "lexical"
+
+
+def test_bm25_cache_round_trip(bundle: Path, tmp_path: Path) -> None:
+    concepts = load_bundle(bundle)
+    cache = tmp_path / "bm25.json"
+    first = BM25Index.load_or_build(concepts, cache)
+    second = BM25Index.load_or_build(concepts, cache)
+    assert first.size == second.size
+    assert [hit.path for hit in first.search("caching", top_k=3)] == [
+        hit.path for hit in second.search("caching", top_k=3)
+    ]
+
+
+def test_bm25_cache_hits_and_invalidates(
+    bundle: Path, tmp_path: Path, monkeypatch
+) -> None:
+    concepts = load_bundle(bundle)
+    cache = tmp_path / "bm25.json"
+    calls = {"count": 0}
+    original = BM25Index.build.__func__
+
+    def counting(cls, concepts_arg, *, max_chars=1024):
+        calls["count"] += 1
+        return original(cls, concepts_arg, max_chars=max_chars)
+
+    monkeypatch.setattr(BM25Index, "build", classmethod(counting))
+    BM25Index.load_or_build(concepts, cache)
+    BM25Index.load_or_build(concepts, cache)
+    assert calls["count"] == 1
+
+    (bundle / "one.md").write_text(
+        "---\ntype: Note\ntitle: One\n---\n\nnew body\n", encoding="utf-8"
+    )
+    BM25Index.load_or_build(load_bundle(bundle), cache)
+    assert calls["count"] == 2

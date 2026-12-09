@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -56,6 +57,8 @@ DEFAULT_EXCLUDES: tuple[str, ...] = (
     "target",
     ".idea",
     ".vscode",
+    "benchmarks",
+    "examples/golden.example.json",
 )
 
 #: Extensions never scanned (binaries, media, archives).
@@ -150,8 +153,9 @@ _LANGUAGES: dict[str, tuple[str, str]] = {
 #: Default caps so a monorepo cannot explode the bundle.
 DEFAULT_MAX_FILES = 5000
 DEFAULT_MAX_BYTES = 1_000_000
-DEFAULT_MAX_EXCERPT_LINES = 120
-DEFAULT_MAX_EXCERPT_CHARS = 6000
+DEFAULT_MAX_EXCERPT_LINES = 500
+DEFAULT_MAX_EXCERPT_CHARS = 20_000
+DOCUMENT_MAX_EXCERPT_CHARS = 200_000
 
 _STATE_VERSION = 1
 
@@ -165,25 +169,16 @@ def _read_excerpt(
 ) -> str:
     """Read a bounded, searchable excerpt of a source file.
 
-    The excerpt stops at the first limit reached and never splits a line, so
-    the generated concept stays small even for very large files.
+    ``max_lines <= 0`` means no line limit. The result is truncated at
+    ``max_chars`` so the generated concept stays bounded even for large files.
     """
     try:
-        with path.open("r", encoding="utf-8", errors="replace") as handle:
-            lines: list[str] = []
-            total = 0
-            for _ in range(max_lines):
-                line = handle.readline()
-                if not line:
-                    break
-                if total + len(line) > max_chars:
-                    lines.append(line[: max(0, max_chars - total)])
-                    break
-                lines.append(line)
-                total += len(line)
+        text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
-    return "".join(lines).rstrip("\n")
+    if max_lines > 0:
+        text = "\n".join(text.splitlines()[:max_lines])
+    return text[:max_chars].rstrip("\n")
 
 
 @dataclass(frozen=True)
@@ -410,6 +405,7 @@ def scan_files(
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
     include_dot: bool = False,
+    jobs: int = 0,
 ) -> tuple[list[SourceFile], list[Path]]:
     """Scan repository files into :class:`SourceFile` records.
 
@@ -420,6 +416,7 @@ def scan_files(
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
         include_dot: Include dot-paths (hidden files/directories).
+        jobs: Worker threads (0 = CPU count, 1 = sequential).
 
     Returns:
         ``(source_files, skipped)``.
@@ -444,9 +441,9 @@ def scan_files(
             ]
             candidates.extend(current / name for name in filenames)
 
-    sources: list[SourceFile] = []
     skipped: list[Path] = []
     seen: set[PurePosixPath] = set()
+    unique: list[Path] = []
     for candidate in sorted(candidates):
         resolved = candidate.resolve()
         try:
@@ -463,31 +460,45 @@ def scan_files(
             continue
         if resolved.suffix.lower() in _BINARY_EXTENSIONS:
             continue
+        unique.append(candidate)
+
+    def _process(candidate: Path) -> SourceFile | Path:
+        resolved = candidate.resolve()
         try:
+            relative = PurePosixPath(resolved.relative_to(root).as_posix())
             stat = resolved.stat()
-        except OSError:
-            skipped.append(candidate)
-            continue
+        except (OSError, ValueError):
+            return candidate
         if not resolved.is_file() or stat.st_size > max_bytes:
-            skipped.append(candidate)
-            continue
+            return candidate
         concept_type, language = classify(resolved)
         try:
             text = resolved.read_text(encoding="utf-8", errors="replace")
         except OSError:
-            skipped.append(candidate)
-            continue
-        sources.append(
-            SourceFile(
-                path=resolved,
-                relative=relative,
-                concept_type=concept_type,
-                language=language,
-                size=stat.st_size,
-                lines=text.count("\n") + (1 if text and not text.endswith("\n") else 0),
-                content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
-            )
+            return candidate
+        return SourceFile(
+            path=resolved,
+            relative=relative,
+            concept_type=concept_type,
+            language=language,
+            size=stat.st_size,
+            lines=text.count("\n") + (1 if text and not text.endswith("\n") else 0),
+            content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
         )
+
+    workers = max(1, jobs or (os.cpu_count() or 1))
+    if workers == 1:
+        results: list[SourceFile | Path] = [_process(c) for c in unique]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_process, unique))
+
+    sources: list[SourceFile] = []
+    for result in results:
+        if isinstance(result, SourceFile):
+            sources.append(result)
+        else:
+            skipped.append(result)
         if len(sources) >= max_files:
             break
     return sources, skipped
@@ -531,7 +542,12 @@ def render_source_concept(
         f"| Lines | {source.lines} |\n"
     )
     if excerpt is None:
-        excerpt = _read_excerpt(source.path)
+        if source.concept_type == "Document":
+            excerpt = _read_excerpt(
+                source.path, max_lines=0, max_chars=DOCUMENT_MAX_EXCERPT_CHARS
+            )
+        else:
+            excerpt = _read_excerpt(source.path)
     symbols = extract_symbols(source.path)
     if symbols:
         body += "\n## Symbols\n\n| Kind | Name | Line |\n| --- | --- | --- |\n"
@@ -614,6 +630,7 @@ def generate(
     excludes: Iterable[str] = DEFAULT_EXCLUDES,
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
+    jobs: int = 0,
 ) -> GenerateReport:
     """Generate or incrementally update a knowledge bundle from ``repo``.
 
@@ -626,6 +643,7 @@ def generate(
         excludes: Directories/patterns to skip.
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
+        jobs: Worker threads (0 = CPU count, 1 = sequential).
 
     Returns:
         A :class:`GenerateReport`.
@@ -649,6 +667,7 @@ def generate(
         excludes=excludes,
         max_files=max_files,
         max_bytes=max_bytes,
+        jobs=jobs,
     )
     report.skipped.extend(skipped)
     stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
@@ -657,7 +676,8 @@ def generate(
         dict(state.get("files", {})) if incremental and changed is not None else {}
     )
     previous_files = state.get("files", {})
-    for source in sources:
+
+    def _plan(source: SourceFile) -> tuple[SourceFile, Path, dict[str, Any], str]:
         destination = concept_path_for(output_dir, source)
         record = {
             "source": source.relative.as_posix(),
@@ -666,8 +686,6 @@ def generate(
             "lines": source.lines,
             "hash": source.content_hash,
         }
-        new_records[source.relative.as_posix()] = record
-
         existing = (
             parse_concept(destination, root=output_dir)
             if destination.exists()
@@ -699,6 +717,17 @@ def generate(
             okf_id=preserved_id,
             source_hash=source.content_hash,
         )
+        return source, destination, record, content
+
+    workers = max(1, jobs or (os.cpu_count() or 1))
+    if workers == 1:
+        plans = [_plan(source) for source in sources]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            plans = list(pool.map(_plan, sources))
+
+    for source, destination, record, content in plans:
+        new_records[source.relative.as_posix()] = record
         if destination.exists() and destination.read_text(encoding="utf-8") == content:
             report.unchanged.append(destination)
             continue

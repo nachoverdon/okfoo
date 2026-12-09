@@ -166,4 +166,12 @@ def load_vault(path: Path) -> VaultConfig:
         manifest_path = bundle_path / raw_manifest
         if not manifest_path.exists():
             raise VaultError(f"bundles[{i}].manifest does not exist: {manifest_path}")
+
+        bundles.append(BundleEntry(path=bundle_path, manifest_path=manifest_path))
+
+    return VaultConfig(
+        okf_vault_version=okf_vault_version,
+        name=name,
+        bundles=bundles,
+    )
 ```

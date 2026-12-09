@@ -15,7 +15,7 @@ from typing import Any, Literal
 from beartype import beartype
 
 from okfoo.embeddings import Embedder
-from okfoo.search import BM25Index, SearchHit, fuse_hits
+from okfoo.search import BM25Index, SearchHit, fuse_hits, group_hits
 from okfoo.search import search as search_concepts
 from okfoo.spec import Concept
 from okfoo.vector import VectorStore, search_hits
@@ -146,6 +146,20 @@ def _matches(expected: str, concept: Concept) -> bool:
 
 
 @beartype
+def _unique_hits(hits: list[SearchHit]) -> list[SearchHit]:
+    """Keep the first (best-ranked) chunk hit per concept."""
+    seen: set[int] = set()
+    result: list[SearchHit] = []
+    for hit in hits:
+        key = id(hit.concept)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(hit)
+    return result
+
+
+@beartype
 def _score(
     expected: tuple[str, ...], hits: list[SearchHit], k: int
 ) -> tuple[float, float, float, float, str]:
@@ -213,12 +227,14 @@ def evaluate(
         for case in golden.cases:
             if strategy == "lexical":
                 assert lexical_index is not None
-                hits = lexical_index.search(case.query, top_k=golden.k)
+                hits = _unique_hits(lexical_index.search(case.query, top_k=golden.k))
             elif strategy == "semantic":
                 hits = _semantic_hits(case.query, concepts, golden.k, store, embedder)
             else:
                 assert lexical_index is not None
-                lexical_hits = lexical_index.search(case.query, top_k=golden.k * 4)
+                lexical_hits = _unique_hits(
+                    lexical_index.search(case.query, top_k=golden.k * 4)
+                )
                 semantic_hits = _semantic_hits(
                     case.query, concepts, golden.k * 4, store, embedder
                 )
@@ -249,12 +265,188 @@ def evaluate(
     return reports
 
 
+@dataclass
+class GroupedCaseResult:
+    """Scored outcome for one grouped case."""
+
+    query: str
+    groups: int
+    relevant_source_recall: float
+    group_ndcg: float
+    diversity: float
+    same_source_occupancy: float
+
+
+@dataclass
+class GroupedAggregate:
+    """Mean grouped metrics over positive cases."""
+
+    relevant_source_recall: float = 0.0
+    group_ndcg: float = 0.0
+    diversity: float = 0.0
+    same_source_occupancy: float = 0.0
+    cases: int = 0
+
+    @classmethod
+    @beartype
+    def from_cases(cls, cases: list[GroupedCaseResult]) -> GroupedAggregate:
+        if not cases:
+            return cls()
+        n = len(cases)
+        return cls(
+            relevant_source_recall=sum(c.relevant_source_recall for c in cases) / n,
+            group_ndcg=sum(c.group_ndcg for c in cases) / n,
+            diversity=sum(c.diversity for c in cases) / n,
+            same_source_occupancy=sum(c.same_source_occupancy for c in cases) / n,
+            cases=n,
+        )
+
+
+@dataclass
+class GroupedEvalReport:
+    """Grouped-projection evaluation for one strategy."""
+
+    strategy: str
+    group_by: str
+    k: int
+    cases: list[GroupedCaseResult] = field(default_factory=list)
+    aggregate: GroupedAggregate = field(default_factory=GroupedAggregate)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-serialisable report."""
+        return {
+            "strategy": self.strategy,
+            "group_by": self.group_by,
+            "k": self.k,
+            "aggregate": self.aggregate.__dict__,
+            "cases": [case.__dict__ for case in self.cases],
+        }
+
+
+@beartype
+def _group_metrics(
+    groups: dict[str, list[SearchHit]], expected: tuple[str, ...], k: int
+) -> tuple[float, float, float, float]:
+    top = list(groups.items())[:k]
+    if expected:
+        covered = sum(
+            1
+            for expected_doc in expected
+            if any(
+                _matches(expected_doc, hit.concept)
+                for _, members in top
+                for hit in members
+            )
+        )
+        recall = covered / len(expected)
+    else:
+        recall = 1.0
+
+    gains: dict[str, int] = {}
+    for key, members in top:
+        gain = sum(
+            1
+            for expected_doc in expected
+            if any(_matches(expected_doc, hit.concept) for hit in members)
+        )
+        if gain > 0:
+            gains[key] = gain
+    actual = sum(gain / math.log2(rank + 2) for rank, gain in enumerate(gains.values()))
+    ideal_gains = sorted(gains.values(), reverse=True)[:k]
+    ideal = sum(gain / math.log2(rank + 2) for rank, gain in enumerate(ideal_gains))
+    ndcg = actual / ideal if ideal else 0.0
+
+    total = sum(len(members) for members in groups.values())
+    diversity = len(groups) / total if total else 0.0
+    occupancy = (
+        max((len(members) for members in groups.values()), default=0) / total
+        if total
+        else 0.0
+    )
+    return recall, ndcg, diversity, occupancy
+
+
+@beartype
+def evaluate_grouped(
+    concepts: list[Concept],
+    golden: GoldenSet,
+    *,
+    group_by: Literal["concept", "source", "folder"] = "source",
+    strategies: tuple[Strategy, ...] = ("lexical",),
+    store: VectorStore | None = None,
+    embedder: Embedder | None = None,
+) -> list[GroupedEvalReport]:
+    """Evaluate grouped projections with source recall, group NDCG, diversity.
+
+    Args:
+        concepts: Bundle concepts.
+        golden: Golden queries.
+        group_by: Grouping dimension.
+        strategies: Strategies to score.
+        store: Optional persisted vector store.
+        embedder: Embedder matching ``store``.
+
+    Returns:
+        One :class:`GroupedEvalReport` per strategy.
+    """
+    reports: list[GroupedEvalReport] = []
+    lexical_index = BM25Index.build(concepts) if "lexical" in strategies else None
+    for strategy in strategies:
+        report = GroupedEvalReport(strategy=strategy, group_by=group_by, k=golden.k)
+        for case in golden.cases:
+            if strategy == "lexical":
+                assert lexical_index is not None
+                hits = _unique_hits(
+                    lexical_index.search(case.query, top_k=golden.k * 4)
+                )
+            elif strategy == "semantic":
+                hits = _semantic_hits(
+                    case.query, concepts, golden.k * 4, store, embedder
+                )
+            else:
+                assert lexical_index is not None
+                lexical_hits = _unique_hits(
+                    lexical_index.search(case.query, top_k=golden.k * 4)
+                )
+                semantic_hits = _semantic_hits(
+                    case.query, concepts, golden.k * 4, store, embedder
+                )
+                hits = fuse_hits(lexical_hits, semantic_hits, top_k=golden.k * 4)
+            groups = group_hits(hits, group_by=group_by)
+            recall, ndcg, diversity, occupancy = _group_metrics(
+                groups, case.expected_docs, golden.k
+            )
+            report.cases.append(
+                GroupedCaseResult(
+                    query=case.query,
+                    groups=len(groups),
+                    relevant_source_recall=recall,
+                    group_ndcg=ndcg,
+                    diversity=diversity,
+                    same_source_occupancy=occupancy,
+                )
+            )
+        report.aggregate = GroupedAggregate.from_cases(
+            [
+                case
+                for case, golden_case in zip(report.cases, golden.cases, strict=True)
+                if golden_case.expected_docs
+            ]
+        )
+        reports.append(report)
+    return reports
+
+
 __all__ = [
     "Aggregate",
     "CaseResult",
     "EvalCase",
     "EvalReport",
     "GoldenSet",
+    "GroupedAggregate",
+    "GroupedCaseResult",
+    "GroupedEvalReport",
     "Strategy",
     "evaluate",
+    "evaluate_grouped",
 ]

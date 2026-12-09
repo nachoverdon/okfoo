@@ -171,4 +171,49 @@ def test_mcp_serve_stdio(bundle: Path, monkeypatch) -> None:
         sys,
         "stdin",
         io.StringIO('{"jsonrpc":"2.0","id":1,"method":"ping"}\n\nnot-json\n'),
+    )
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    serve(bundle)
+    lines = out.getvalue().strip().splitlines()
+    assert json.loads(lines[0])["result"] == {}
+    assert json.loads(lines[1])["error"]["code"] == -32700
+
+
+def test_mcp_skill_resource(bundle: Path) -> None:
+    from okfoo.mcp import SKILL_URI
+
+    init = handle_request(bundle, {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert init is not None
+    assert "resources" in init["result"]["capabilities"]
+
+    listing = handle_request(
+        bundle, {"jsonrpc": "2.0", "id": 2, "method": "resources/list"}
+    )
+    assert listing is not None
+    assert listing["result"]["resources"][0]["uri"] == SKILL_URI
+
+    read = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "resources/read",
+            "params": {"uri": SKILL_URI},
+        },
+    )
+    assert read is not None
+    assert "okfoo agent skill" in read["result"]["contents"][0]["text"]
+
+    missing = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "resources/read",
+            "params": {"uri": "skill://nope"},
+        },
+    )
+    assert missing is not None
+    assert missing["error"]["code"] == -32602
 ```

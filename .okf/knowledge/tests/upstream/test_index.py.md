@@ -197,4 +197,344 @@ class TestGenerateIndexes:
                             {
                                 "path": root.as_posix(),
                                 "exclude_patterns": ["excluded/**"],
+                            }
+                        ],
+                        "reserved_files": {"index": "index.md", "log": "log.md"},
+                    },
+                },
+                allow_unicode=True,
+            ),
+            encoding="utf-8",
+        )
+        manifest = load_manifest(manifest_path)
+
+        indexes = generate_indexes(manifest)
+
+        assert root / "excluded" / "index.md" not in indexes
+        assert "excluded" not in indexes[root / "index.md"]
+
+    def test_respects_exclude_patterns_single_file(
+        self,
+        minimal_manifest: tuple[Path, Path],
+        make_md: Callable[[Path, str], Path],
+    ) -> None:
+        manifest_path, root = minimal_manifest
+        make_md(root / "keep.md", "---\ntype: Reference\ntitle: Keep\n---\n")
+        make_md(root / "skip.md", "---\ntype: Reference\ntitle: Skip\n---\n")
+        manifest = load_manifest(manifest_path)
+        manifest.base.roots[0].exclude_patterns.append("skip.md")
+
+        content = generate_indexes(manifest)[root / "index.md"]
+
+        assert "Keep" in content
+        assert "Skip" not in content
+
+    def test_ignores_reserved_index_and_log(
+        self,
+        minimal_manifest: tuple[Path, Path],
+        make_md: Callable[[Path, str], Path],
+    ) -> None:
+        manifest_path, root = minimal_manifest
+        make_md(root / "index.md", "old content\n")
+        make_md(root / "log.md", "## 2026-01-01\n\nEntry.\n")
+        make_md(root / "a.md", "---\ntype: Reference\ntitle: A\n---\n")
+        manifest = load_manifest(manifest_path)
+
+        indexes = generate_indexes(manifest)
+
+        content = indexes[root / "index.md"]
+        assert "log.md" not in content
+        assert "index.md" not in content
+        assert "[A](a.md)" in content
+
+
+# ---------------------------------------------------------------------------
+# R001 conformance of generated indexes
+# ---------------------------------------------------------------------------
+
+
+class TestGeneratedIndexesAreR001Conformant:
+    def test_validate_raises_no_r001(
+        self,
+        minimal_manifest: tuple[Path, Path],
+        make_md: Callable[[Path, str], Path],
+    ) -> None:
+        manifest_path, root = minimal_manifest
+        make_md(root / "a.md", "---\ntype: Reference\ntitle: A\n---\n")
+        make_md(root / "sub" / "b.md", "---\ntype: Reference\ntitle: B\n---\n")
+        manifest = load_manifest(manifest_path)
+
+        for path, content in generate_indexes(manifest).items():
+            path.write_text(content, encoding="utf-8")
+
+        errors, code = run_validate(manifest_path, [root])
+        assert all(e.code != "R001" for e in errors)
+        assert code == 0
+
+
+# ---------------------------------------------------------------------------
+# Idempotence
+# ---------------------------------------------------------------------------
+
+
+class TestIdempotence:
+    def test_generate_twice_is_identical(
+        self,
+        minimal_manifest: tuple[Path, Path],
+        make_md: Callable[[Path, str], Path],
+    ) -> None:
+        manifest_path, root = minimal_manifest
+        make_md(root / "a.md", "---\ntype: Reference\ntitle: A\n---\n")
+        make_md(root / "sub" / "b.md", "---\ntype: Reference\ntitle: B\n---\n")
+        manifest = load_manifest(manifest_path)
+
+        first = generate_indexes(manifest)
+        second = generate_indexes(manifest)
+
+        assert first == second
+
+
+# ---------------------------------------------------------------------------
+# _cmd_index — dry-run and --apply
+# ---------------------------------------------------------------------------
+
+
+class TestCmdIndex:
+    def test_dry_run_writes_nothing(
+        self,
+        minimal_manifest: tuple[Path, Path],
+        make_md: Callable[[Path, str], Path],
+    ) -> None:
+        manifest_path, root = minimal_manifest
+        make_md(root / "a.md", "---\ntype: Reference\ntitle: A\n---\n")
+        parser = build_parser()
+        args = parser.parse_args(["index", "--manifest", str(manifest_path)])
+
+        assert _cmd_index(args) == 0
+        assert not (root / "index.md").exists()
+
+    def test_apply_writes_then_second_apply_writes_nothing(
+        self,
+        minimal_manifest: tuple[Path, Path],
+        make_md: Callable[[Path, str], Path],
+        capsys: object,
+    ) -> None:
+        manifest_path, root = minimal_manifest
+        make_md(root / "a.md", "---\ntype: Reference\ntitle: A\n---\n")
+        parser = build_parser()
+
+        args = parser.parse_args(["index", "--manifest", str(manifest_path), "--apply"])
+        assert _cmd_index(args) == 0
+        assert (root / "index.md").exists()
+        written_first = (root / "index.md").read_text(encoding="utf-8")
+
+        args_again = parser.parse_args(
+            ["index", "--manifest", str(manifest_path), "--apply"]
+        )
+        assert _cmd_index(args_again) == 0
+        written_second = (root / "index.md").read_text(encoding="utf-8")
+
+        assert written_first == written_second
+
+    def test_no_manifest_no_vault_exit_2(self) -> None:
+        parser = build_parser()
+        args = parser.parse_args(["index"])
+        assert _cmd_index(args) == 2
+
+    def test_bad_manifest_exit_2(self, tmp_path: Path) -> None:
+        bad_manifest = tmp_path / "bad.yaml"
+        bad_manifest.write_text("okf_version: '0.1'\n", encoding="utf-8")
+        parser = build_parser()
+        args = parser.parse_args(["index", "--manifest", str(bad_manifest)])
+        assert _cmd_index(args) == 2
+
+    def test_vault_json_mode_applies_each_bundle(
+        self,
+        tmp_path: Path,
+        make_md: Callable[[Path, str], Path],
+    ) -> None:
+        import json
+
+        import yaml
+
+        bundle = tmp_path / "bundle"
+        bundle.mkdir()
+        make_md(bundle / "a.md", "---\ntype: Reference\ntitle: A\n---\n")
+        manifest_path = bundle / "okf-base.yaml"
+        manifest_path.write_text(
+            yaml.dump(
+                {
+                    "okf_version": "0.1",
+                    "base": {
+                        "name": "b",
+                        "roots": [{"path": bundle.as_posix()}],
+                        "reserved_files": {"index": "index.md", "log": "log.md"},
+                    },
+                },
+                allow_unicode=True,
+            ),
+            encoding="utf-8",
+        )
+        vault_path = tmp_path / "okf-vault.json"
+        vault_path.write_text(
+            json.dumps(
+                {
+                    "okf_vault_version": "0.1",
+                    "name": "v",
+                    "bundles": [{"path": bundle.as_posix()}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        parser = build_parser()
+        args = parser.parse_args(["index", "--vault", str(vault_path), "--apply"])
+
+        assert _cmd_index(args) == 0
+        assert (bundle / "index.md").exists()
+
+    def test_vault_json_skips_bundle_with_bad_manifest(
+        self,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        import json
+
+        bundle = tmp_path / "bundle"
+        bundle.mkdir()
+        (bundle / "okf-base.yaml").write_text("okf_version: '0.1'\n", encoding="utf-8")
+        vault_path = tmp_path / "okf-vault.json"
+        vault_path.write_text(
+            json.dumps(
+                {
+                    "okf_vault_version": "0.1",
+                    "name": "v",
+                    "bundles": [{"path": bundle.as_posix()}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        parser = build_parser()
+        args = parser.parse_args(["index", "--vault", str(vault_path)])
+
+        assert _cmd_index(args) == 0
+        assert "Warning:" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------------------
+# Root index frontmatter is kept (OKF v0.3 §8.1); dot-paths skipped on 0.3
+# ---------------------------------------------------------------------------
+
+
+def _versioned_manifest(tmp_path: Path, version: str) -> tuple[Path, Path]:
+    root = tmp_path / "root"
+    root.mkdir(exist_ok=True)
+    manifest_path = tmp_path / "m.yaml"
+    manifest_path.write_text(
+        f"okf_version: '{version}'\n"
+        "base:\n"
+        "  roots:\n"
+        f"    - path: '{root.as_posix()}'\n"
+        "  reserved_files:\n"
+        "    index: index.md\n"
+        "    log: log.md\n",
+        encoding="utf-8",
+    )
+    return manifest_path, root
+
+
+_ROOT_HEADER = (
+    "---\n"
+    'okf_version: "0.3"\n'
+    "title: Acme   # spacing and comment kept as written\n"
+    "license: CC-BY-4.0\n"
+    "x-acme-owner: team:data\n"
+    "---\n"
+)
+
+
+class TestRootIndexFrontmatterKept:
+    def test_root_header_kept_verbatim(self, tmp_path: Path) -> None:
+        manifest_path, root = _versioned_manifest(tmp_path, "0.3")
+        (root / "index.md").write_text(_ROOT_HEADER + "# Old body\n", encoding="utf-8")
+        (root / "a.md").write_text("---\ntype: X\ntitle: A\n---\n", encoding="utf-8")
+
+        content = generate_indexes(load_manifest(manifest_path))[root / "index.md"]
+
+        assert content == _ROOT_HEADER + "\n- [A](a.md)\n"
+
+    def test_okf_version_header_kept_on_02(self, tmp_path: Path) -> None:
+        manifest_path, root = _versioned_manifest(tmp_path, "0.2")
+        header = "---\nokf_version: '0.2'\n---\n"
+        (root / "index.md").write_text(header + "# Old\n", encoding="utf-8")
+        (root / "a.md").write_text("---\ntype: X\n---\n", encoding="utf-8")
+
+        content = generate_indexes(load_manifest(manifest_path))[root / "index.md"]
+
+        assert content.startswith(header)
+
+    def test_subfolder_header_not_kept(self, tmp_path: Path) -> None:
+        manifest_path, root = _versioned_manifest(tmp_path, "0.3")
+        (root / "sub").mkdir()
+        (root / "sub" / "index.md").write_text(
+            "---\ntitle: Sub\n---\n# Old\n", encoding="utf-8"
+        )
+        (root / "sub" / "b.md").write_text("---\ntype: X\n---\n", encoding="utf-8")
+
+        content = generate_indexes(load_manifest(manifest_path))[
+            root / "sub" / "index.md"
+        ]
+
+        assert not content.startswith("---")
+
+    def test_apply_keeps_header_and_is_stable(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        manifest_path, root = _versioned_manifest(tmp_path, "0.3")
+        (root / "index.md").write_text(_ROOT_HEADER, encoding="utf-8")
+        (root / "a.md").write_text("---\ntype: X\ntitle: A\n---\n", encoding="utf-8")
+        args = build_parser().parse_args(
+            ["index", "--manifest", str(manifest_path), "--apply"]
+        )
+
+        assert _cmd_index(args) == 0
+        written = (root / "index.md").read_text(encoding="utf-8")
+        assert written.startswith(_ROOT_HEADER)
+
+        assert _cmd_index(args) == 0
+        assert "index.md up to date" in capsys.readouterr().out
+        assert (root / "index.md").read_text(encoding="utf-8") == written
+
+    def test_kept_header_passes_r001_on_03(self, tmp_path: Path) -> None:
+        manifest_path, root = _versioned_manifest(tmp_path, "0.3")
+        (root / "index.md").write_text(_ROOT_HEADER, encoding="utf-8")
+        (root / "a.md").write_text("---\ntype: X\n---\n", encoding="utf-8")
+        for path, content in generate_indexes(load_manifest(manifest_path)).items():
+            path.write_text(content, encoding="utf-8")
+
+        diags, code = run_validate(manifest_path, [root])
+
+        assert "R001" not in {d.code for d in diags}
+        assert code == 0
+
+
+class TestIndexDotPaths:
+    def _bundle(self, tmp_path: Path, version: str) -> tuple[Path, Path]:
+        manifest_path, root = _versioned_manifest(tmp_path, version)
+        (root / ".github").mkdir()
+        (root / ".github" / "x.md").write_text("# x\n", encoding="utf-8")
+        (root / ".hidden.md").write_text("---\ntype: X\n---\n", encoding="utf-8")
+        (root / "a.md").write_text("---\ntype: X\n---\n", encoding="utf-8")
+        return manifest_path, root
+
+    def test_dot_paths_not_indexed_on_03(self, tmp_path: Path) -> None:
+        manifest_path, root = self._bundle(tmp_path, "0.3")
+        indexes = generate_indexes(load_manifest(manifest_path))
+        assert set(indexes) == {root / "index.md"}
+        assert indexes[root / "index.md"] == "- [a](a.md)\n"
+
+    def test_dot_paths_indexed_on_02(self, tmp_path: Path) -> None:
+        manifest_path, root = self._bundle(tmp_path, "0.2")
+        indexes = generate_indexes(load_manifest(manifest_path))
+        assert root / ".github" / "index.md" in indexes
+        assert ".hidden.md" in indexes[root / "index.md"]
 ```

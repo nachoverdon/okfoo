@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T23:36:08+00:00'
 sources:
 - id: source
   resource: /tests/test_search.py
   title: tests/test_search.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 5f9d53a4f49f099effbbf430f0b7913a9b9fbb3744f320fe5bd33dabc63bf76e
+  last_modified: '2026-12-09T23:36:08+00:00'
+x-okfoo-source-hash: 1f8ae197c13c7f644382a0d3f082495c190c106d2f12fda1365264185cca4eb4
 okf_id: okf_6482ebbf4f51be31931c70c497c58ec4
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_search.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_search.py` |
-| Bytes | 4131 |
-| Lines | 134 |
+| Bytes | 5480 |
+| Lines | 174 |
 
 ## Symbols
 
@@ -39,13 +39,16 @@ Auto-generated concept for `tests/test_search.py`.
 | function | `_fake_sentence_transformers` | 22 |
 | function | `test_tokenize_splits_identifiers` | 48 |
 | function | `test_tokenize_cjk_bigrams` | 57 |
-| function | `test_bm25_ranks_relevant_concept` | 62 |
-| function | `test_search_returns_no_zero_score` | 71 |
-| function | `test_group_hits_by_folder` | 77 |
-| function | `test_semantic_index_ranks_by_similarity` | 90 |
-| function | `test_hybrid_search_fuses_channels` | 100 |
-| function | `test_semantic_search_unavailable` | 109 |
-| function | `test_fuse_hits_dedupes_and_labels_both` | 119 |
+| function | `test_tokenize_removes_stopwords` | 62 |
+| function | `test_bm25_ranks_relevant_concept` | 67 |
+| function | `test_search_returns_no_zero_score` | 76 |
+| function | `test_group_hits_by_folder` | 82 |
+| function | `test_semantic_index_ranks_by_similarity` | 95 |
+| function | `test_hybrid_search_fuses_channels` | 105 |
+| function | `test_semantic_search_unavailable` | 114 |
+| function | `test_fuse_hits_dedupes_and_labels_both` | 124 |
+| function | `test_bm25_cache_round_trip` | 142 |
+| function | `test_bm25_cache_hits_and_invalidates` | 153 |
 
 ## Content
 
@@ -113,6 +116,11 @@ def test_tokenize_cjk_bigrams() -> None:
     assert tokens == ["知识", "识库"]
 
 
+def test_tokenize_removes_stopwords() -> None:
+    tokens = tokenize("how do I validate a bundle")
+    assert tokens == ["validate", "bundle"]
+
+
 def test_bm25_ranks_relevant_concept(bundle: Path) -> None:
     concepts = load_bundle(bundle)
     index = BM25Index.build(concepts)
@@ -172,4 +180,53 @@ def test_semantic_search_unavailable(monkeypatch, bundle: Path) -> None:
 
 def test_fuse_hits_dedupes_and_labels_both() -> None:
     first = concept_from_frontmatter({"type": "Note", "title": "A"})
+    second = concept_from_frontmatter({"type": "Note", "title": "B"})
+    assert first is not None and second is not None
+    lexical = [
+        SearchHit(concept=first, score=1.0, channel="lexical", title="A"),
+        SearchHit(concept=second, score=0.5, channel="lexical", title="B"),
+    ]
+    semantic = [
+        SearchHit(concept=first, score=0.9, channel="semantic", title="A"),
+    ]
+    fused = fuse_hits(lexical, semantic, top_k=5)
+    assert len(fused) == 2
+    assert fused[0].title == "A"
+    assert fused[0].channel == "both"
+    assert fused[1].channel == "lexical"
+
+
+def test_bm25_cache_round_trip(bundle: Path, tmp_path: Path) -> None:
+    concepts = load_bundle(bundle)
+    cache = tmp_path / "bm25.json"
+    first = BM25Index.load_or_build(concepts, cache)
+    second = BM25Index.load_or_build(concepts, cache)
+    assert first.size == second.size
+    assert [hit.path for hit in first.search("caching", top_k=3)] == [
+        hit.path for hit in second.search("caching", top_k=3)
+    ]
+
+
+def test_bm25_cache_hits_and_invalidates(
+    bundle: Path, tmp_path: Path, monkeypatch
+) -> None:
+    concepts = load_bundle(bundle)
+    cache = tmp_path / "bm25.json"
+    calls = {"count": 0}
+    original = BM25Index.build.__func__
+
+    def counting(cls, concepts_arg, *, max_chars=1024):
+        calls["count"] += 1
+        return original(cls, concepts_arg, max_chars=max_chars)
+
+    monkeypatch.setattr(BM25Index, "build", classmethod(counting))
+    BM25Index.load_or_build(concepts, cache)
+    BM25Index.load_or_build(concepts, cache)
+    assert calls["count"] == 1
+
+    (bundle / "one.md").write_text(
+        "---\ntype: Note\ntitle: One\n---\n\nnew body\n", encoding="utf-8"
+    )
+    BM25Index.load_or_build(load_bundle(bundle), cache)
+    assert calls["count"] == 2
 ```

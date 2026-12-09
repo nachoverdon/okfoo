@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T23:21:29+00:00'
 sources:
 - id: source
   resource: /tests/test_vector_eval.py
   title: tests/test_vector_eval.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 0401f6a51a75b3b8bcb491da602e861e5f57d3eea066107d19b08203b64c65fe
+  last_modified: '2026-12-09T23:21:29+00:00'
+x-okfoo-source-hash: bfc32a6357ce29ba4939212913db3403a26f9871c8aa3b99a192d91ec201d2ef
 okf_id: okf_f7829c640153ea4d5fec2d07b38d5962
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_vector_eval.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_vector_eval.py` |
-| Bytes | 4094 |
-| Lines | 125 |
+| Bytes | 6258 |
+| Lines | 206 |
 
 ## Symbols
 
@@ -47,6 +47,8 @@ Auto-generated concept for `tests/test_vector_eval.py`.
 | method | `_CountingEmbedder.embed_documents` | 82 |
 | function | `test_incremental_vector_reuses_unchanged_chunks` | 87 |
 | function | `test_evaluate_lexical` | 106 |
+| function | `test_evaluate_grouped` | 128 |
+| function | `test_cli_eval_thresholds` | 154 |
 
 ## Content
 
@@ -63,7 +65,7 @@ from pathlib import Path
 import pytest
 
 from okfoo.embeddings import HashingEmbedder, get_embedder
-from okfoo.eval import GoldenSet, evaluate
+from okfoo.eval import GoldenSet, evaluate, evaluate_grouped
 from okfoo.parser import load_bundle
 from okfoo.vector import (
     INDEX_FORMAT_VERSION,
@@ -173,4 +175,90 @@ def test_evaluate_lexical(bundle: Path, tmp_path: Path) -> None:
         encoding="utf-8",
     )
     golden = GoldenSet.load(golden_path)
+    assert len(golden.cases) == 2
+    concepts = load_bundle(bundle)
+    reports = evaluate(concepts, golden, strategies=("lexical",))
+    assert reports[0].aggregate.recall == 1.0
+    assert reports[0].aggregate.mrr == 1.0
+
+
+def test_evaluate_grouped(bundle: Path, tmp_path: Path) -> None:
+    golden_path = tmp_path / "golden.json"
+    golden_path.write_text(
+        json.dumps(
+            {
+                "k": 5,
+                "cases": [
+                    {"query": "caching", "expected_docs": ["one.md"]},
+                    {"query": "two", "expected_docs": ["two.md"]},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    golden = GoldenSet.load(golden_path)
+    concepts = load_bundle(bundle)
+    reports = evaluate_grouped(
+        concepts, golden, group_by="source", strategies=("lexical",)
+    )
+    assert reports[0].aggregate.relevant_source_recall == 1.0
+    assert 0.0 <= reports[0].aggregate.group_ndcg <= 1.0
+    assert 0.0 < reports[0].aggregate.diversity <= 1.0
+    assert 0.0 < reports[0].aggregate.same_source_occupancy <= 1.0
+    assert reports[0].cases[0].groups >= 1
+
+
+def test_cli_eval_thresholds(bundle: Path, tmp_path: Path, capsys) -> None:
+    from okfoo.cli import build_parser
+
+    golden_path = tmp_path / "golden.json"
+    golden_path.write_text(
+        json.dumps(
+            {"k": 5, "cases": [{"query": "caching", "expected_docs": ["one.md"]}]}
+        ),
+        encoding="utf-8",
+    )
+    parser = build_parser()
+
+    args = parser.parse_args(
+        [
+            "eval",
+            "--bundle",
+            str(bundle),
+            "--golden",
+            str(golden_path),
+            "--min-recall",
+            "1.0",
+        ]
+    )
+    assert args.func(args) == 0
+
+    args = parser.parse_args(
+        [
+            "eval",
+            "--bundle",
+            str(bundle),
+            "--golden",
+            str(golden_path),
+            "--min-recall",
+            "2.0",
+        ]
+    )
+    assert args.func(args) == 1
+
+    args = parser.parse_args(
+        [
+            "eval",
+            "--bundle",
+            str(bundle),
+            "--golden",
+            str(golden_path),
+            "--group-by",
+            "source",
+            "--min-src-recall",
+            "1.0",
+        ]
+    )
+    assert args.func(args) == 0
+    assert "SrcRecall" in capsys.readouterr().out
 ```

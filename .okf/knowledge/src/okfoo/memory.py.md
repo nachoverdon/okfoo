@@ -172,4 +172,107 @@ def view_memories(
             if item.relation == "updates":
                 superseded.update(item.targets)
         return [
+            item
+            for item in views
+            if item.current and (item.concept.okf_id not in superseded)
+        ]
+    if view == "history":
+        return [item for item in views if item.state in {"historical", "declined"}]
+    return views
+
+
+@beartype
+def _is_durable(concept: Concept) -> bool:
+    return concept.type.strip().lower() in DURABLE_TYPES or any(
+        key in concept.frontmatter
+        for key in ("memory_state", "memory_relation", "memory_confidence")
+    )
+
+
+@beartype
+def review_queue(concepts: list[Concept]) -> list[MemoryView]:
+    """Return proposed memories, confidence-descending then oldest-first."""
+    views = [v for v in (build_view(c) for c in concepts) if v.state == "proposed"]
+
+    def sort_key(view: MemoryView) -> tuple[float, str, str]:
+        return (
+            -(view.confidence if view.confidence is not None else -1.0),
+            str(view.concept.path or ""),
+            view.concept.okf_id or "",
+        )
+
+    return sorted(views, key=sort_key)
+
+
+@beartype
+def review(
+    path: Path,
+    *,
+    action: Literal["approve", "decline", "undo"],
+    expected_state: MemoryState | None = None,
+    bundle: Path | None = None,
+) -> Concept:
+    """Apply an approve/decline/undo transition with compare-and-set.
+
+    Args:
+        path: Concept file to mutate.
+        action: Transition to apply.
+        expected_state: When set, the current state must match or a
+            :class:`MemoryError_` is raised (stale caller protection).
+        bundle: Bundle root for parsing.
+
+    Returns:
+        The updated concept.
+    """
+    concept = parse_concept(path, root=bundle)
+    if concept is None:
+        raise MemoryError_(f"{path}: not a concept")
+    current = _state_of(concept)
+    if expected_state is not None and current != expected_state:
+        raise MemoryError_(
+            f"{path}: memory_state_conflict (expected {expected_state}, got {current})"
+        )
+
+    now = datetime.now(UTC).replace(microsecond=0).isoformat()
+    if action == "approve":
+        if current not in {"proposed", "declined"}:
+            raise MemoryError_(f"{path}: cannot approve from {current}")
+        concept.frontmatter["memory_state"] = "active"
+    elif action == "decline":
+        if current != "proposed":
+            raise MemoryError_(f"{path}: cannot decline from {current}")
+        concept.frontmatter["memory_state"] = "declined"
+        concept.frontmatter.setdefault(
+            "x-okfoo-original-confidence", _confidence_of(concept)
+        )
+    elif action == "undo":
+        if current not in {"active", "declined"}:
+            raise MemoryError_(f"{path}: cannot undo from {current}")
+        concept.frontmatter["memory_state"] = "proposed"
+        original = concept.frontmatter.pop("x-okfoo-original-confidence", None)
+        if original is not None:
+            concept.frontmatter["memory_confidence"] = original
+    else:  # pragma: no cover - exhaustive literal
+        raise MemoryError_(f"unknown action {action}")
+
+    concept.frontmatter["memory_review"] = {
+        "action": action,
+        "at": now,
+        "actor": "okfoo/review",
+    }
+    write_concept(concept, path)
+    return concept
+
+
+__all__ = [
+    "DURABLE_TYPES",
+    "MemoryError_",
+    "MemoryState",
+    "MemoryView",
+    "RelationKind",
+    "build_view",
+    "review",
+    "review_queue",
+    "view_memories",
+]
 ```

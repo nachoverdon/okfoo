@@ -20,13 +20,21 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
+from okfoo.bench import benchmark, format_table
+from okfoo.cache import run_validate_cached
 from okfoo.capture import CaptureError, append_log, capture_feedback, capture_note
 from okfoo.dashboard import build_graph
 from okfoo.dashboard import serve as serve_dashboard
 from okfoo.doctor import exit_code as doctor_exit_code
 from okfoo.doctor import run_checks as run_doctor_checks
 from okfoo.embeddings import Embedder, get_embedder
-from okfoo.eval import GoldenSet, evaluate
+from okfoo.eval import (
+    EvalReport,
+    GoldenSet,
+    GroupedEvalReport,
+    evaluate,
+    evaluate_grouped,
+)
 from okfoo.generate import (
     DEFAULT_OUTPUT,
     generate,
@@ -337,7 +345,12 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         targets = [r.path for r in manifest_obj.base.roots]
 
     try:
-        errors, code = run_validate(manifest_path, targets, vault_index=vault_index)
+        errors, code = run_validate_cached(
+            manifest_path,
+            targets,
+            vault_index=vault_index,
+            use_cache=not getattr(args, "no_cache", False),
+        )
     except ManifestError as exc:
         print(f"Manifest error: {exc}", file=sys.stderr)
         return 2
@@ -586,6 +599,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
         max_files=args.max_files,
         max_bytes=args.max_bytes,
+        jobs=args.jobs,
     )
     if not args.quiet:
         print(f"Repository: {git_root(repo)}")
@@ -607,6 +621,7 @@ def _cmd_watch(args: argparse.Namespace) -> int:
         interval=args.interval,
         once=args.once,
         quiet=args.quiet,
+        jobs=args.jobs,
     )
     return 0
 
@@ -662,13 +677,21 @@ def _cmd_search(args: argparse.Namespace) -> int:
     concepts = load_bundle(bundle)
     index_path = _default_index_path(bundle, getattr(args, "vector", None))
     preferred = getattr(args, "embedder", "auto")
+    bm25_path = (
+        None if getattr(args, "no_cache", False) else bundle / ".okfoo" / "bm25.json"
+    )
 
     try:
         if args.semantic and index_path.exists():
             store = VectorStore.load(index_path)
             embedder = _embedder_for_store(store, preferred)
             by_id = {c.concept_id: c for c in concepts if c.concept_id}
-            lexical_hits = BM25Index.build(concepts).search(
+            lexical_index = (
+                BM25Index.load_or_build(concepts, bm25_path)
+                if bm25_path is not None
+                else BM25Index.build(concepts)
+            )
+            lexical_hits = lexical_index.search(
                 args.query, top_k=max(args.top_k * 4, 20)
             )
             semantic_hits = search_hits(
@@ -689,6 +712,7 @@ def _cmd_search(args: argparse.Namespace) -> int:
                 semantic=args.semantic,
                 lexical_weight=args.lexical_weight,
                 semantic_weight=1.0 - args.lexical_weight,
+                cache_path=bm25_path,
             )
     except (SemanticUnavailable, VectorIndexError, ImportError) as exc:
         print(f"Semantic search unavailable: {exc}", file=sys.stderr)
@@ -838,6 +862,28 @@ def _cmd_export(args: argparse.Namespace) -> int:
         print(f"Exported {len(records)} concept(s) to {args.output}")
     else:
         sys.stdout.write(text)
+    return 0
+
+
+def _cmd_bench(args: argparse.Namespace) -> int:
+    results = benchmark(
+        Path(args.repo).resolve(),
+        bundle=Path(args.bundle),
+        manifest=Path(args.manifest),
+        runs=args.runs,
+        jobs=args.jobs,
+        query=args.query,
+    )
+    if args.json_output:
+        print(
+            json.dumps(
+                [dataclasses.asdict(result) for result in results],
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    else:
+        print(format_table(results))
     return 0
 
 
@@ -1134,30 +1180,89 @@ def _cmd_eval(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
 
+    grouped_reports: list[GroupedEvalReport] = []
+    ungrouped_reports: list[EvalReport] = []
     try:
-        reports = evaluate(
-            concepts, golden, strategies=strategies, store=store, embedder=embedder
-        )
+        if args.group_by:
+            grouped_reports = evaluate_grouped(
+                concepts,
+                golden,
+                group_by=args.group_by,
+                strategies=strategies,
+                store=store,
+                embedder=embedder,
+            )
+        else:
+            ungrouped_reports = evaluate(
+                concepts, golden, strategies=strategies, store=store, embedder=embedder
+            )
     except (SemanticUnavailable, ImportError) as exc:
         print(f"Evaluation failed: {exc}", file=sys.stderr)
         return 1
 
-    if args.json_output:
-        print(
-            json.dumps(
-                [report.to_dict() for report in reports], indent=2, ensure_ascii=False
+    failures: list[str] = []
+    if args.group_by:
+        if args.json_output:
+            print(
+                json.dumps(
+                    [report.to_dict() for report in grouped_reports],
+                    indent=2,
+                    ensure_ascii=False,
+                )
             )
-        )
-        return 0
-    for report in reports:
-        agg = report.aggregate
-        positive = report.aggregate_positive
-        print(
-            f"{report.strategy:<9} Recall@{report.k}={agg.recall:.4f}  "
-            f"Precision={agg.precision:.4f}  MRR={agg.mrr:.4f}  "
-            f"NDCG={agg.ndcg:.4f}  (n={agg.cases}, "
-            f"positive Recall={positive.recall:.4f})"
-        )
+        else:
+            for grouped in grouped_reports:
+                grouped_agg = grouped.aggregate
+                print(
+                    f"{grouped.strategy:<9} group={grouped.group_by:<8} "
+                    f"K={grouped.k}  SrcRecall={grouped_agg.relevant_source_recall:.4f}  "
+                    f"NDCG={grouped_agg.group_ndcg:.4f}  Diversity={grouped_agg.diversity:.4f}  "
+                    f"Occupancy={grouped_agg.same_source_occupancy:.4f}"
+                )
+                if (
+                    args.min_src_recall is not None
+                    and grouped_agg.relevant_source_recall < args.min_src_recall
+                ):
+                    failures.append(
+                        f"{grouped.strategy}: source recall "
+                        f"{grouped_agg.relevant_source_recall:.4f} < {args.min_src_recall}"
+                    )
+    else:
+        if args.json_output:
+            print(
+                json.dumps(
+                    [report.to_dict() for report in ungrouped_reports],
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
+        else:
+            for ungrouped in ungrouped_reports:
+                ungrouped_agg = ungrouped.aggregate
+                positive = ungrouped.aggregate_positive
+                print(
+                    f"{ungrouped.strategy:<9} Recall@{ungrouped.k}={ungrouped_agg.recall:.4f}  "
+                    f"Precision={ungrouped_agg.precision:.4f}  MRR={ungrouped_agg.mrr:.4f}  "
+                    f"NDCG={ungrouped_agg.ndcg:.4f}  (n={ungrouped_agg.cases}, "
+                    f"positive Recall={positive.recall:.4f})"
+                )
+        for ungrouped in ungrouped_reports:
+            positive = ungrouped.aggregate_positive
+            for metric, value, minimum in (
+                ("recall", positive.recall, args.min_recall),
+                ("mrr", positive.mrr, args.min_mrr),
+                ("ndcg", positive.ndcg, args.min_ndcg),
+            ):
+                if minimum is not None and value < minimum:
+                    failures.append(
+                        f"{ungrouped.strategy}: {metric} {value:.4f} < {minimum}"
+                    )
+
+    if failures:
+        print("Evaluation gate failed:", file=sys.stderr)
+        for failure in failures:
+            print(f"  - {failure}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -1228,6 +1333,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--quiet", action="store_true")
     p_sync.add_argument("--max-files", type=int, default=5000)
     p_sync.add_argument("--max-bytes", type=int, default=1_000_000)
+    p_sync.add_argument(
+        "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
+    )
     p_sync.set_defaults(func=_cmd_sync)
 
     p_watch = subparsers.add_parser(
@@ -1238,6 +1346,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_watch.add_argument("--interval", type=float, default=1.0)
     p_watch.add_argument("--once", action="store_true")
     p_watch.add_argument("--quiet", action="store_true")
+    p_watch.add_argument(
+        "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
+    )
     p_watch.set_defaults(func=_cmd_watch)
 
     p_add = subparsers.add_parser(
@@ -1267,6 +1378,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict",
         action="store_true",
         help="Treat warnings as a failure (exit 1).",
+    )
+    p_validate.add_argument(
+        "--no-cache",
+        dest="no_cache",
+        action="store_true",
+        help="Bypass the validation result cache.",
     )
     p_validate.add_argument("targets", nargs="*")
     p_validate.set_defaults(func=_cmd_validate)
@@ -1312,6 +1429,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--embedder", default="auto", choices=["auto", "minilm", "hash"]
     )
     p_search.add_argument(
+        "--no-cache",
+        dest="no_cache",
+        action="store_true",
+        help="Bypass the persistent BM25 index cache.",
+    )
+    p_search.add_argument(
         "--group-by", choices=["concept", "source", "folder"], default=None
     )
     p_search.add_argument("--json", dest="json_output", action="store_true")
@@ -1335,6 +1458,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("--format", choices=["json", "jsonl"], default="jsonl")
     p_export.add_argument("--output", default=None)
     p_export.set_defaults(func=_cmd_export)
+
+    p_bench = subparsers.add_parser(
+        "bench", help="Benchmark scan, render, validate, vector and search."
+    )
+    p_bench.add_argument("--repo", default=".")
+    p_bench.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_bench.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    p_bench.add_argument("--runs", type=int, default=3)
+    p_bench.add_argument("--jobs", type=int, default=0)
+    p_bench.add_argument("--query", default="knowledge")
+    p_bench.add_argument("--json", dest="json_output", action="store_true")
+    p_bench.set_defaults(func=_cmd_bench)
 
     p_doctor = subparsers.add_parser(
         "doctor", help="Run manifest/bundle/conformance/index health checks."
@@ -1480,6 +1615,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--vector", default=None)
     p_eval.add_argument(
         "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+    )
+    p_eval.add_argument(
+        "--group-by",
+        choices=["concept", "source", "folder"],
+        default=None,
+        help="Evaluate grouped projections instead of ungrouped results.",
+    )
+    p_eval.add_argument("--min-recall", type=float, default=None)
+    p_eval.add_argument("--min-mrr", type=float, default=None)
+    p_eval.add_argument("--min-ndcg", type=float, default=None)
+    p_eval.add_argument(
+        "--min-src-recall", dest="min_src_recall", type=float, default=None
     )
     p_eval.add_argument("--json", dest="json_output", action="store_true")
     p_eval.set_defaults(func=_cmd_eval)

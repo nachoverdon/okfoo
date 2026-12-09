@@ -1,1 +1,0 @@
-- [golden.example.json](golden.example.json.md) — Configuration file examples/golden.example.json (json).

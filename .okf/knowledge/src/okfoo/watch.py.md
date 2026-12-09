@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T23:21:29+00:00'
 sources:
 - id: source
   resource: /src/okfoo/watch.py
   title: src/okfoo/watch.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: f255ab1a167a6d1d45ca07010a2d76d8d7a697883478f970bafc873063675f95
+  last_modified: '2026-12-09T23:21:29+00:00'
+x-okfoo-source-hash: 2f391d0e3e5ab607db0058da343f286409c6351e1fc963254b3d9092b8cec8e4
 okf_id: okf_51b1d7cc31ae9b8884d96c5eedefc57a
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/watch.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/watch.py` |
-| Bytes | 4029 |
-| Lines | 152 |
+| Bytes | 4120 |
+| Lines | 154 |
 
 ## Symbols
 
@@ -165,4 +165,38 @@ def watch(
     interval: float = 1.0,
     once: bool = False,
     quiet: bool = False,
+    jobs: int = 0,
+    on_change: Callable[[GenerateReport], None] | None = None,
+) -> None:
+    """Poll ``repo`` and sync on change.
+
+    Args:
+        repo: Repository root.
+        output: Bundle output directory.
+        interval: Seconds between fingerprints.
+        once: Run a single fingerprint/sync cycle and return.
+        quiet: Suppress per-cycle output.
+        jobs: Worker threads for generation (0 = CPU count).
+        on_change: Optional callback invoked with each generate report.
+    """
+    root = git_root(repo)
+    previous: str | None = None
+    while True:
+        current = fingerprint(root)
+        if current != previous:
+            report = generate(root, output=output, incremental=True, jobs=jobs)
+            if on_change is not None:
+                on_change(report)
+            if not quiet:
+                print(
+                    f"sync: written={len(report.written)} "
+                    f"unchanged={len(report.unchanged)} pruned={len(report.pruned)}"
+                )
+            previous = current
+        if once:
+            return
+        time.sleep(max(interval, 0.1))
+
+
+__all__ = ["fingerprint", "watch"]
 ```

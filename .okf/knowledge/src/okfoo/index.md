@@ -2,6 +2,8 @@
 - [__main__.py](__main__.py.md) — Source file src/okfoo/__main__.py (python).
 - [agent.py](agent.py.md) — Source file src/okfoo/agent.py (python).
 - [audit.py](audit.py.md) — Source file src/okfoo/audit.py (python).
+- [bench.py](bench.py.md) — Source file src/okfoo/bench.py (python).
+- [cache.py](cache.py.md) — Source file src/okfoo/cache.py (python).
 - [capture.py](capture.py.md) — Source file src/okfoo/capture.py (python).
 - [cli.py](cli.py.md) — Source file src/okfoo/cli.py (python).
 - [cohesion.py](cohesion.py.md) — Source file src/okfoo/cohesion.py (python).

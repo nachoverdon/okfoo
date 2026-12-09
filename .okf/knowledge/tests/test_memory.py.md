@@ -169,4 +169,10 @@ def test_review_queue_orders_by_confidence(tmp_path: Path) -> None:
 def test_build_view_defaults(tmp_path: Path) -> None:
     path = tmp_path / "plain.md"
     path.write_text("---\ntype: Note\n---\n\nBody.\n", encoding="utf-8")
+    concept = parse_concept(path, root=tmp_path)
+    assert concept is not None
+    view = build_view(concept)
+    assert view.state == "active"
+    assert view.confidence is None
+    assert view.current is True
 ```

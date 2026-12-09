@@ -182,7 +182,13 @@ def _tool_search(bundle: Path, args: dict[str, Any]) -> dict[str, Any]:
     query = str(args.get("query", ""))
     top_k = int(args.get("top_k", 10))
     semantic = bool(args.get("semantic", False))
-    hits = search_concepts(load_bundle(bundle), query, top_k=top_k, semantic=semantic)
+    hits = search_concepts(
+        load_bundle(bundle),
+        query,
+        top_k=top_k,
+        semantic=semantic,
+        cache_path=bundle / ".okfoo" / "bm25.json",
+    )
     return {
         "query": query,
         "hits": [

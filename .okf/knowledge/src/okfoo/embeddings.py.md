@@ -182,4 +182,48 @@ class SentenceTransformerEmbedder:
         return self._name
 
     @property
+    def dimension(self) -> int:
+        return self._dimension
+
+    def embed_query(self, text: str) -> list[float]:
+        vector = self._model.encode(text, normalize_embeddings=True)
+        return [float(x) for x in vector]
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        vectors = self._model.encode(texts, normalize_embeddings=True)
+        return [[float(x) for x in vector] for vector in vectors]
+
+
+@beartype
+def get_embedder(kind: str = "auto", *, model_name: str = DEFAULT_MODEL) -> Embedder:
+    """Resolve an embedder by name.
+
+    Args:
+        kind: ``auto`` (MiniLM when available, else hashing), ``minilm``
+            (sentence-transformers), or ``hash`` (offline fallback).
+        model_name: Sentence-transformers model identifier.
+
+    Returns:
+        An :class:`Embedder`.
+    """
+    if kind == "hash":
+        return HashingEmbedder()
+    if kind == "minilm":
+        return SentenceTransformerEmbedder(model_name)
+    if kind != "auto":
+        raise ValueError(f"unknown embedder {kind!r}")
+    try:
+        return SentenceTransformerEmbedder(model_name)
+    except ImportError:
+        return HashingEmbedder()
+
+
+__all__ = [
+    "DEFAULT_HASH_DIMENSION",
+    "DEFAULT_MODEL",
+    "Embedder",
+    "HashingEmbedder",
+    "SentenceTransformerEmbedder",
+    "get_embedder",
+]
 ```

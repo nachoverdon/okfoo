@@ -180,4 +180,220 @@ class _IdempotencyStore:
         if not entry:
             return None
         path = Path(entry.get("path", ""))
+        if entry.get("path") and path.exists():
+            return path
+        return None
+
+    @beartype
+    def put(self, key: str, *, path: Path, tool: str) -> None:
+        self._data[key] = {"path": str(path), "tool": tool}
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_name(self.path.name + ".tmp")
+        tmp.write_text(
+            json.dumps(self._data, indent=2, sort_keys=True), encoding="utf-8"
+        )
+        tmp.replace(self.path)
+
+
+@beartype
+def _capture_path(bundle: Path, directory: str, title: str, key: str) -> Path:
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+    return bundle / directory / f"{slugify(title)}-{digest}.md"
+
+
+@beartype
+def _render_note(
+    title: str,
+    body: str,
+    tags: tuple[str, ...],
+    key: str,
+    stamp: str,
+) -> str:
+    concept = new_concept(
+        concept_type="Note",
+        title=title,
+        description=f"Durable note captured via okfoo ({key}).",
+        tags=tags,
+        status="draft",
+        body=body,
+    )
+    concept.frontmatter["generated"] = {"by": CAPTURE_ACTOR, "at": stamp}
+    concept.frontmatter["memory_state"] = "proposed"
+    concept.frontmatter["memory_confidence"] = 0.5
+    concept.frontmatter["x-okfoo-idempotency-key"] = key
+    return serialize_concept(concept)
+
+
+@beartype
+def _render_feedback(
+    title: str,
+    body: str,
+    tags: tuple[str, ...],
+    key: str,
+    stamp: str,
+) -> str:
+    concept = new_concept(
+        concept_type="Feedback",
+        title=title,
+        description=f"Feedback captured via okfoo ({key}).",
+        tags=tags,
+        status="draft",
+        body=body,
+    )
+    concept.frontmatter["generated"] = {"by": CAPTURE_ACTOR, "at": stamp}
+    concept.frontmatter["memory_state"] = "proposed"
+    concept.frontmatter["memory_confidence"] = 0.5
+    concept.frontmatter["x-okfoo-idempotency-key"] = key
+    return serialize_concept(concept)
+
+
+@beartype
+def capture_note(
+    bundle: Path,
+    *,
+    title: str,
+    body: str,
+    idempotency_key: str,
+    tags: list[str] | tuple[str, ...] = (),
+) -> CaptureResult:
+    """Create a durable note, idempotently.
+
+    Args:
+        bundle: Bundle root.
+        title: Note title.
+        body: Markdown body.
+        idempotency_key: Stable caller key; a replay returns the same file.
+        tags: Optional tags.
+
+    Returns:
+        A :class:`CaptureResult`.
+
+    Raises:
+        CaptureError: On invalid input or an idempotency conflict.
+    """
+    key = _validate_key(idempotency_key)
+    title = _validate_title(title)
+    body = _validate_body(body)
+    tags = _validate_tags(tags)
+    bundle = bundle.resolve()
+    store = _IdempotencyStore(bundle)
+    existing = store.get(key)
+    if existing is not None:
+        return CaptureResult(existing, False, "note", key)
+
+    path = _capture_path(bundle, "notes", title, key)
+    stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_render_note(title, body, tags, key, stamp), encoding="utf-8")
+    store.put(key, path=path, tool="note")
+    return CaptureResult(path, True, "note", key)
+
+
+@beartype
+def capture_feedback(
+    bundle: Path,
+    *,
+    title: str,
+    body: str,
+    idempotency_key: str,
+    tags: list[str] | tuple[str, ...] = (),
+) -> CaptureResult:
+    """Create a feedback concept, idempotently."""
+    key = _validate_key(idempotency_key)
+    title = _validate_title(title)
+    body = _validate_body(body)
+    tags = _validate_tags(tags)
+    bundle = bundle.resolve()
+    store = _IdempotencyStore(bundle)
+    existing = store.get(key)
+    if existing is not None:
+        return CaptureResult(existing, False, "feedback", key)
+
+    path = _capture_path(bundle, "feedback", title, key)
+    stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_render_feedback(title, body, tags, key, stamp), encoding="utf-8")
+    store.put(key, path=path, tool="feedback")
+    return CaptureResult(path, True, "feedback", key)
+
+
+@beartype
+def _render_log(existing: str, entry: str, today: str) -> str:
+    bullet = f"* **Update**: {entry.strip()}"
+    if not existing.strip():
+        return f"# Directory Update Log\n\n## {today}\n{bullet}\n"
+
+    lines = existing.splitlines()
+    heading = f"## {today}"
+    if heading in lines:
+        index = lines.index(heading)
+        insert_at = index + 1
+        for i in range(index + 1, len(lines)):
+            if lines[i].startswith("## "):
+                break
+            if lines[i].strip():
+                insert_at = i + 1
+        lines.insert(insert_at, bullet)
+    else:
+        insert_at = 0
+        for i, line in enumerate(lines):
+            if line.startswith("# "):
+                insert_at = i + 1
+                break
+        while insert_at < len(lines) and not lines[insert_at].strip():
+            insert_at += 1
+        lines[insert_at:insert_at] = [heading, bullet, ""]
+    text = "\n".join(lines)
+    return text if text.endswith("\n") else text + "\n"
+
+
+@beartype
+def append_log(
+    bundle: Path, *, entry: str, idempotency_key: str | None = None
+) -> CaptureResult:
+    """Append a dated entry to ``log.md`` (newest date first).
+
+    Args:
+        bundle: Bundle root.
+        entry: Prose entry.
+        idempotency_key: Optional replay key.
+
+    Returns:
+        A :class:`CaptureResult` pointing at ``log.md``.
+
+    Raises:
+        CaptureError: On invalid input.
+    """
+    text = entry.strip()
+    if not text:
+        raise CaptureError("entry must not be empty")
+    if len(text) > MAX_ENTRY_CHARS:
+        raise CaptureError(f"entry exceeds {MAX_ENTRY_CHARS} characters")
+    bundle = bundle.resolve()
+    path = bundle / "log.md"
+    key = ""
+    if idempotency_key is not None:
+        key = _validate_key(idempotency_key)
+        store = _IdempotencyStore(bundle)
+        existing = store.get(key)
+        if existing is not None:
+            return CaptureResult(existing, False, "log", key)
+
+    existing_text = path.read_text(encoding="utf-8") if path.exists() else ""
+    today = datetime.now(UTC).date().isoformat()
+    path.write_text(_render_log(existing_text, text, today), encoding="utf-8")
+    if key:
+        _IdempotencyStore(bundle).put(key, path=path, tool="log")
+    return CaptureResult(path, True, "log", key or "")
+
+
+__all__ = [
+    "CAPTURE_ACTOR",
+    "CaptureError",
+    "CaptureResult",
+    "append_log",
+    "capture_feedback",
+    "capture_note",
+    "slugify",
+]
 ```

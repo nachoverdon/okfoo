@@ -172,4 +172,16 @@ def test_resolve_target_relative_and_root(tmp_path) -> None:
     assert path == (root / "b.md").resolve()
 
     kind, path = resolve_target(
+        "https://example.com", source_file=source, bundle_root=root
+    )  # type: ignore[misc]
+    assert kind == "url"
+    assert path is None
+
+
+def test_concept_id_bundle_relative(tmp_path) -> None:
+    path = tmp_path / "sub" / "note.md"
+    path.parent.mkdir()
+    path.write_text("x", encoding="utf-8")
+    concept = Concept(type="Note", path=path, root=tmp_path)
+    assert concept.concept_id == "sub/note"
 ```

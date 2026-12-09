@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:10:16+00:00'
+  at: '2026-12-09T23:21:29+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-09T22:10:16+00:00'
-x-okfoo-source-hash: 5b165f3595cd9baea7c9d9397d9253da8ad122731405f734ad6b298c1e913aed
+  last_modified: '2026-12-09T23:21:29+00:00'
+x-okfoo-source-hash: a0f698ca7b0a206e2f652db8acc94cc25411a48d3a6cf96835b7e8b8fab31a0b
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,30 +29,32 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 7833 |
-| Lines | 216 |
+| Bytes | 9712 |
+| Lines | 276 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_git` | 21 |
-| function | `_init_repo` | 30 |
-| function | `test_classify` | 36 |
-| function | `test_extract_symbols_python` | 42 |
-| function | `test_extract_symbols_go` | 54 |
-| function | `test_generated_concept_includes_symbols` | 64 |
-| function | `test_scan_files_respects_excludes` | 75 |
-| function | `test_scan_files_skips_hidden_paths` | 85 |
-| function | `test_generate_creates_concepts` | 94 |
-| function | `test_generate_is_incremental_and_prunes` | 108 |
-| function | `test_generate_is_idempotent` | 129 |
-| function | `test_generate_is_idempotent_without_state` | 140 |
-| function | `test_generate_preserves_okf_id` | 154 |
-| function | `test_prune_orphans_only_touches_generated` | 177 |
-| function | `test_git_hook_install_uninstall` | 193 |
-| function | `test_pre_commit_hook_validates` | 202 |
-| function | `test_git_head` | 210 |
+| function | `_git` | 22 |
+| function | `_init_repo` | 31 |
+| function | `test_classify` | 37 |
+| function | `test_extract_symbols_python` | 43 |
+| function | `test_extract_symbols_go` | 55 |
+| function | `test_generated_concept_includes_symbols` | 65 |
+| function | `test_scan_files_respects_excludes` | 76 |
+| function | `test_scan_files_skips_hidden_paths` | 86 |
+| function | `test_scan_files_parallel_matches_sequential` | 95 |
+| function | `test_generate_parallel_matches_sequential` | 107 |
+| function | `test_generate_creates_concepts` | 154 |
+| function | `test_generate_is_incremental_and_prunes` | 168 |
+| function | `test_generate_is_idempotent` | 189 |
+| function | `test_generate_is_idempotent_without_state` | 200 |
+| function | `test_generate_preserves_okf_id` | 214 |
+| function | `test_prune_orphans_only_touches_generated` | 237 |
+| function | `test_git_hook_install_uninstall` | 253 |
+| function | `test_pre_commit_hook_validates` | 262 |
+| function | `test_git_head` | 270 |
 
 ## Content
 
@@ -67,6 +69,7 @@ import subprocess
 from pathlib import Path
 
 from okfoo.generate import (
+    DEFAULT_EXCLUDES,
     classify,
     extract_symbols,
     generate,
@@ -152,6 +155,65 @@ def test_scan_files_skips_hidden_paths(tmp_path: Path) -> None:
     assert {s.relative.as_posix() for s in sources} == {"visible.py"}
 
 
+def test_scan_files_parallel_matches_sequential(tmp_path: Path) -> None:
+    for index in range(20):
+        (tmp_path / f"file{index}.py").write_text(
+            f"def f{index}():\n    return {index}\n", encoding="utf-8"
+        )
+    sequential, _ = scan_files(tmp_path, jobs=1)
+    parallel, _ = scan_files(tmp_path, jobs=4)
+    assert [(s.relative.as_posix(), s.content_hash) for s in sequential] == [
+        (s.relative.as_posix(), s.content_hash) for s in parallel
+    ]
+
+
+def test_generate_parallel_matches_sequential(tmp_path: Path, monkeypatch) -> None:
+    from datetime import UTC
+    from datetime import datetime as real_datetime
+
+    class FrozenDatetime(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return real_datetime(2026, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr("okfoo.generate.datetime", FrozenDatetime)
+    _init_repo(tmp_path)
+    for index in range(10):
+        (tmp_path / f"f{index}.py").write_text(
+            f"def f{index}():\n    return {index}\n", encoding="utf-8"
+        )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    sequential_output = tmp_path / "seq"
+    parallel_output = tmp_path / "par"
+    excludes = (*DEFAULT_EXCLUDES, "seq", "par")
+    generate(
+        tmp_path,
+        output=sequential_output,
+        incremental=False,
+        jobs=1,
+        excludes=excludes,
+    )
+    generate(
+        tmp_path,
+        output=parallel_output,
+        incremental=False,
+        jobs=4,
+        excludes=excludes,
+    )
+
+    seq_files = {
+        p.relative_to(sequential_output): p.read_text(encoding="utf-8")
+        for p in sequential_output.rglob("*.md")
+    }
+    par_files = {
+        p.relative_to(parallel_output): p.read_text(encoding="utf-8")
+        for p in parallel_output.rglob("*.md")
+    }
+    assert seq_files == par_files
+
+
 def test_generate_creates_concepts(tmp_path: Path) -> None:
     _init_repo(tmp_path)
     (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
@@ -179,4 +241,100 @@ def test_generate_is_incremental_and_prunes(tmp_path: Path) -> None:
     report = generate(tmp_path, output=Path(".okf/knowledge"))
     assert any(p.name == "b.py.md" for p in report.written)
     assert not any(p.name == "a.py.md" for p in report.written)
+
+    (tmp_path / "b.py").unlink()
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "remove b")
+    report = generate(tmp_path, output=Path(".okf/knowledge"))
+    assert any(p.name == "b.py.md" for p in report.pruned)
+
+
+def test_generate_is_idempotent(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    first = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    second = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    assert second.written == []
+    assert len(second.unchanged) == len(first.written)
+
+
+def test_generate_is_idempotent_without_state(tmp_path: Path) -> None:
+    """A fresh clone has no state.json but still has the committed concepts."""
+    _init_repo(tmp_path)
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    first = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    (tmp_path / ".okf" / "state.json").unlink()
+
+    second = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    assert second.written == []
+    assert len(second.unchanged) == len(first.written)
+
+
+def test_generate_preserves_okf_id(tmp_path: Path) -> None:
+    from okfoo.parser import parse_concept, write_concept
+
+    _init_repo(tmp_path)
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(tmp_path, output=Path(".okf/knowledge"))
+
+    concept_path = tmp_path / ".okf" / "knowledge" / "a.py.md"
+    concept = parse_concept(concept_path, root=tmp_path / ".okf" / "knowledge")
+    assert concept is not None
+    concept.frontmatter["okf_id"] = "okf_11111111111111111111111111111111"
+    write_concept(concept, concept_path)
+
+    report = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
+    assert report.unchanged
+    assert report.written == []
+    updated = parse_concept(concept_path, root=tmp_path / ".okf" / "knowledge")
+    assert updated is not None
+    assert updated.okf_id == "okf_11111111111111111111111111111111"
+
+
+def test_prune_orphans_only_touches_generated(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    generated = bundle / "gone.md"
+    generated.write_text(
+        "---\ntype: Source\nresource: /missing.py\ngenerated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
+        encoding="utf-8",
+    )
+    authored = bundle / "keep.md"
+    authored.write_text("---\ntype: Note\n---\n\nkeep\n", encoding="utf-8")
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert generated in removed
+    assert not generated.exists()
+    assert authored.exists()
+
+
+def test_git_hook_install_uninstall(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    hook = install_hook(tmp_path)
+    assert hook.exists()
+    assert "okfoo sync" in hook.read_text(encoding="utf-8")
+    assert uninstall_hook(tmp_path)
+    assert not hook.exists()
+
+
+def test_pre_commit_hook_validates(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    hook = install_hook(tmp_path, hook_type="pre-commit")
+    text = hook.read_text(encoding="utf-8")
+    assert "okfoo validate" in text
+    assert "okfoo sync" not in text
+
+
+def test_git_head(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "a.txt").write_text("x", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    head = git_head(tmp_path)
+    assert head is not None and len(head) == 40
 ```

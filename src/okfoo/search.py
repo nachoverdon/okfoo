@@ -14,12 +14,14 @@ warning when its optional dependencies are missing.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Literal
 
 from beartype import beartype
@@ -34,8 +36,48 @@ _SPLIT_RE = re.compile(r"[^0-9A-Za-z\u4e00-\u9fff]+")
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 RRF_K = 60
+BM25_CACHE_VERSION = 1
 DEFAULT_LEXICAL_WEIGHT = 0.5
 DEFAULT_SEMANTIC_WEIGHT = 0.5
+
+#: Small English stop-word set; BM25 otherwise lets "how do I a" dominate.
+_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "do",
+        "does",
+        "for",
+        "from",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "this",
+        "to",
+        "was",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "with",
+    }
+)
 
 
 @beartype
@@ -60,7 +102,9 @@ def tokenize(text: str) -> list[str]:
             tokens.extend(_cjk_bigrams(raw))
             continue
         parts = _CAMEL_RE.sub(" ", raw).replace("_", " ").split()
-        tokens.extend(part.lower() for part in parts if part)
+        tokens.extend(
+            part.lower() for part in parts if part and part.lower() not in _STOPWORDS
+        )
     return tokens
 
 
@@ -96,6 +140,22 @@ class _Chunk:
     concept: Concept
     text: str
     title: str
+
+
+@beartype
+def _concept_key(concepts: Iterable[Concept]) -> str:
+    """Hash the concept identities and text used to build a BM25 index."""
+    digest = hashlib.sha256()
+    for concept in sorted(concepts, key=lambda c: c.concept_id or ""):
+        digest.update((concept.concept_id or "").encode("utf-8"))
+        digest.update(b"\0")
+        digest.update((concept.title or "").encode("utf-8"))
+        digest.update(b"\0")
+        digest.update((concept.description or "").encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(concept.body.encode("utf-8"))
+        digest.update(b"\0")
+    return digest.hexdigest()
 
 
 @dataclass
@@ -142,6 +202,117 @@ class BM25Index:
     def size(self) -> int:
         """Number of indexed chunks."""
         return len(self._chunks)
+
+    @beartype
+    def to_dict(self) -> dict[str, object]:
+        """Serialise the index (without its cache key)."""
+        return {
+            "version": BM25_CACHE_VERSION,
+            "k1": self.k1,
+            "b": self.b,
+            "avg_length": self._avg_length,
+            "df": dict(self._df),
+            "chunks": [
+                {
+                    "concept_id": chunk.concept.concept_id or "",
+                    "title": chunk.title,
+                    "text": chunk.text,
+                    "tf": dict(tf),
+                    "length": length,
+                }
+                for chunk, tf, length in zip(
+                    self._chunks, self._tf, self._lengths, strict=True
+                )
+            ],
+        }
+
+    @beartype
+    def save(self, path: Path, *, key: str) -> None:
+        """Persist the index atomically with its cache key."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {**self.to_dict(), "key": key}
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+
+    @classmethod
+    @beartype
+    def _from_dict(
+        cls, data: dict[str, object], concepts_by_id: dict[str, Concept]
+    ) -> BM25Index | None:
+        if data.get("version") != BM25_CACHE_VERSION:
+            return None
+        raw_chunks = data.get("chunks")
+        if not isinstance(raw_chunks, list):
+            return None
+        index = cls(
+            k1=float(str(data.get("k1", 1.5))),
+            b=float(str(data.get("b", 0.75))),
+        )
+        index._avg_length = float(str(data.get("avg_length", 0.0)))
+        raw_df = data.get("df", {})
+        if isinstance(raw_df, dict):
+            index._df = Counter({str(k): int(v) for k, v in raw_df.items()})
+        for raw in raw_chunks:
+            if not isinstance(raw, dict):
+                return None
+            concept = concepts_by_id.get(str(raw.get("concept_id", "")))
+            if concept is None:
+                return None
+            index._chunks.append(
+                _Chunk(
+                    concept=concept,
+                    text=str(raw.get("text", "")),
+                    title=str(raw.get("title", "")),
+                )
+            )
+            raw_tf = raw.get("tf", {})
+            if not isinstance(raw_tf, dict):
+                return None
+            index._tf.append(Counter({str(k): int(v) for k, v in raw_tf.items()}))
+            index._lengths.append(int(raw.get("length", 0)))
+        return index
+
+    @classmethod
+    @beartype
+    def load_or_build(
+        cls,
+        concepts: Iterable[Concept],
+        path: Path,
+        *,
+        max_chars: int = 1024,
+    ) -> BM25Index:
+        """Load a cached index when the concept set is unchanged, else rebuild.
+
+        Args:
+            concepts: Concepts to index.
+            path: Cache file.
+            max_chars: Soft chunk size used when rebuilding.
+
+        Returns:
+            A loaded or freshly built :class:`BM25Index`.
+        """
+        materialized = list(concepts)
+        key = _concept_key(materialized)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = None
+        if isinstance(data, dict) and data.get("key") == key:
+            concepts_by_id = {
+                concept.concept_id: concept
+                for concept in materialized
+                if concept.concept_id is not None
+            }
+            loaded = cls._from_dict(data, concepts_by_id)
+            if loaded is not None:
+                return loaded
+        index = cls.build(materialized, max_chars=max_chars)
+        try:
+            index.save(path, key=key)
+        except OSError:
+            pass
+        return index
 
     @beartype
     def search(self, query: str, *, top_k: int = 10) -> list[SearchHit]:
@@ -367,6 +538,7 @@ def search(
     lexical_weight: float = DEFAULT_LEXICAL_WEIGHT,
     semantic_weight: float = DEFAULT_SEMANTIC_WEIGHT,
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+    cache_path: Path | None = None,
 ) -> list[SearchHit]:
     """Search concepts with lexical and optional semantic retrieval.
 
@@ -378,6 +550,7 @@ def search(
         lexical_weight: RRF weight for the lexical channel.
         semantic_weight: RRF weight for the semantic channel.
         model_name: Sentence-transformers model identifier.
+        cache_path: Optional persistent BM25 cache file.
 
     Returns:
         Fused, deduplicated hits (one per concept), sorted by score.
@@ -387,7 +560,11 @@ def search(
             dependencies are missing.
     """
     materialized = list(concepts)
-    lexical_index = BM25Index.build(materialized)
+    lexical_index = (
+        BM25Index.load_or_build(materialized, cache_path)
+        if cache_path is not None
+        else BM25Index.build(materialized)
+    )
     lexical_hits = lexical_index.search(query, top_k=max(top_k * 4, 20))
     if not semantic:
         return _dedupe_by_concept(lexical_hits)[:top_k]

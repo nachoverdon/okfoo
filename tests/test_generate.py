@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from okfoo.generate import (
+    DEFAULT_EXCLUDES,
     classify,
     extract_symbols,
     generate,
@@ -89,6 +90,65 @@ def test_scan_files_skips_hidden_paths(tmp_path: Path) -> None:
     (tmp_path / "visible.py").write_text("y = 2\n", encoding="utf-8")
     sources, _ = scan_files(tmp_path)
     assert {s.relative.as_posix() for s in sources} == {"visible.py"}
+
+
+def test_scan_files_parallel_matches_sequential(tmp_path: Path) -> None:
+    for index in range(20):
+        (tmp_path / f"file{index}.py").write_text(
+            f"def f{index}():\n    return {index}\n", encoding="utf-8"
+        )
+    sequential, _ = scan_files(tmp_path, jobs=1)
+    parallel, _ = scan_files(tmp_path, jobs=4)
+    assert [(s.relative.as_posix(), s.content_hash) for s in sequential] == [
+        (s.relative.as_posix(), s.content_hash) for s in parallel
+    ]
+
+
+def test_generate_parallel_matches_sequential(tmp_path: Path, monkeypatch) -> None:
+    from datetime import UTC
+    from datetime import datetime as real_datetime
+
+    class FrozenDatetime(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return real_datetime(2026, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr("okfoo.generate.datetime", FrozenDatetime)
+    _init_repo(tmp_path)
+    for index in range(10):
+        (tmp_path / f"f{index}.py").write_text(
+            f"def f{index}():\n    return {index}\n", encoding="utf-8"
+        )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    sequential_output = tmp_path / "seq"
+    parallel_output = tmp_path / "par"
+    excludes = (*DEFAULT_EXCLUDES, "seq", "par")
+    generate(
+        tmp_path,
+        output=sequential_output,
+        incremental=False,
+        jobs=1,
+        excludes=excludes,
+    )
+    generate(
+        tmp_path,
+        output=parallel_output,
+        incremental=False,
+        jobs=4,
+        excludes=excludes,
+    )
+
+    seq_files = {
+        p.relative_to(sequential_output): p.read_text(encoding="utf-8")
+        for p in sequential_output.rglob("*.md")
+    }
+    par_files = {
+        p.relative_to(parallel_output): p.read_text(encoding="utf-8")
+        for p in parallel_output.rglob("*.md")
+    }
+    assert seq_files == par_files
 
 
 def test_generate_creates_concepts(tmp_path: Path) -> None:

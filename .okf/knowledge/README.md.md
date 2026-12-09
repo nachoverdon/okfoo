@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-09T23:37:44+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: eee8887304222a9e3ccc22521a7a535d7ba6ed299469eb5fcf9f454d330d34d5
+  last_modified: '2026-12-09T23:37:44+00:00'
+x-okfoo-source-hash: b45aca8d87667983e9eac1efc3c6f84031c4246fd6cba32a6cebf37268d7eeae
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 8957 |
-| Lines | 230 |
+| Bytes | 9440 |
+| Lines | 240 |
 
 ## Content
 
@@ -157,4 +157,124 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo vector index\|status\|rebuild` | Build/inspect a vector index (`--incremental` reuses vectors). |
 | `okfoo eval --golden <file>` | Score retrieval: Recall@K, Precision, MRR, NDCG. |
 | `okfoo status` | Concept counts, types and staleness. |
+| `okfoo doctor` | Health checks: manifest, bundle, conformance, hook, index. |
+| `okfoo manifest` | Metadata-only listing, filters, `--for-path`, `--stale-refs`. |
+| `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
+| `okfoo graph` | Export the bundle graph as JSON, DOT or Mermaid. |
+| `okfoo export` | Export concepts as JSON or JSONL. |
+| `okfoo mcp` | Stdio MCP server: read tools, durable capture, `skill://` resource. |
+| `okfoo dashboard` | Local read-only web dashboard + JSON API. |
+| `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
+| `okfoo hook` | Install/remove a hook: `post-commit` syncs, `pre-commit` validates. |
+| `okfoo identity ensure\|resolve` | Stable `okf_id` migration and resolution. |
+| `okfoo memory queue\|check\|review` | Temporal-memory review and duplicate detection. |
+
+---
+
+## What v0.3 support means
+
+`okfoo` implements the three-stage model inherited from okflint:
+
+1. **OKF core** — hardcoded conformance (§11): frontmatter parses, reserved
+   files obey §8/§9, dot-paths are not concepts.
+2. **Profile** — your `okf-base.yaml` taxonomy: required/optional fields and
+   controlled vocabularies.
+3. **Hygiene** — opt-in stricter checks (broken links, unknown fields, legacy
+   forms, stale content, untyped Markdown).
+
+It also models the v0.3 consumer rules the generator/search side needs:
+
+- **Provenance** — `sources`, credibility signals, footnotes.
+- **Trust** — `generated`/`verified` and the three trust tiers; only *current*
+  verification events count (§5.3).
+- **Lifecycle** — `status`, `superseded_by`, `stale_after`.
+- **Attested computations** — `runtime`, `parameters`, `executor`, `attester`.
+- **Paths** — bundle-relative vs. file-relative resolution (§6).
+
+---
+
+## Architecture
+
+```
+src/okfoo/
+├── cli.py        # unified CLI
+├── spec.py       # v0.3 model: sources, trust, lifecycle, actors, timestamps
+├── parser.py     # concept parse/serialize (round-trip, unknown keys kept)
+├── scanner.py    # bundle walk, frontmatter, links (from okflint)
+├── manifest.py   # okf-base.yaml (from okflint)
+├── validate.py   # three-stage v0.3 validator (from okflint)
+├── audit.py      # inventory/diagnostics (from okflint)
+├── cohesion.py   # split/cohesion analysis (from okflint)
+├── index.py      # index.md generation (from okflint)
+├── vault.py      # multi-bundle vault (from okflint)
+├── generate.py   # Git scan → concepts (symbols, excerpts), incremental sync, hook
+├── watch.py      # polling watcher
+├── importer.py   # document → Markdown, heading-aware chunks
+├── capture.py    # idempotent note/feedback/log writes
+├── search.py     # BM25, optional semantic, weighted RRF, grouping
+├── embeddings.py # MiniLM (optional) + deterministic hashing fallback
+├── vector.py     # persistent JSON vector index + exact cosine search
+├── eval.py       # Recall@K, Precision, MRR, NDCG evaluation
+├── identity.py   # stable okf_id migration/resolution
+├── memory.py     # temporal memory + review
+├── tool.py       # manifest/context/duplicate-check tool surface
+├── doctor.py     # manifest/bundle/conformance/index health checks
+├── agent.py      # Cursor/Claude/Codex project config
+├── dashboard.py  # read-only web dashboard + JSON API
+└── mcp.py        # stdio JSON-RPC MCP server
+```
+
+The package is typed (PEP 561) and follows okflint's deterministic-first
+philosophy: no LLM in the engine.
+
+---
+
+## Performance
+
+`okfoo bench` measures scan, render, validate, vector indexing and search. On
+the self-bundle (83 concepts): render ~1.5 s, validate ~0.6 s cold / ~0.4 s
+cached, BM25 search ~0.7 s cold / ~0.5 s cached. `sync --jobs N` parallelises
+file work, and content-keyed caches make repeated runs cheaper. See
+[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for methodology and the HNSW
+decision.
+
+## This repository's own bundle
+
+okfoo dogfoods itself. `okf-base.yaml` and `.okf/knowledge/` are committed,
+and CI enforces both conformance and freshness:
+
+```bash
+okfoo validate --strict --manifest okf-base.yaml
+okfoo sync --full --quiet && git diff --exit-code -- .okf/knowledge
+```
+
+The bundle is regenerated from the tracked source tree; internal state
+(`.okf/state.json`, `.okfoo/`) is ignored. Query it with `okfoo search ...`,
+`okfoo manifest`, or the MCP server.
+
+## Documentation
+
+- [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
+- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
+- [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
+- [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
+- [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
+
+## Development
+
+```bash
+uv sync --all-extras
+uv run pytest            # 500+ tests (unit + adapted okflint suite)
+uv run ruff check src tests
+uv run mypy src
+```
+
+The adapted upstream suite in `tests/upstream/` pins the v0.3 validator
+semantics against okflint's original tests.
+
+## License
+
+MIT. Upstream notices and lineages are in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 ```

@@ -171,4 +171,26 @@ def test_cli_agent_plan_apply_remove(tmp_path: Path) -> None:
 def test_cli_manifest_context_memory(bundle: Path, capsys) -> None:
     assert _run(["manifest", "--bundle", str(bundle), "--limit", "1"]) == 0
     out = capsys.readouterr().out
+    assert "1 total" in out or "total" in out
+
+    assert _run(["context", "--refs", "one", "--bundle", str(bundle)]) == 0
+    assert "Body about caching" in capsys.readouterr().out
+
+    assert _run(["memory", "check", "--query", "caching", "--bundle", str(bundle)]) == 0
+    assert "possible_duplicate" in capsys.readouterr().out
+
+
+def test_cli_watch_once(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+    assert _run(["watch", "--repo", str(tmp_path), "--once", "--quiet"]) == 0
+    assert (tmp_path / ".okf" / "knowledge" / "app.py.md").exists()
+
+
+def test_cli_validate_strict(bundle: Path) -> None:
+    (bundle / "one.md").write_text(
+        "---\ntype: Note\nunknown_field: value\n---\n\nBody.\n", encoding="utf-8"
+    )
+    manifest = str(bundle / "okf-base.yaml")
+    assert _run(["validate", "--manifest", manifest, str(bundle)]) == 0
+    assert _run(["validate", "--manifest", manifest, str(bundle), "--strict"]) == 1
 ```

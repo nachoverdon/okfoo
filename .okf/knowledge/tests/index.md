@@ -1,6 +1,7 @@
 - [upstream/](upstream/index.md)
 - [conftest.py](conftest.py.md) — Source file tests/conftest.py (python).
 - [test_agent_dashboard.py](test_agent_dashboard.py.md) — Source file tests/test_agent_dashboard.py (python).
+- [test_cache.py](test_cache.py.md) — Source file tests/test_cache.py (python).
 - [test_capture.py](test_capture.py.md) — Source file tests/test_capture.py (python).
 - [test_cli.py](test_cli.py.md) — Source file tests/test_cli.py (python).
 - [test_cli_extra.py](test_cli_extra.py.md) — Source file tests/test_cli_extra.py (python).

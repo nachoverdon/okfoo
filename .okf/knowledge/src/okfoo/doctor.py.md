@@ -166,4 +166,51 @@ def run_checks(
                         f"{len(errs)} error(s), {len(warns)} warning(s)",
                     )
                 )
+            elif warns:
+                checks.append(Check("conformance", "warn", f"{len(warns)} warning(s)"))
+            else:
+                checks.append(Check("conformance", "ok", "conformant"))
+
+    hook = git_root(repo) / ".git" / "hooks" / "post-commit"
+    if hook.exists() and "Installed by okfoo" in hook.read_text(
+        encoding="utf-8", errors="replace"
+    ):
+        checks.append(Check("git-hook", "ok", "post-commit installed"))
+    else:
+        checks.append(Check("git-hook", "warn", "not installed (run 'okfoo hook')"))
+
+    if index_path is not None and index_path.exists():
+        try:
+            info = vector_status(index_path)
+        except VectorIndexError as exc:
+            checks.append(Check("vector", "warn", str(exc)))
+        else:
+            checks.append(
+                Check(
+                    "vector",
+                    "ok",
+                    f"{info['chunks']} chunks, {info['embedder']}",
+                )
+            )
+    else:
+        checks.append(Check("vector", "warn", "no index (run 'okfoo vector index')"))
+
+    stale = [c for c in concepts if c.is_stale]
+    if stale:
+        checks.append(
+            Check("staleness", "warn", f"{len(stale)} concept(s) past stale_after")
+        )
+    else:
+        checks.append(Check("staleness", "ok", "no stale concepts"))
+
+    return checks
+
+
+@beartype
+def exit_code(checks: list[Check]) -> int:
+    """Return 1 when any check hard-fails, else 0."""
+    return 1 if any(check.failed for check in checks) else 0
+
+
+__all__ = ["Check", "CheckStatus", "exit_code", "run_checks"]
 ```

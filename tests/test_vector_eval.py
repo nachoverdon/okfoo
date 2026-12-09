@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from okfoo.embeddings import HashingEmbedder, get_embedder
-from okfoo.eval import GoldenSet, evaluate
+from okfoo.eval import GoldenSet, evaluate, evaluate_grouped
 from okfoo.parser import load_bundle
 from okfoo.vector import (
     INDEX_FORMAT_VERSION,
@@ -123,3 +123,84 @@ def test_evaluate_lexical(bundle: Path, tmp_path: Path) -> None:
     reports = evaluate(concepts, golden, strategies=("lexical",))
     assert reports[0].aggregate.recall == 1.0
     assert reports[0].aggregate.mrr == 1.0
+
+
+def test_evaluate_grouped(bundle: Path, tmp_path: Path) -> None:
+    golden_path = tmp_path / "golden.json"
+    golden_path.write_text(
+        json.dumps(
+            {
+                "k": 5,
+                "cases": [
+                    {"query": "caching", "expected_docs": ["one.md"]},
+                    {"query": "two", "expected_docs": ["two.md"]},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    golden = GoldenSet.load(golden_path)
+    concepts = load_bundle(bundle)
+    reports = evaluate_grouped(
+        concepts, golden, group_by="source", strategies=("lexical",)
+    )
+    assert reports[0].aggregate.relevant_source_recall == 1.0
+    assert 0.0 <= reports[0].aggregate.group_ndcg <= 1.0
+    assert 0.0 < reports[0].aggregate.diversity <= 1.0
+    assert 0.0 < reports[0].aggregate.same_source_occupancy <= 1.0
+    assert reports[0].cases[0].groups >= 1
+
+
+def test_cli_eval_thresholds(bundle: Path, tmp_path: Path, capsys) -> None:
+    from okfoo.cli import build_parser
+
+    golden_path = tmp_path / "golden.json"
+    golden_path.write_text(
+        json.dumps(
+            {"k": 5, "cases": [{"query": "caching", "expected_docs": ["one.md"]}]}
+        ),
+        encoding="utf-8",
+    )
+    parser = build_parser()
+
+    args = parser.parse_args(
+        [
+            "eval",
+            "--bundle",
+            str(bundle),
+            "--golden",
+            str(golden_path),
+            "--min-recall",
+            "1.0",
+        ]
+    )
+    assert args.func(args) == 0
+
+    args = parser.parse_args(
+        [
+            "eval",
+            "--bundle",
+            str(bundle),
+            "--golden",
+            str(golden_path),
+            "--min-recall",
+            "2.0",
+        ]
+    )
+    assert args.func(args) == 1
+
+    args = parser.parse_args(
+        [
+            "eval",
+            "--bundle",
+            str(bundle),
+            "--golden",
+            str(golden_path),
+            "--group-by",
+            "source",
+            "--min-src-recall",
+            "1.0",
+        ]
+    )
+    assert args.func(args) == 0
+    assert "SrcRecall" in capsys.readouterr().out

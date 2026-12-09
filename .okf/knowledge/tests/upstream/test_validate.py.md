@@ -362,4 +362,384 @@ class TestF004:
     def test_triggers_on_entry_without_resource(self) -> None:
         diags = check_core_concept(
             "test.md", {"type": "Reference", "sources": [{"id": "s1"}]}
+        )
+        assert "F004" in _codes(diags)
+
+    def test_triggers_on_non_list_shape(self) -> None:
+        diags = check_core_concept(
+            "test.md", {"type": "Reference", "sources": "not-a-list"}
+        )
+        assert "F004" in _codes(diags)
+
+    def test_triggers_on_entry_not_a_mapping(self) -> None:
+        diags = check_core_concept(
+            "test.md", {"type": "Reference", "sources": ["not-a-mapping"]}
+        )
+        assert "F004" in _codes(diags)
+
+    def test_passes_with_resource_present(self) -> None:
+        diags = check_core_concept(
+            "test.md",
+            {"type": "Reference", "sources": [{"id": "s1", "resource": "/a.md"}]},
+        )
+        assert "F004" not in _codes(diags)
+
+    def test_absent_sources_produces_nothing(self) -> None:
+        diags = check_core_concept("test.md", {"type": "Reference"})
+        assert "F004" not in _codes(diags)
+
+    def test_does_not_fire_on_okf_version_01(self) -> None:
+        diags = check_core_concept(
+            "test.md",
+            {"type": "Reference", "sources": [{"id": "s1"}]},
+            okf_version="0.1",
+        )
+        assert "F004" not in _codes(diags)
+
+
+# ---------------------------------------------------------------------------
+# F005 — `Attested Computation` concept without `runtime`
+# ---------------------------------------------------------------------------
+
+
+class TestF005:
+    def test_triggers_on_missing_runtime(self) -> None:
+        diags = check_core_concept("test.md", {"type": "Attested Computation"})
+        assert "F005" in _codes(diags)
+
+    def test_passes_with_runtime_present(self) -> None:
+        diags = check_core_concept(
+            "test.md", {"type": "Attested Computation", "runtime": "dbt/1.8"}
+        )
+        assert "F005" not in _codes(diags)
+
+    def test_absent_type_produces_nothing(self) -> None:
+        diags = check_core_concept("test.md", {"type": "Reference"})
+        assert "F005" not in _codes(diags)
+
+    def test_does_not_fire_on_okf_version_01(self) -> None:
+        diags = check_core_concept(
+            "test.md", {"type": "Attested Computation"}, okf_version="0.1"
+        )
+        assert "F005" not in _codes(diags)
+
+
+# ---------------------------------------------------------------------------
+# R001 — frontmatter forbidden in index.md
+# ---------------------------------------------------------------------------
+
+
+class TestR001:
+    def test_triggers_on_non_root_index_with_frontmatter(self) -> None:
+        content = "---\ntype: Reference\n---\n# Index\n"
+        diags = check_core_reserved_index("sub/index.md", content, is_root_index=False)
+        assert "R001" in _codes(diags)
+
+    def test_triggers_on_root_index_with_extra_keys(self) -> None:
+        content = "---\nokf_version: '0.1'\ntype: Reference\n---\n"
+        diags = check_core_reserved_index("index.md", content, is_root_index=True)
+        assert "R001" in _codes(diags)
+
+    def test_passes_on_index_without_frontmatter(self) -> None:
+        content = "# Index\nNo frontmatter here\n"
+        diags = check_core_reserved_index("index.md", content, is_root_index=False)
+        assert not diags
+
+    def test_passes_on_root_index_with_only_okf_version(self) -> None:
+        content = "---\nokf_version: '0.1'\n---\n# Root Index\n"
+        diags = check_core_reserved_index("index.md", content, is_root_index=True)
+        assert not diags
+
+
+# ---------------------------------------------------------------------------
+# R002 — non-ISO date heading in log.md
+# ---------------------------------------------------------------------------
+
+
+class TestR002:
+    def test_triggers_on_non_iso_date_heading(self) -> None:
+        content = "## 22 May 2026\n\nSome content\n"
+        diags = check_core_reserved_log("log.md", content)
+        assert "R002" in _codes(diags)
+
+    def test_passes_on_iso_date_heading(self) -> None:
+        content = "## 2026-05-22\n\nSome content\n"
+        diags = check_core_reserved_log("log.md", content)
+        assert not diags
+
+    def test_passes_on_log_without_h2(self) -> None:
+        content = "# Journal\n\nSome content\n"
+        diags = check_core_reserved_log("log.md", content)
+        assert not diags
+
+
+# ---------------------------------------------------------------------------
+# F101 — type not in declared types
+# ---------------------------------------------------------------------------
+
+
+class TestF101:
+    def test_triggers_on_unknown_type(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile("doc.md", {"type": "Unknown"}, m.profile)
+        assert "F101" in _codes(diags)
+
+    def test_passes_on_known_type(self, profile_manifest: tuple[Path, Path]) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {"type": "JournalEntry", "created": "2026-01-01"},
+            m.profile,
+        )
+        assert "F101" not in _codes(diags)
+
+
+# ---------------------------------------------------------------------------
+# F102 — missing required field
+# ---------------------------------------------------------------------------
+
+
+class TestF102:
+    def test_triggers_on_missing_required_field(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        # Decision requires type, statut, created — omit created
+        diags = check_profile(
+            "doc.md",
+            {"type": "Decision", "statut": "Accepté"},
+            m.profile,
+        )
+        assert "F102" in _codes(diags)
+
+    def test_passes_with_all_required_fields(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {"type": "Decision", "statut": "Accepté", "created": "2026-01-01"},
+            m.profile,
+        )
+        assert "F102" not in _codes(diags)
+
+
+# ---------------------------------------------------------------------------
+# F105 — value outside controlled vocabulary
+# ---------------------------------------------------------------------------
+
+
+class TestF105:
+    def test_triggers_on_invalid_value(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {
+                "type": "Decision",
+                "statut": "InProgress",  # not in [Accepté, Proposé, Déprécié]
+                "created": "2026-01-01",
+            },
+            m.profile,
+        )
+        assert "F105" in _codes(diags)
+
+    def test_passes_on_valid_value(self, profile_manifest: tuple[Path, Path]) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {"type": "Decision", "statut": "Accepté", "created": "2026-01-01"},
+            m.profile,
+        )
+        assert "F105" not in _codes(diags)
+
+    def test_applies_to_optional_property(self, tmp_path: Path) -> None:
+        # The controlled-vocabulary mechanism is orthogonal to required/optional:
+        # an *optional* property carrying a `<prop>_values` declaration is still
+        # checked when present.
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n    log: log.md\n"
+            "profile:\n  types:\n    Note:\n"
+            "      required: [type]\n"
+            "      optional: [priority]\n"
+            "      priority_values: [low, medium, high]\n"
+            "      aliases: []\n"
+            "  date_fields: []\n",
+            encoding="utf-8",
+        )
+        m = load_manifest(f)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md", {"type": "Note", "priority": "urgent"}, m.profile
+        )
+        assert "F105" in _codes(diags)
+
+    def test_impact_values_checked_on_task_type(self, tmp_path: Path) -> None:
+        # AA-005: `impact` is a controlled vocabulary on the `Task` type.
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n    log: log.md\n"
+            "profile:\n  types:\n    Task:\n"
+            "      required: [created]\n"
+            "      optional: [impact]\n"
+            "      impact_values: [lecture, reversible, prod, destructif]\n"
+            "      aliases: []\n"
+            "  date_fields: []\n",
+            encoding="utf-8",
+        )
+        m = load_manifest(f)
+        assert m.profile is not None
+        bad = check_profile(
+            "doc.md",
+            {"type": "Task", "created": "2026-10-03", "impact": "inconnu"},
+            m.profile,
+        )
+        good = check_profile(
+            "doc.md",
+            {"type": "Task", "created": "2026-10-03", "impact": "prod"},
+            m.profile,
+        )
+        assert "F105" in _codes(bad)
+        assert "F105" not in _codes(good)
+
+    def test_absent_optional_property_does_not_trigger(self, tmp_path: Path) -> None:
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n    log: log.md\n"
+            "profile:\n  types:\n    Note:\n"
+            "      required: [type]\n"
+            "      optional: [priority]\n"
+            "      priority_values: [low, medium, high]\n"
+            "      aliases: []\n"
+            "  date_fields: []\n",
+            encoding="utf-8",
+        )
+        m = load_manifest(f)
+        assert m.profile is not None
+        diags = check_profile("doc.md", {"type": "Note"}, m.profile)
+        assert "F105" not in _codes(diags)
+
+    def test_triggers_on_invalid_element_in_list_value(self, tmp_path: Path) -> None:
+        root = tmp_path / "root"
+        root.mkdir()
+        f = tmp_path / "m.yaml"
+        f.write_text(
+            f"base:\n  roots:\n    - path: '{root.as_posix()}'\n"
+            "  reserved_files:\n    index: index.md\n    log: log.md\n"
+            "profile:\n  types:\n    Note:\n"
+            "      required: [type]\n"
+            "      optional: [tags]\n"
+            "      tags_values: [python, rust]\n"
+            "      aliases: []\n"
+            "  date_fields: []\n",
+            encoding="utf-8",
+        )
+        m = load_manifest(f)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md", {"type": "Note", "tags": ["python", "cobol"]}, m.profile
+        )
+        assert "F105" in _codes(diags)
+
+
+# ---------------------------------------------------------------------------
+# F106 — non-normalised type spelling (alias)
+# ---------------------------------------------------------------------------
+
+
+class TestF106:
+    def test_triggers_on_alias_type(self, profile_manifest: tuple[Path, Path]) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        # "adr" is an alias of "Decision"
+        diags = check_profile(
+            "doc.md",
+            {"type": "adr", "statut": "Accepté", "created": "2026-01-01"},
+            m.profile,
+        )
+        assert "F106" in _codes(diags)
+
+    def test_passes_on_canonical_type(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {"type": "Decision", "statut": "Accepté", "created": "2026-01-01"},
+            m.profile,
+        )
+        assert "F106" not in _codes(diags)
+
+
+# ---------------------------------------------------------------------------
+# S102 — incorrectly formatted date
+# ---------------------------------------------------------------------------
+
+
+class TestS102:
+    def test_triggers_on_non_iso_date(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {
+                "type": "Decision",
+                "statut": "Accepté",
+                "created": "01/01/2026",
+            },
+            m.profile,
+        )
+        assert "S102" in _codes(diags)
+
+    def test_passes_on_iso_date(self, profile_manifest: tuple[Path, Path]) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md",
+            {"type": "Decision", "statut": "Accepté", "created": "2026-01-01"},
+            m.profile,
+        )
+        assert "S102" not in _codes(diags)
+
+    def test_s102_checked_even_when_type_undeclared(
+        self, profile_manifest: tuple[Path, Path]
+    ) -> None:
+        manifest_path, _ = profile_manifest
+        m = load_manifest(manifest_path)
+        assert m.profile is not None
+        diags = check_profile(
+            "doc.md", {"type": "Undeclared", "created": "2026-02-30"}, m.profile
+        )
 ```

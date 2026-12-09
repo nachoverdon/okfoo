@@ -189,4 +189,121 @@ class TestMergeMicroSections:
             Section(title="B", level=2, line=2, body="micro filler", token_count=1),
             Section(
                 title="C",
+                level=1,
+                line=3,
+                body="third section body words",
+                token_count=10,
+            ),
+        ]
+        merged = merge_micro_sections(sections, min_tokens=5)
+        assert [s.title for s in merged] == ["A", "C"]
+        assert "micro filler" in merged[0].body
+
+
+# ---------------------------------------------------------------------------
+# compute_tfidf_vectors
+# ---------------------------------------------------------------------------
+
+
+class TestComputeTfidfVectors:
+    def test_term_shared_by_every_document_gets_zero_weight(self) -> None:
+        vectors = compute_tfidf_vectors(["cat dog", "cat dog"])
+        assert vectors[0]["cat"] == 0.0
+        assert vectors[0]["dog"] == 0.0
+
+    def test_term_unique_to_one_document_gets_nonzero_weight(self) -> None:
+        vectors = compute_tfidf_vectors(["cat cat dog", "cat cat dog", "bird fish"])
+        assert vectors[0]["cat"] > 0.0
+        assert vectors[2]["bird"] > 0.0
+
+
+# ---------------------------------------------------------------------------
+# build_similarity_matrix
+# ---------------------------------------------------------------------------
+
+
+class TestBuildSimilarityMatrix:
+    def test_diagonal_is_one(self) -> None:
+        vectors = compute_tfidf_vectors(["cat cat dog", "cat cat dog", "bird fish"])
+        matrix = build_similarity_matrix(vectors)
+        assert matrix[0][0] == 1.0
+        assert matrix[1][1] == 1.0
+        assert matrix[2][2] == 1.0
+
+    def test_identical_documents_are_maximally_similar(self) -> None:
+        vectors = compute_tfidf_vectors(["cat cat dog", "cat cat dog", "bird fish"])
+        matrix = build_similarity_matrix(vectors)
+        assert matrix[0][1] == 1.0
+        assert matrix[1][0] == 1.0
+
+    def test_disjoint_documents_have_zero_similarity(self) -> None:
+        vectors = compute_tfidf_vectors(["cat cat dog", "cat cat dog", "bird fish"])
+        matrix = build_similarity_matrix(vectors)
+        assert matrix[0][2] == 0.0
+
+
+# ---------------------------------------------------------------------------
+# find_components
+# ---------------------------------------------------------------------------
+
+
+class TestFindComponents:
+    def test_linked_pair_forms_one_component(self) -> None:
+        matrix = [
+            [1.0, 0.5, 0.0],
+            [0.5, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+        ]
+        assert find_components(matrix, tau=0.15) == [[0, 1], [2]]
+
+    def test_higher_tau_splits_all_into_singletons(self) -> None:
+        matrix = [
+            [1.0, 0.5, 0.0],
+            [0.5, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+        ]
+        assert find_components(matrix, tau=0.6) == [[0], [1], [2]]
+
+    def test_all_linked_forms_single_component(self) -> None:
+        matrix = [
+            [1.0, 0.5, 0.5],
+            [0.5, 1.0, 0.5],
+            [0.5, 0.5, 1.0],
+        ]
+        assert find_components(matrix, tau=0.15) == [[0, 1, 2]]
+
+
+# ---------------------------------------------------------------------------
+# analyze_cohesion (end-to-end)
+# ---------------------------------------------------------------------------
+
+
+class TestAnalyzeCohesion:
+    def test_multi_cluster_document_yields_two_components(self) -> None:
+        result = analyze_cohesion(MULTI, tau=0.15)
+        assert len(result.sections) == 2
+        assert len(result.components) == 2
+
+    def test_single_cluster_document_yields_one_component(self) -> None:
+        result = analyze_cohesion(SINGLE, tau=0.15)
+        assert len(result.sections) == 1
+        assert len(result.components) == 1
+
+    def test_frontmatter_is_stripped_before_analysis(self) -> None:
+        content = "---\ntype: Note\n---\n" + SINGLE
+        result = analyze_cohesion(content, tau=0.15)
+        assert len(result.sections) == 1
+
+    def test_heading_inside_code_fence_is_not_a_section_boundary(self) -> None:
+        content = (
+            "# Real\n"
+            "some real content about telescopes and stars for testing "
+            "purposes today.\n"
+            "```\n# Fake\n```\n"
+            "more telescope text here.\n"
+        )
+        result = analyze_cohesion(content, tau=0.15)
+        assert len(result.sections) == 1
+        assert result.sections[0].title == "Real"
+        assert "fake" not in result.sections[0].body.lower()
 ```

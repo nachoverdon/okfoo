@@ -1,0 +1,76 @@
+{
+  "description": "Self-bundle golden queries for okfoo. expected_docs match concept paths relative to .okf/knowledge.",
+  "k": 5,
+  "cases": [
+    {
+      "query": "how do I validate a bundle",
+      "expected_docs": [
+        "docs/CLI.md",
+        "tests/test_validate.py"
+      ]
+    },
+    {
+      "query": "parallel scan worker jobs",
+      "expected_docs": [
+        "src/okfoo/generate.py",
+        "src/okfoo/bench.py",
+        "tests/test_generate.py"
+      ]
+    },
+    {
+      "query": "incremental vector index rebuild",
+      "expected_docs": [
+        "src/okfoo/vector.py",
+        "docs/CLI.md"
+      ]
+    },
+    {
+      "query": "BM25 lexical search tokenization",
+      "expected_docs": [
+        "src/okfoo/search.py"
+      ]
+    },
+    {
+      "query": "MCP durable note capture idempotency",
+      "expected_docs": [
+        "src/okfoo/mcp.py",
+        "src/okfoo/capture.py"
+      ]
+    },
+    {
+      "query": "license attribution Apache MIT",
+      "expected_docs": [
+        "ATTRIBUTION.md",
+        "NOTICE"
+      ]
+    },
+    {
+      "query": "dogfood knowledge bundle CI",
+      "expected_docs": [
+        "README.md",
+        "okf-base.yaml"
+      ]
+    },
+    {
+      "query": "temporal memory review compare and set",
+      "expected_docs": [
+        "src/okfoo/memory.py",
+        "tests/test_identity_memory_mcp.py"
+      ]
+    },
+    {
+      "query": "trust tier verified events",
+      "expected_docs": [
+        "src/okfoo/spec.py",
+        "tests/test_spec.py"
+      ]
+    },
+    {
+      "query": "open knowledge format v0.3",
+      "expected_docs": [
+        "README.md",
+        "NOTICE"
+      ]
+    }
+  ]
+}

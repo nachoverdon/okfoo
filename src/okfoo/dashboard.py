@@ -238,7 +238,12 @@ class _Handler(BaseHTTPRequestHandler):
             if path == "/api/search":
                 query = parse_qs(parsed.query).get("q", [""])[0]
                 concepts = load_bundle(self.bundle)
-                hits = search_concepts(concepts, query, top_k=20)
+                hits = search_concepts(
+                    concepts,
+                    query,
+                    top_k=20,
+                    cache_path=self.bundle / ".okfoo" / "bm25.json",
+                )
                 self._json(
                     {
                         "query": query,

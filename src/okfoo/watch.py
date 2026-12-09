@@ -118,6 +118,7 @@ def watch(
     interval: float = 1.0,
     once: bool = False,
     quiet: bool = False,
+    jobs: int = 0,
     on_change: Callable[[GenerateReport], None] | None = None,
 ) -> None:
     """Poll ``repo`` and sync on change.
@@ -128,6 +129,7 @@ def watch(
         interval: Seconds between fingerprints.
         once: Run a single fingerprint/sync cycle and return.
         quiet: Suppress per-cycle output.
+        jobs: Worker threads for generation (0 = CPU count).
         on_change: Optional callback invoked with each generate report.
     """
     root = git_root(repo)
@@ -135,7 +137,7 @@ def watch(
     while True:
         current = fingerprint(root)
         if current != previous:
-            report = generate(root, output=output, incremental=True)
+            report = generate(root, output=output, incremental=True, jobs=jobs)
             if on_change is not None:
                 on_change(report)
             if not quiet:

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-09T23:37:44+00:00'
 sources:
 - id: source
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 307f89a0ed95892d46e02a3981c9d4443b08e6e58d66bc103e6caa60841dc1ce
+  last_modified: '2026-12-09T23:37:44+00:00'
+x-okfoo-source-hash: 4d608d8b5a3c14c99bca22c97eaf9ee5a8bee9f61371c025eba981769dafb321
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/ARCHITECTURE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ARCHITECTURE.md` |
-| Bytes | 5859 |
-| Lines | 117 |
+| Bytes | 6462 |
+| Lines | 128 |
 
 ## Content
 
@@ -70,10 +70,12 @@ and index engine of `okflint` (Python).
 | `watch.py` | Polling working-tree watcher. |
 | `importer.py` | PDF/DOCX/XLSX/PPTX/HTML/CSV/TXT/MD → Markdown, heading-aware chunks. |
 | `capture.py` | Idempotent note/feedback/log writes. |
-| `search.py` | BM25, optional semantic channel, weighted RRF, grouping. |
+| `search.py` | BM25, stop-words, optional semantic channel, RRF, grouping, BM25 cache. |
+| `cache.py` | Content-keyed validation result cache. |
 | `embeddings.py` | MiniLM adapter (optional) + deterministic hashing fallback. |
 | `vector.py` | Persistent JSON vector index, exact cosine, hash-incremental rebuilds. |
-| `eval.py` | Recall@K, Precision, MRR, NDCG against golden queries. |
+| `eval.py` | Recall@K, Precision, MRR, NDCG and grouped metrics against golden queries. |
+| `bench.py` | Scan/render/validate/vector/search micro-benchmarks. |
 | `identity.py` | Deterministic `okf_id` migration and `okf://concept/<id>` resolution. |
 | `memory.py` | Temporal current/all/history views and compare-and-set review. |
 | `tool.py` | Metadata manifest, context lookup, `code_refs`, duplicate detection. |
@@ -147,6 +149,15 @@ okf-base.yaml (manifest) ──► validator profile
 - **MCP tools** add a `Tool` schema and a handler in `mcp._HANDLERS`.
 - **Hygiene rules** live in the adapted validator and are configured in the
   manifest.
+
+## Performance
+
+- `scan`/`generate` accept `--jobs` (threads) for large working trees.
+- `validate` reuses a content-keyed whole-run cache (`.okfoo/validation-cache.json`).
+- `search` reuses a content-keyed BM25 cache (`.okf/knowledge/.okfoo/bm25.json`).
+- `vector index --incremental` reuses vectors for unchanged chunks.
+- `okfoo bench` measures the pipeline; see `docs/PERFORMANCE.md` for the
+  baseline and the exact-scan/HNSW decision.
 
 ## Testing
 

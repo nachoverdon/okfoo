@@ -172,4 +172,27 @@ def test_convert_html_fallback(tmp_path: Path, monkeypatch) -> None:
 
 def test_missing_optional_dependency(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "pypdf", None)
+    path = tmp_path / "doc.pdf"
+    path.write_bytes(b"%PDF")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_unsupported_format(tmp_path: Path) -> None:
+    path = tmp_path / "file.xyz"
+    path.write_text("data", encoding="utf-8")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_import_documents_partial_failure(tmp_path: Path) -> None:
+    good = tmp_path / "good.md"
+    good.write_text("# Good\n\nText.\n", encoding="utf-8")
+    bad = tmp_path / "bad.xyz"
+    bad.write_text("nope", encoding="utf-8")
+    results = import_documents(
+        [good, bad], output=tmp_path / "bundle", repo_root=tmp_path
+    )
+    assert len(results) == 1
+    assert results[0].source == good
 ```

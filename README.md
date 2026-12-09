@@ -190,6 +190,15 @@ philosophy: no LLM in the engine.
 
 ---
 
+## Performance
+
+`okfoo bench` measures scan, render, validate, vector indexing and search. On
+the self-bundle (83 concepts): render ~1.5 s, validate ~0.6 s cold / ~0.4 s
+cached, BM25 search ~0.7 s cold / ~0.5 s cached. `sync --jobs N` parallelises
+file work, and content-keyed caches make repeated runs cheaper. See
+[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for methodology and the HNSW
+decision.
+
 ## This repository's own bundle
 
 okfoo dogfoods itself. `okf-base.yaml` and `.okf/knowledge/` are committed,
@@ -208,6 +217,7 @@ The bundle is regenerated from the tracked source tree; internal state
 
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
+- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)

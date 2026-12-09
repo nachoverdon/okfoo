@@ -170,4 +170,131 @@ def load_bundle(
         follow_symlinks: Follow symlinked directories.
 
     Returns:
+        Parsed concepts in path order. Files that are not concepts are skipped.
+    """
+    concepts: list[Concept] = []
+    for path in iter_concept_files(
+        root, include_dot=include_dot, follow_symlinks=follow_symlinks
+    ):
+        concept = parse_concept(path, root=root)
+        if concept is not None:
+            concepts.append(concept)
+    return concepts
+
+
+@beartype
+def dump_frontmatter(frontmatter: dict[str, Any]) -> str:
+    """Serialize a frontmatter mapping as YAML without reordering keys.
+
+    Args:
+        frontmatter: Mapping to serialize.
+
+    Returns:
+        YAML text (no surrounding ``---`` delimiters).
+    """
+    return yaml.safe_dump(
+        frontmatter,
+        sort_keys=False,
+        allow_unicode=True,
+        default_flow_style=False,
+        width=10000,
+    )
+
+
+@beartype
+def serialize_concept(concept: Concept, *, body: str | None = None) -> str:
+    """Render a concept back to Markdown with its frontmatter block.
+
+    Args:
+        concept: Concept to render.
+        body: Body override; defaults to ``concept.body``.
+
+    Returns:
+        Full file content ending with a newline.
+    """
+    text = dump_frontmatter(concept.frontmatter)
+    content_body = concept.body if body is None else body
+    if content_body and not content_body.startswith("\n"):
+        content_body = "\n" + content_body
+    if content_body and not content_body.endswith("\n"):
+        content_body += "\n"
+    return f"---\n{text}---\n{content_body}"
+
+
+@beartype
+def write_concept(concept: Concept, path: Path | None = None) -> Path:
+    """Write a concept to disk atomically.
+
+    Args:
+        concept: Concept to write.
+        path: Destination; defaults to ``concept.path``.
+
+    Returns:
+        The path written.
+
+    Raises:
+        ValueError: If neither argument provides a destination.
+    """
+    destination = path or concept.path
+    if destination is None:
+        raise ValueError("concept has no path")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    tmp = destination.with_name(destination.name + ".tmp")
+    tmp.write_text(serialize_concept(concept), encoding="utf-8")
+    tmp.replace(destination)
+    concept.path = destination.resolve()
+    return destination
+
+
+@beartype
+def new_concept(
+    *,
+    concept_type: str,
+    title: str | None = None,
+    description: str | None = None,
+    resource: str | None = None,
+    tags: tuple[str, ...] = (),
+    status: str | None = None,
+    body: str = "",
+) -> Concept:
+    """Create a minimal concept with frontmatter in canonical key order.
+
+    Args:
+        concept_type: Required ``type`` value.
+        title: Optional display name.
+        description: Optional one-line summary.
+        resource: Optional canonical URI of the underlying asset.
+        tags: Optional tags.
+        status: Optional lifecycle status (omitted when None).
+        body: Markdown body.
+
+    Returns:
+        A new :class:`Concept` with a populated ``frontmatter`` mapping.
+    """
+    frontmatter: dict[str, Any] = {"type": concept_type}
+    if title:
+        frontmatter["title"] = title
+    if description:
+        frontmatter["description"] = description
+    if resource:
+        frontmatter["resource"] = resource
+    if tags:
+        frontmatter["tags"] = list(tags)
+    if status:
+        frontmatter["status"] = status
+    concept = concept_from_frontmatter(frontmatter, body=body)
+    assert concept is not None  # concept_type is non-empty
+    return concept
+
+
+__all__ = [
+    "ConceptParseError",
+    "dump_frontmatter",
+    "iter_concept_files",
+    "load_bundle",
+    "new_concept",
+    "parse_concept",
+    "serialize_concept",
+    "write_concept",
+]
 ```

@@ -36,6 +36,7 @@ Generate or update concepts from the Git tree.
 | `--quiet` | Suppress the summary. |
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
+| `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
 
 ### `okfoo watch`
 
@@ -48,6 +49,7 @@ Poll the working tree and sync on change.
 | `--interval SEC` | Poll interval (default 1.0). |
 | `--once` | Run a single cycle and exit (CI-friendly). |
 | `--quiet` | Suppress per-cycle output. |
+| `--jobs N` | Worker threads (0 = CPU count). |
 
 ### `okfoo add FILES...`
 
@@ -98,6 +100,7 @@ manifest/configuration error.
 | `--vault FILE` | `okf-vault.json` for multi-bundle mode. |
 | `--json` | Machine-readable diagnostics. |
 | `--strict` | Treat warnings as failure. |
+| `--no-cache` | Bypass the validation result cache. |
 | `TARGETS...` | Files or directories (default: manifest roots). |
 
 ```bash
@@ -145,6 +148,7 @@ Generate OKF §8 `index.md` files. Dry-run (diff) by default.
 | `--lexical-weight F` | RRF weight for lexical (default 0.5). |
 | `--vector FILE` | Vector index path. |
 | `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--no-cache` | Bypass the persistent BM25 cache. |
 | `--group-by concept\|source\|folder` | Group results. |
 | `--json` | JSON output. |
 
@@ -179,12 +183,34 @@ Score retrieval against a golden query set.
 | `--compare` | Shortcut for all three strategies. |
 | `--vector FILE` | Vector index path. |
 | `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--group-by concept\|source\|folder` | Evaluate grouped projections. |
+| `--min-recall F` / `--min-mrr F` / `--min-ndcg F` | Exit 1 below a threshold. |
+| `--min-src-recall F` | Grouped source-recall threshold. |
 | `--json` | Full JSON report. |
 
 Golden format:
 
 ```json
 {"k": 5, "cases": [{"query": "...", "expected_docs": ["path.md"]}]}
+```
+
+### `okfoo bench`
+
+Measure scan, render, validate, vector and search performance.
+
+| Option | Description |
+| --- | --- |
+| `--repo DIR` | Repository root. |
+| `--bundle DIR` | Bundle path. |
+| `--manifest FILE` | Manifest path. |
+| `--runs N` | Repetitions per benchmark (default 3). |
+| `--jobs N` | Worker threads for scan/render (0 = CPU count). |
+| `--query TEXT` | Query used for the search benchmark. |
+| `--json` | Machine-readable results. |
+
+```bash
+okfoo bench --runs 5
+okfoo bench --runs 5 --jobs 1
 ```
 
 ---

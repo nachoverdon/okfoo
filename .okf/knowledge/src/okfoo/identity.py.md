@@ -168,4 +168,32 @@ def ensure_ids(
 @beartype
 def resolve_ref(bundle: Path, ref: str) -> Path | None:
     """Resolve ``okf://concept/<id>`` or a bare ID to a concept path.
+
+    Args:
+        bundle: Bundle root.
+        ref: Stable reference.
+
+    Returns:
+        The matching file path, or None when no concept carries the ID.
+    """
+    value = ref.removeprefix(URI_PREFIX)
+    if not is_valid_id(value):
+        return None
+    for path in sorted(bundle.rglob("*.md")):
+        concept = parse_concept(path, root=bundle)
+        if concept is not None and concept.okf_id == value:
+            return path
+    return None
+
+
+__all__ = [
+    "EnsureReport",
+    "ID_RE",
+    "IdentityError",
+    "URI_PREFIX",
+    "derive_id",
+    "ensure_ids",
+    "is_valid_id",
+    "resolve_ref",
+]
 ```

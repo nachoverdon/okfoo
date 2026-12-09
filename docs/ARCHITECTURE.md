@@ -31,10 +31,12 @@ and index engine of `okflint` (Python).
 | `watch.py` | Polling working-tree watcher. |
 | `importer.py` | PDF/DOCX/XLSX/PPTX/HTML/CSV/TXT/MD → Markdown, heading-aware chunks. |
 | `capture.py` | Idempotent note/feedback/log writes. |
-| `search.py` | BM25, optional semantic channel, weighted RRF, grouping. |
+| `search.py` | BM25, stop-words, optional semantic channel, RRF, grouping, BM25 cache. |
+| `cache.py` | Content-keyed validation result cache. |
 | `embeddings.py` | MiniLM adapter (optional) + deterministic hashing fallback. |
 | `vector.py` | Persistent JSON vector index, exact cosine, hash-incremental rebuilds. |
-| `eval.py` | Recall@K, Precision, MRR, NDCG against golden queries. |
+| `eval.py` | Recall@K, Precision, MRR, NDCG and grouped metrics against golden queries. |
+| `bench.py` | Scan/render/validate/vector/search micro-benchmarks. |
 | `identity.py` | Deterministic `okf_id` migration and `okf://concept/<id>` resolution. |
 | `memory.py` | Temporal current/all/history views and compare-and-set review. |
 | `tool.py` | Metadata manifest, context lookup, `code_refs`, duplicate detection. |
@@ -108,6 +110,15 @@ okf-base.yaml (manifest) ──► validator profile
 - **MCP tools** add a `Tool` schema and a handler in `mcp._HANDLERS`.
 - **Hygiene rules** live in the adapted validator and are configured in the
   manifest.
+
+## Performance
+
+- `scan`/`generate` accept `--jobs` (threads) for large working trees.
+- `validate` reuses a content-keyed whole-run cache (`.okfoo/validation-cache.json`).
+- `search` reuses a content-keyed BM25 cache (`.okf/knowledge/.okfoo/bm25.json`).
+- `vector index --incremental` reuses vectors for unchanged chunks.
+- `okfoo bench` measures the pipeline; see `docs/PERFORMANCE.md` for the
+  baseline and the exact-scan/HNSW decision.
 
 ## Testing
 
