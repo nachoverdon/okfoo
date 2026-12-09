@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes to `okfoo` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/), and the project adheres to
+semantic versioning.
+
+## [0.1.0] — 2026-12-09
+
+First release: a Python merge of `superops-team/okf` and `okflint` for
+**OKF v0.3**.
+
+### Added
+
+- **Spec model (`spec.py`)** — provenance, trust tiers, lifecycle, attested
+  computations, actor conventions, RFC 3339 timestamps, path resolution.
+- **Parser (`parser.py`)** — round-trip concept parsing that preserves unknown
+  keys and key order (v0.3 §4).
+- **Validator (`validate.py`, from okflint)** — three-stage conformance:
+  OKF core, manifest profile, and opt-in hygiene, including v0.3 dot-path and
+  untyped-Markdown rules.
+- **Audit / index / vault** — inventory diagnostics, `index.md` generation, and
+  multi-bundle vault support.
+- **Generator (`generate.py`)** — Git scan, deterministic concept emission,
+  incremental state, orphan pruning, and `post-commit` hook installation.
+- **Importer (`importer.py`)** — PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT and
+  Markdown, with heading-aware derived chunks.
+- **Search (`search.py`)** — BM25 with identifier/CJK tokenization, optional
+  semantic search, weighted RRF fusion and grouping.
+- **Vector index (`vector.py`, `embeddings.py`)** — persistent JSON index with
+  exact cosine search; MiniLM when installed, deterministic hashing fallback.
+- **Evaluation (`eval.py`)** — Recall@K, Precision, MRR and NDCG against a
+  golden query set, with strategy comparison.
+- **Identity (`identity.py`)** — deterministic `okf_id` migration and
+  `okf://concept/<id>` resolution.
+- **Memory (`memory.py`)** — current/all/history views and a
+  compare-and-set review workflow.
+- **Tool surface (`tool.py`)** — metadata-only manifest, context retrieval,
+  `code_refs` matching and duplicate detection.
+- **MCP server (`mcp.py`)** — read-only stdio JSON-RPC server.
+- **Agent config (`agent.py`)** — project-local Cursor, Claude Code and Codex
+  configuration with explicit ownership markers.
+- **Dashboard (`dashboard.py`)** — local read-only web UI and JSON API.
+- **Unified CLI** with `init`, `sync`/`scan`, `add`, `prune`, `validate`/`lint`,
+  `validate-manifest`, `audit`, `index`, `search`, `status`, `manifest`,
+  `context`, `vector`, `eval`, `mcp`, `dashboard`, `agent`, `hook`, `identity`
+  and `memory`.
+- **Tests** — 500+ tests, including the adapted okflint suite that pins v0.3
+  validator semantics.
+- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions, pre-commit.
+
+### Notes
+
+- The Go implementation's HNSW index and native ONNX asset pipeline were
+  deliberately replaced by an exact JSON vector scan and optional
+  `sentence-transformers`, keeping the package pure-Python and deterministic.
+- Upstream licensing and lineage are recorded in `ATTRIBUTION.md`.

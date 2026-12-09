@@ -41,7 +41,10 @@ from okfoo.parser import load_bundle
 from okfoo.scanner import build_file_index
 from okfoo.search import BM25Index, SemanticUnavailable, fuse_hits, group_hits
 from okfoo.search import search as search_concepts
-from okfoo.validate import run_validate
+from okfoo.tool import context as tool_context
+from okfoo.tool import manifest as tool_manifest
+from okfoo.tool import memory_check
+from okfoo.validate import Diagnostic, run_validate
 from okfoo.vault import VaultError, load_vault
 from okfoo.vector import (
     VectorIndexError,
@@ -224,6 +227,57 @@ def _vault_index(vault_cfg: Any) -> dict[str, list[str]]:
     return build_file_index(paths, excludes or None)
 
 
+def _validate_full_vault(
+    vault_cfg: Any, vault_index: dict[str, list[str]], args: argparse.Namespace
+) -> int:
+    all_errors: list[Diagnostic] = []
+    max_code = 0
+    for bundle in vault_cfg.bundles:
+        try:
+            manifest = load_manifest(bundle.manifest_path)
+        except ManifestError as exc:
+            print(
+                f"Warning: skipping bundle '{bundle.path.name}': {exc}",
+                file=sys.stderr,
+            )
+            max_code = max(max_code, 2)
+            continue
+        try:
+            errors, code = run_validate(
+                bundle.manifest_path,
+                [r.path for r in manifest.base.roots],
+                vault_index=vault_index,
+            )
+        except ManifestError as exc:
+            print(
+                f"Warning: manifest error in '{bundle.path.name}': {exc}",
+                file=sys.stderr,
+            )
+            max_code = max(max_code, 2)
+            continue
+        max_code = max(max_code, code)
+        if args.json_output:
+            all_errors.extend(errors)
+        else:
+            for error in errors:
+                icon = "❌" if error.severity == "error" else "⚠️"
+                print(
+                    f"{icon} [{error.code}] [{bundle.path.name}] "
+                    f"{error.file} — {error.message}"
+                )
+    if args.json_output:
+        print(
+            json.dumps(
+                [dataclasses.asdict(e) for e in all_errors],
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    elif max_code == 0:
+        print("✅ All files are OKF-conformant.")
+    return max_code
+
+
 def _cmd_validate(args: argparse.Namespace) -> int:
     manifest_path = Path(args.manifest or DEFAULT_MANIFEST)
     vault_path = Path(args.vault) if args.vault else None
@@ -237,6 +291,15 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             print(f"Vault error: {exc}", file=sys.stderr)
             return 2
         vault_index = _vault_index(vault_cfg)
+        if not args.manifest:
+            if args.targets:
+                print(
+                    "Error: --vault without --manifest combined with explicit "
+                    "targets is ambiguous.",
+                    file=sys.stderr,
+                )
+                return 2
+            return _validate_full_vault(vault_cfg, vault_index, args)
 
     if args.targets:
         targets = [Path(t) for t in args.targets]
@@ -290,21 +353,92 @@ def _cmd_validate_manifest(args: argparse.Namespace) -> int:
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
-    manifest_obj: Manifest | None = None
+    vault_path = Path(args.vault) if args.vault else None
+    vault_is_json = vault_path is not None and vault_path.suffix.lower() == ".json"
+
+    if vault_is_json:
+        try:
+            vault_cfg = load_vault(vault_path)  # type: ignore[arg-type]
+        except VaultError as exc:
+            print(f"Vault error: {exc}", file=sys.stderr)
+            return 2
+        vault_index = _vault_index(vault_cfg)
+
+        if not args.bundle and not args.manifest:
+            reports: list[dict[str, Any]] = []
+            for bundle in vault_cfg.bundles:
+                try:
+                    manifest = load_manifest(bundle.manifest_path)
+                except ManifestError as exc:
+                    print(
+                        f"Warning: skipping {bundle.path.name}: {exc}", file=sys.stderr
+                    )
+                    continue
+                report = run_audit(
+                    manifest.base.roots, [], vault_index=vault_index, manifest=manifest
+                )
+                reports.append(report)
+                _print_audit_stats(
+                    report["stats"],
+                    title=bundle.path.name,
+                    diagnostics_summary=report.get("diagnostics_summary"),
+                )
+            if reports:
+                _print_audit_stats(_aggregate_audit_stats(reports), title="Total vault")
+            if args.apply and reports:
+                _write_audit_report({"reports": reports}, suffix="vault_audit")
+            elif not args.apply:
+                print("(dry-run — re-run with --apply to write the JSON report)")
+            return 0
+
+        manifest_obj: Manifest | None = None
+        if args.manifest:
+            try:
+                manifest_obj = load_manifest(Path(args.manifest))
+            except ManifestError as exc:
+                print(f"Manifest error: {exc}", file=sys.stderr)
+                return 2
+            bundle_paths: list[RootConfig | Path] = list(manifest_obj.base.roots)
+            target_filter = Path(args.bundle).resolve() if args.bundle else None
+        else:
+            bundle_paths = [RootConfig(path=Path(args.bundle), exclude_patterns=[])]
+            target_filter = None
+        try:
+            report = run_audit(
+                bundle_paths,
+                [],
+                target_filter=target_filter,
+                vault_index=vault_index,
+                manifest=manifest_obj,
+            )
+        except AuditError as exc:
+            print(f"Audit error: {exc}", file=sys.stderr)
+            return 2
+        _print_audit_stats(
+            report["stats"], diagnostics_summary=report.get("diagnostics_summary")
+        )
+        if args.apply:
+            _write_audit_report(report)
+        else:
+            print("(dry-run — re-run with --apply to write the JSON report)")
+        return 0
+
+    manifest_obj = None
     if args.manifest:
         try:
             manifest_obj = load_manifest(Path(args.manifest))
         except ManifestError as exc:
             print(f"Manifest error: {exc}", file=sys.stderr)
             return 2
-        bundle_paths: list[RootConfig | Path] = list(manifest_obj.base.roots)
-        vault_paths: list[Path] = [r.path for r in manifest_obj.base.roots]
+        bundle_paths = list(manifest_obj.base.roots)
+        vault_paths = [r.path for r in manifest_obj.base.roots]
     elif args.bundle and args.vault:
         bundle_paths = [RootConfig(path=Path(args.bundle), exclude_patterns=[])]
         vault_paths = [Path(args.vault)]
     else:
         print(
-            "Error: Provide either --manifest or both --bundle and --vault.",
+            "Error: Provide either --manifest, both --bundle and --vault, "
+            "or --vault pointing to an okf-vault.json.",
             file=sys.stderr,
         )
         return 2
@@ -588,6 +722,62 @@ def _cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_manifest(args: argparse.Namespace) -> int:
+    bundle = Path(args.bundle).resolve()
+    concepts = load_bundle(bundle)
+    types = tuple(part for part in (args.type or "").split(",") if part)
+    tags = tuple(part for part in (args.tag or "").split(",") if part)
+    governance = tuple(part for part in (args.governance or "").split(",") if part)
+    payload = tool_manifest(
+        concepts,
+        limit=args.limit,
+        offset=args.offset,
+        types=types,
+        tags=tags,
+        for_path=args.for_path,
+        governance=governance,
+        mode=args.mode,
+        max_tokens=args.max_tokens,
+    )
+    if args.stale_refs:
+        from okfoo.tool import stale_refs
+
+        payload["stale_refs"] = stale_refs(concepts, Path(args.repo).resolve())
+    if args.json_output:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+    for item in payload["items"]:
+        identifier = item.get("id") or "-"
+        print(
+            f"{identifier:<36} {item['governance']:<10} "
+            f"{item['type']:<18} {item['title']}"
+        )
+    print(
+        f"({payload['total']} total, showing {len(payload['items'])}, "
+        f"offset {payload['offset']})"
+    )
+    if "stale_refs" in payload:
+        stale = payload["stale_refs"]
+        for entry in stale["stale"]:
+            print(f"stale ref: {entry['path']} -> {entry['ref']}")
+        if not stale["complete"]:
+            print("(stale-ref scan incomplete: file cap reached)")
+    return 0
+
+
+def _cmd_context(args: argparse.Namespace) -> int:
+    refs = tuple(part for part in (args.refs or "").split(",") if part)
+    items = tool_context(load_bundle(Path(args.bundle).resolve()), refs)
+    if args.json_output:
+        print(json.dumps(items, indent=2, ensure_ascii=False))
+    else:
+        for item in items:
+            print(f"# {item['title']} ({item['path']})")
+            print(item["body"].rstrip())
+            print()
+    return 0 if items else 1
+
+
 def _cmd_mcp(args: argparse.Namespace) -> int:
     serve(Path(args.bundle).resolve())
     return 0
@@ -637,6 +827,18 @@ def _cmd_memory(args: argparse.Namespace) -> int:
     if args.action == "queue":
         for item in review_queue(load_bundle(bundle)):
             print(f"{item.concept.path}  confidence={item.confidence}")
+        return 0
+    if args.action == "check":
+        result = memory_check(load_bundle(bundle), args.query, threshold=args.threshold)
+        if args.json_output:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            print(result["verdict"])
+            for candidate in result["candidates"]:
+                print(
+                    f"  {candidate['path']}  {candidate['score']:.3f}  "
+                    f"{candidate['title'] or ''}"
+                )
         return 0
     try:
         concept = review(
@@ -916,6 +1118,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--json", dest="json_output", action="store_true")
     p_status.set_defaults(func=_cmd_status)
 
+    p_manifest = subparsers.add_parser(
+        "manifest", help="List concept metadata without reading bodies."
+    )
+    p_manifest.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_manifest.add_argument("--limit", type=int, default=100)
+    p_manifest.add_argument("--offset", type=int, default=0)
+    p_manifest.add_argument("--type", default=None, help="Comma-separated types.")
+    p_manifest.add_argument("--tag", default=None, help="Comma-separated tags.")
+    p_manifest.add_argument("--for-path", dest="for_path", default=None)
+    p_manifest.add_argument("--governance", default=None)
+    p_manifest.add_argument(
+        "--mode", choices=["summary", "hit", "full"], default="full"
+    )
+    p_manifest.add_argument("--max-tokens", dest="max_tokens", type=int, default=None)
+    p_manifest.add_argument("--stale-refs", dest="stale_refs", action="store_true")
+    p_manifest.add_argument("--repo", default=".")
+    p_manifest.add_argument("--json", dest="json_output", action="store_true")
+    p_manifest.set_defaults(func=_cmd_manifest)
+
+    p_context = subparsers.add_parser(
+        "context", help="Read concepts by stable ID, concept ID or path."
+    )
+    p_context.add_argument("--refs", required=True, help="Comma-separated refs.")
+    p_context.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_context.add_argument("--json", dest="json_output", action="store_true")
+    p_context.set_defaults(func=_cmd_context)
+
     p_mcp = subparsers.add_parser("mcp", help="Serve the bundle over MCP (stdio).")
     p_mcp.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
     p_mcp.set_defaults(func=_cmd_mcp)
@@ -959,6 +1188,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_review.add_argument("--expected-state", dest="expected_state", default=None)
     p_review.set_defaults(func=_cmd_memory)
+    p_check = memory_sub.add_parser("check")
+    p_check.add_argument("--query", required=True)
+    p_check.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_check.add_argument("--threshold", type=float, default=0.25)
+    p_check.add_argument("--json", dest="json_output", action="store_true")
+    p_check.set_defaults(func=_cmd_memory)
 
     p_vector = subparsers.add_parser(
         "vector", help="Build or inspect a persistent vector index."

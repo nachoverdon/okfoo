@@ -103,12 +103,14 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo vector index\|status\|rebuild` | Build/inspect a persistent vector index. |
 | `okfoo eval --golden <file>` | Score retrieval: Recall@K, Precision, MRR, NDCG. |
 | `okfoo status` | Concept counts, types and staleness. |
+| `okfoo manifest` | Metadata-only listing, filters, `--for-path`, `--stale-refs`. |
+| `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
 | `okfoo mcp` | Read-only MCP server over stdio. |
 | `okfoo dashboard` | Local read-only web dashboard + JSON API. |
 | `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
 | `okfoo hook` | Install/remove a Git hook. |
 | `okfoo identity ensure\|resolve` | Stable `okf_id` migration and resolution. |
-| `okfoo memory queue\|review` | Temporal-memory review workflow. |
+| `okfoo memory queue\|check\|review` | Temporal-memory review and duplicate detection. |
 
 ---
 
@@ -156,6 +158,7 @@ src/okfoo/
 ├── eval.py       # Recall@K, Precision, MRR, NDCG evaluation
 ├── identity.py   # stable okf_id migration/resolution
 ├── memory.py     # temporal memory + review
+├── tool.py       # manifest/context/duplicate-check tool surface
 ├── agent.py      # Cursor/Claude/Codex project config
 ├── dashboard.py  # read-only web dashboard + JSON API
 └── mcp.py        # stdio JSON-RPC MCP server
@@ -170,10 +173,13 @@ philosophy: no LLM in the engine.
 
 ```bash
 uv sync --all-extras
-uv run pytest
+uv run pytest            # 500+ tests (unit + adapted okflint suite)
 uv run ruff check src tests
 uv run mypy src
 ```
+
+The adapted upstream suite in `tests/upstream/` pins the v0.3 validator
+semantics against okflint's original tests.
 
 ## License
 
