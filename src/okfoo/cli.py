@@ -1057,11 +1057,23 @@ def _cmd_vector(args: argparse.Namespace) -> int:
     except ImportError as exc:
         print(f"Embedder unavailable: {exc}", file=sys.stderr)
         return 1
-    store = build_and_save(concepts, embedder, index_path)
+    previous: VectorStore | None = None
+    if getattr(args, "incremental", False) and index_path.exists():
+        try:
+            previous = VectorStore.load(index_path)
+        except VectorIndexError:
+            previous = None
+    store = build_and_save(concepts, embedder, index_path, previous=previous)
     print(
         f"Indexed {store.size} chunks from {len(concepts)} concepts "
         f"with {store.embedder_name} → {index_path}"
     )
+    if previous is not None:
+        prior = {item.key: item.content_hash for item in previous.items}
+        reused = sum(
+            1 for item in store.items if prior.get(item.key) == item.content_hash
+        )
+        print(f"Reused {reused}/{store.size} chunk vectors")
     return 0
 
 
@@ -1420,6 +1432,11 @@ def build_parser() -> argparse.ArgumentParser:
         )
         p_v.add_argument(
             "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+        )
+        p_v.add_argument(
+            "--incremental",
+            action="store_true",
+            help="Reuse vectors for unchanged chunks.",
         )
         p_v.add_argument("--json", dest="json_output", action="store_true")
         p_v.set_defaults(func=_cmd_vector)

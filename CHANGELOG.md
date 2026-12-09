@@ -21,8 +21,9 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
 - **Audit / index / vault** — inventory diagnostics, `index.md` generation, and
   multi-bundle vault support.
 - **Generator (`generate.py`)** — Git scan, deterministic concept emission,
-  incremental state, orphan pruning, `post-commit` hook installation, and
-  best-effort symbol extraction (Python AST + Go/Rust/JS/TS/Java regexes).
+  incremental state, orphan pruning, post-commit sync and pre-commit
+  validation hooks, and best-effort symbol extraction (Python AST +
+  Go/Rust/JS/TS/Java regexes).
 - **Watcher (`watch.py`)** — dependency-free polling sync (`--once` for CI).
 - **Durable capture (`capture.py`)** — idempotent, size-limited note, feedback
   and dated log writes; exposed through both the CLI and MCP.
@@ -31,7 +32,8 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
 - **Search (`search.py`)** — BM25 with identifier/CJK tokenization, optional
   semantic search, weighted RRF fusion and grouping.
 - **Vector index (`vector.py`, `embeddings.py`)** — persistent JSON index with
-  exact cosine search; MiniLM when installed, deterministic hashing fallback.
+  exact cosine search, content-hash incremental rebuilds, MiniLM when
+  installed, and a deterministic hashing fallback.
 - **Evaluation (`eval.py`)** — Recall@K, Precision, MRR and NDCG against a
   golden query set, with strategy comparison.
 - **Identity (`identity.py`)** — deterministic `okf_id` migration and

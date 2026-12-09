@@ -8,6 +8,7 @@ format version so a stale index fails loudly instead of ranking wrongly.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import dataclass, field
@@ -39,6 +40,7 @@ class VectorItem:
     title: str
     text: str
     vector: list[float]
+    content_hash: str = ""
 
 
 @dataclass
@@ -102,6 +104,7 @@ class VectorStore:
                     "title": item.title,
                     "text": item.text,
                     "vector": item.vector,
+                    "content_hash": item.content_hash,
                 }
                 for item in self.items
             ],
@@ -147,6 +150,7 @@ class VectorStore:
                     title=str(raw.get("title", "")),
                     text=str(raw.get("text", "")),
                     vector=[float(v) for v in vector],
+                    content_hash=str(raw.get("content_hash", "")),
                 )
             )
         return cls(
@@ -159,20 +163,31 @@ class VectorStore:
 
 
 @beartype
+def _content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@beartype
 def build_store(
     concepts: list[Concept],
     embedder: Embedder,
     *,
     max_chars: int = 1024,
     batch_size: int = 32,
+    previous: VectorStore | None = None,
 ) -> VectorStore:
-    """Embed all concept chunks into a new store.
+    """Embed concept chunks into a store, optionally reusing vectors.
+
+    When ``previous`` is compatible (same embedder name), chunks whose content
+    hash is unchanged keep their existing vector, so an incremental rebuild
+    only embeds new or changed chunks.
 
     Args:
         concepts: Concepts to index.
         embedder: Embedding backend.
         max_chars: Soft chunk size.
         batch_size: Documents per embedder call.
+        previous: Optional prior store to reuse vectors from.
 
     Returns:
         A populated :class:`VectorStore`.
@@ -182,7 +197,12 @@ def build_store(
         dimension=embedder.dimension,
         built_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
     )
-    pending: list[tuple[str, str, str, str]] = []
+    reusable: dict[str, VectorItem] = {}
+    if previous is not None and previous.embedder_name == embedder.name:
+        reusable = {item.key: item for item in previous.items}
+
+    entries: list[dict[str, Any]] = []
+    to_embed: list[int] = []
     for concept in concepts:
         concept_id = concept.concept_id or ""
         title = concept.title or (concept.path.stem if concept.path else concept.type)
@@ -190,21 +210,45 @@ def build_store(
         for index, chunk in enumerate(chunks, start=1):
             key = f"{concept_id}#{index}"
             text = f"{title}\n{concept.description or ''}\n{chunk}"
-            pending.append((key, concept_id, title, text))
-
-    for start in range(0, len(pending), batch_size):
-        batch = pending[start : start + batch_size]
-        vectors = embedder.embed_documents([item[3] for item in batch])
-        for (key, concept_id, title, text), vector in zip(batch, vectors, strict=True):
-            store.add(
-                VectorItem(
-                    key=key,
-                    concept_id=concept_id,
-                    title=title,
-                    text=text,
-                    vector=vector,
-                )
+            digest = _content_hash(text)
+            prior = reusable.get(key)
+            if (
+                prior is not None
+                and prior.content_hash == digest
+                and len(prior.vector) == embedder.dimension
+            ):
+                vector = prior.vector
+            else:
+                vector = None
+                to_embed.append(len(entries))
+            entries.append(
+                {
+                    "key": key,
+                    "concept_id": concept_id,
+                    "title": title,
+                    "text": text,
+                    "vector": vector,
+                    "content_hash": digest,
+                }
             )
+
+    for start in range(0, len(to_embed), batch_size):
+        indices = to_embed[start : start + batch_size]
+        vectors = embedder.embed_documents([entries[i]["text"] for i in indices])
+        for index, vector in zip(indices, vectors, strict=True):
+            entries[index]["vector"] = vector
+
+    for entry in entries:
+        store.add(
+            VectorItem(
+                key=entry["key"],
+                concept_id=entry["concept_id"],
+                title=entry["title"],
+                text=entry["text"],
+                vector=entry["vector"] or [],
+                content_hash=entry["content_hash"],
+            )
+        )
     if store.dimension == 0 and store.items:
         store.dimension = len(store.items[0].vector)
     return store
@@ -217,9 +261,10 @@ def build_and_save(
     path: Path,
     *,
     max_chars: int = 1024,
+    previous: VectorStore | None = None,
 ) -> VectorStore:
     """Build a store and persist it to ``path``."""
-    store = build_store(concepts, embedder, max_chars=max_chars)
+    store = build_store(concepts, embedder, max_chars=max_chars, previous=previous)
     store.save(path)
     return store
 

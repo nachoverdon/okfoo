@@ -110,7 +110,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo audit` | Inventory and descriptive diagnostics (always exit 0). |
 | `okfoo index` | Generate OKF §8 `index.md` files (dry-run by default). |
 | `okfoo search <q>` | BM25 search, `--semantic` for hybrid RRF, `--group-by`. |
-| `okfoo vector index\|status\|rebuild` | Build/inspect a persistent vector index. |
+| `okfoo vector index\|status\|rebuild` | Build/inspect a vector index (`--incremental` reuses vectors). |
 | `okfoo eval --golden <file>` | Score retrieval: Recall@K, Precision, MRR, NDCG. |
 | `okfoo status` | Concept counts, types and staleness. |
 | `okfoo doctor` | Health checks: manifest, bundle, conformance, hook, index. |
@@ -121,7 +121,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo mcp` | Stdio MCP server: read tools + durable capture. |
 | `okfoo dashboard` | Local read-only web dashboard + JSON API. |
 | `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
-| `okfoo hook` | Install/remove a Git hook. |
+| `okfoo hook` | Install/remove a hook: `post-commit` syncs, `pre-commit` validates. |
 | `okfoo identity ensure\|resolve` | Stable `okf_id` migration and resolution. |
 | `okfoo memory queue\|check\|review` | Temporal-memory review and duplicate detection. |
 

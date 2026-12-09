@@ -142,6 +142,14 @@ def test_git_hook_install_uninstall(tmp_path: Path) -> None:
     assert not hook.exists()
 
 
+def test_pre_commit_hook_validates(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    hook = install_hook(tmp_path, hook_type="pre-commit")
+    text = hook.read_text(encoding="utf-8")
+    assert "okfoo validate" in text
+    assert "okfoo sync" not in text
+
+
 def test_git_head(tmp_path: Path) -> None:
     _init_repo(tmp_path)
     (tmp_path / "a.txt").write_text("x", encoding="utf-8")

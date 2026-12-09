@@ -747,11 +747,18 @@ def install_hook(repo: Path, *, hook_type: str = "post-commit") -> Path:
     hooks_dir = (root / git_dir / "hooks").resolve()
     hooks_dir.mkdir(parents=True, exist_ok=True)
     hook = hooks_dir / hook_type
+    if hook_type == "pre-commit":
+        body = (
+            "[ -f okf-base.yaml ] || exit 0\n"
+            "exec okfoo validate --manifest okf-base.yaml\n"
+        )
+    else:
+        body = "okfoo sync --quiet || true\n"
     script = (
         "#!/bin/sh\n"
-        "# Installed by okfoo: refresh the knowledge bundle after each commit.\n"
+        "# Installed by okfoo: keep the knowledge bundle in sync and conformant.\n"
         "command -v okfoo >/dev/null 2>&1 || exit 0\n"
-        "okfoo sync --quiet || true\n"
+        f"{body}"
     )
     hook.write_text(script, encoding="utf-8")
     hook.chmod(0o755)

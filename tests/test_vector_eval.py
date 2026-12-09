@@ -74,6 +74,35 @@ def test_search_hits_maps_to_concepts(bundle: Path) -> None:
     assert hits[0].concept.concept_id == "one"
 
 
+class _CountingEmbedder(HashingEmbedder):
+    def __init__(self) -> None:
+        super().__init__()
+        self.documents = 0
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        self.documents += len(texts)
+        return super().embed_documents(texts)
+
+
+def test_incremental_vector_reuses_unchanged_chunks(bundle: Path) -> None:
+    concepts = load_bundle(bundle)
+    first_embedder = _CountingEmbedder()
+    first = build_store(concepts, first_embedder)
+    assert first_embedder.documents > 0
+
+    replay_embedder = _CountingEmbedder()
+    build_store(concepts, replay_embedder, previous=first)
+    assert replay_embedder.documents == 0
+
+    (bundle / "one.md").write_text(
+        "---\ntype: Note\ntitle: One\n---\n\n# One\n\nCompletely new text.\n",
+        encoding="utf-8",
+    )
+    changed_embedder = _CountingEmbedder()
+    build_store(load_bundle(bundle), changed_embedder, previous=first)
+    assert 0 < changed_embedder.documents < first_embedder.documents
+
+
 def test_evaluate_lexical(bundle: Path, tmp_path: Path) -> None:
     golden_path = tmp_path / "golden.json"
     golden_path.write_text(

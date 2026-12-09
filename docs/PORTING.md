@@ -66,7 +66,7 @@ attributed) as the correctness core.
 | Document import + derived chunks | Ported (`importer.py`) |
 | Durable note/log/feedback capture | Ported (`capture.py`, MCP tools) |
 | Lexical + semantic + RRF search | Ported (`search.py`) |
-| Persistent vector index | Ported, JSON/exact-scan (`vector.py`) |
+| Persistent vector index | Ported, JSON/exact-scan, hash-incremental (`vector.py`) |
 | Eval (Recall/Precision/MRR/NDCG) | Ported (`eval.py`) |
 | Stable identity | Ported (`identity.py`) |
 | Temporal memory + review | Ported (`memory.py`) |
