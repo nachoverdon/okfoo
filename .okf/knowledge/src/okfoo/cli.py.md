@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:37:07+00:00'
+  at: '2026-12-10T11:43:02+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T10:37:07+00:00'
-x-okfoo-source-hash: 018123c85c54564bf71333f02c503fc61db8a67caea8e356384b6379e9660808
+  last_modified: '2026-12-10T11:43:02+00:00'
+x-okfoo-source-hash: 633de67ec83064a7326d5a59a2f199cad19b47e685319ccf2af1d4bf476498bf
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 64252 |
-| Lines | 1744 |
+| Bytes | 64390 |
+| Lines | 1751 |
 
 ## Symbols
 
@@ -73,7 +73,7 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | function | `_cmd_agent` | 1335 |
 | function | `_cmd_dashboard` | 1365 |
 | function | `build_parser` | 1376 |
-| function | `main` | 1735 |
+| function | `main` | 1742 |
 
 ## API Documentation
 

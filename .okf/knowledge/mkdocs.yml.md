@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:44:32+00:00'
+  at: '2026-12-10T11:43:02+00:00'
 sources:
 - id: source
   resource: /mkdocs.yml
   title: mkdocs.yml
-  last_modified: '2026-12-10T10:44:32+00:00'
-x-okfoo-source-hash: c93a3cb8c94375c4bfda4a52a79b27bc6ff43f90dda549686cb4f8664fdb5c21
+  last_modified: '2026-12-10T11:43:02+00:00'
+x-okfoo-source-hash: 47b5e64e32b4614d64e2a5bd051497919b313b1edbdcde2045acd924ad078808
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `mkdocs.yml`.
 | Type | Configuration |
 | Language | yaml |
 | Path | `mkdocs.yml` |
-| Bytes | 1136 |
-| Lines | 53 |
+| Bytes | 1179 |
+| Lines | 54 |
 
 ## Content
 
@@ -77,6 +77,7 @@ nav:
   - Releasing: RELEASING.md
   - Porting: PORTING.md
   - Plugins: PLUGINS.md
+  - Client compatibility: COMPATIBILITY.md
 
 markdown_extensions:
   - admonition

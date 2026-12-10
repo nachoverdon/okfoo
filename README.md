@@ -214,6 +214,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`docs/PLUGINS.md`](docs/PLUGINS.md) — importers, embedders and MCP tools.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — MCP client matrix.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
 

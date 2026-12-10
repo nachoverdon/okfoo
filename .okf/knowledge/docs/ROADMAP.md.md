@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:44:32+00:00'
+  at: '2026-12-10T11:43:02+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T10:44:32+00:00'
-x-okfoo-source-hash: 8f729fe300484f04eff59f0cced70b7baa40814b489f6d6f1601b9a063136b2b
+  last_modified: '2026-12-10T11:43:02+00:00'
+x-okfoo-source-hash: f173e0b8cc75e28d329813dfd1c3c678e4139845d3efa7b2bf4ea09d960bf865
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 4631 |
-| Lines | 126 |
+| Bytes | 4765 |
+| Lines | 129 |
 
 ## Content
 
@@ -126,6 +126,9 @@ Test and document real-client behavior for:
 
 Include protocol negotiation, modern `_meta` requirements, Skills capability,
 and a smoke test per client where a headless mode exists.
+
+Status: config adapters and protocol-level coverage exist for all five; real
+client smoke tests remain. See `docs/COMPATIBILITY.md`.
 
 ### 5.2 Transports
 

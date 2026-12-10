@@ -39,6 +39,7 @@ nav:
   - Releasing: RELEASING.md
   - Porting: PORTING.md
   - Plugins: PLUGINS.md
+  - Client compatibility: COMPATIBILITY.md
 
 markdown_extensions:
   - admonition

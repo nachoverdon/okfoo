@@ -335,12 +335,13 @@ Append a dated entry to `log.md`.
 
 ### `okfoo agent plan|apply|status|remove`
 
-Install project-local MCP config for Cursor, Claude Code and Codex.
+Install project-local MCP config for Cursor, Claude Code, Codex, Antigravity
+and OpenCode.
 
 | Option | Description |
 | --- | --- |
 | `--repo DIR` | Repository root. |
-| `--client cursor\|claude\|codex\|all` | Repeatable; default `all`. |
+| `--client cursor\|claude\|codex\|antigravity\|opencode\|all` | Repeatable; default `all`. |
 
 `plan` is read-only; `apply` is idempotent; conflicts are reported, never
 overwritten.

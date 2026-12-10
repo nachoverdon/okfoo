@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T11:43:02+00:00'
 sources:
 - id: source
   resource: /src/okfoo/agent.py
   title: src/okfoo/agent.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: b8e3fedc2a1f1b185ff74872c13940fd706f28c42eeac1d30ed603d25ec6fc1f
+  last_modified: '2026-12-10T11:43:02+00:00'
+x-okfoo-source-hash: e25a97ca767e8f3061099be92dd0de1676b691afc9eee0b361e9d649bc944144
 okf_id: okf_669ad51229bb6924af38369b837728db
 ---
 
@@ -29,32 +29,35 @@ Auto-generated concept for `src/okfoo/agent.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/agent.py` |
-| Bytes | 11685 |
-| Lines | 348 |
+| Bytes | 15470 |
+| Lines | 446 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Action` | 37 |
-| function | `_server_entry` | 47 |
-| function | `_json_payload` | 51 |
-| function | `_skill_markdown` | 58 |
-| function | `_rules_markdown` | 70 |
-| function | `_codex_config` | 80 |
-| function | `_agents_block` | 90 |
-| function | `_plan_json` | 102 |
-| function | `_plan_markdown` | 138 |
-| function | `_plan_block` | 151 |
-| function | `_plan_codex` | 180 |
-| function | `_plan_agents_md` | 185 |
-| function | `plan` | 190 |
-| function | `apply` | 232 |
-| function | `remove` | 251 |
-| function | `_remove_json` | 284 |
-| function | `_remove_markdown` | 305 |
-| function | `_remove_block` | 316 |
-| function | `status` | 333 |
+| class | `Action` | 38 |
+| function | `_server_entry` | 48 |
+| function | `_opencode_entry` | 52 |
+| function | `_json_payload` | 60 |
+| function | `_skill_markdown` | 67 |
+| function | `_rules_markdown` | 79 |
+| function | `_codex_config` | 89 |
+| function | `_agents_block` | 99 |
+| function | `_plan_json` | 111 |
+| function | `_plan_markdown` | 147 |
+| function | `_plan_block` | 160 |
+| function | `_plan_codex` | 189 |
+| function | `_plan_agents_md` | 194 |
+| function | `_plan_opencode` | 199 |
+| function | `_remove_opencode` | 250 |
+| function | `plan` | 276 |
+| function | `apply` | 324 |
+| function | `remove` | 343 |
+| function | `_remove_json` | 382 |
+| function | `_remove_markdown` | 403 |
+| function | `_remove_block` | 414 |
+| function | `status` | 431 |
 
 ## API Documentation
 
@@ -63,8 +66,9 @@ Auto-generated concept for `src/okfoo/agent.py`.
 
 Project-scoped agent integration (ported from okf ``agent``).
 
-Installs deterministic, project-local configuration for Cursor, Claude Code and
-Codex so their MCP clients can talk to ``okfoo mcp``. Ownership is explicit:
+Installs deterministic, project-local configuration for Cursor, Claude Code,
+Codex, Antigravity and OpenCode so their MCP clients can talk to
+``okfoo mcp``. Ownership is explicit:
 every managed file or block carries a non-secret marker, unknown keys and
 comments are preserved, and an unowned conflict is reported instead of being
 overwritten (there is no ``--force``).
@@ -115,8 +119,9 @@ Excerpt of `src/okfoo/agent.py` (captured at generation).
 ```python
 """Project-scoped agent integration (ported from okf ``agent``).
 
-Installs deterministic, project-local configuration for Cursor, Claude Code and
-Codex so their MCP clients can talk to ``okfoo mcp``. Ownership is explicit:
+Installs deterministic, project-local configuration for Cursor, Claude Code,
+Codex, Antigravity and OpenCode so their MCP clients can talk to
+``okfoo mcp``. Ownership is explicit:
 every managed file or block carries a non-secret marker, unknown keys and
 comments are preserved, and an unowned conflict is reported instead of being
 overwritten (there is no ``--force``).
@@ -131,7 +136,7 @@ from typing import Literal
 
 from beartype import beartype
 
-Client = Literal["cursor", "claude", "codex"]
+Client = Literal["cursor", "claude", "codex", "antigravity", "opencode"]
 Clients = tuple[Client, ...]
 ActionKind = Literal["create", "update", "noop", "conflict", "remove"]
 
@@ -143,7 +148,7 @@ BLOCK_END = "<!-- OKFOO_MANAGED:END -->"
 TOML_BLOCK_BEGIN = f"# OKFOO_MANAGED:BEGIN {MARKER}"
 TOML_BLOCK_END = "# OKFOO_MANAGED:END"
 
-ALL_CLIENTS: Clients = ("cursor", "claude", "codex")
+ALL_CLIENTS: Clients = ("cursor", "claude", "codex", "antigravity", "opencode")
 
 _SERVER_ARGS = ["mcp", "--bundle", ".okf/knowledge"]
 
@@ -161,6 +166,14 @@ class Action:
 
 def _server_entry() -> dict[str, object]:
     return {"command": "okfoo", "args": list(_SERVER_ARGS)}
+
+
+def _opencode_entry() -> dict[str, object]:
+    return {
+        "type": "local",
+        "command": ["okfoo", *_SERVER_ARGS],
+        "enabled": True,
+    }
 
 
 def _json_payload() -> dict[str, object]:
@@ -302,6 +315,83 @@ def _plan_agents_md(path: Path) -> Action:
 
 
 @beartype
+def _plan_opencode(path: Path, client: Client) -> Action:
+    payload: dict[str, object] = {
+        "$schema": "https://opencode.ai/config.json",
+        JSON_MARKER_KEY: MARKER,
+        "mcp": {"okfoo": _opencode_entry()},
+    }
+    if not path.exists():
+        return Action(client, path, "create", json.dumps(payload, indent=2) + "\n")
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return Action(client, path, "conflict", reason=f"invalid JSON: {exc}")
+    if not isinstance(existing, dict):
+        return Action(
+            client, path, "conflict", reason="top-level JSON is not an object"
+        )
+    owned = existing.get(JSON_MARKER_KEY) == MARKER
+    mcp = existing.get("mcp")
+    if mcp is not None and not isinstance(mcp, dict):
+        return Action(client, path, "conflict", reason="mcp is not an object")
+    mcp = dict(mcp) if isinstance(mcp, dict) else {}
+
+    servers = mcp.get("servers")
+    if isinstance(servers, dict):
+        current = servers.get("okfoo")
+        if current is not None and current != _opencode_entry() and not owned:
+            return Action(
+                client, path, "conflict", reason="mcp.servers.okfoo is owned elsewhere"
+            )
+        servers = dict(servers)
+        servers["okfoo"] = _opencode_entry()
+        mcp["servers"] = servers
+    else:
+        current = mcp.get("okfoo")
+        if current is not None and current != _opencode_entry() and not owned:
+            return Action(
+                client, path, "conflict", reason="mcp.okfoo is owned elsewhere"
+            )
+        mcp["okfoo"] = _opencode_entry()
+
+    merged = dict(existing)
+    merged[JSON_MARKER_KEY] = MARKER
+    merged["mcp"] = mcp
+    content = json.dumps(merged, indent=2) + "\n"
+    action: ActionKind = (
+        "noop" if content == path.read_text(encoding="utf-8") else "update"
+    )
+    return Action(client, path, action, content)
+
+
+@beartype
+def _remove_opencode(path: Path, client: Client) -> Action:
+    if not path.exists():
+        return Action(client, path, "noop", reason="absent")
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return Action(client, path, "noop", reason="unreadable, left untouched")
+    if not isinstance(existing, dict) or existing.get(JSON_MARKER_KEY) != MARKER:
+        return Action(client, path, "noop", reason="not managed")
+    mcp = existing.get("mcp")
+    if isinstance(mcp, dict):
+        servers = mcp.get("servers")
+        if isinstance(servers, dict):
+            servers.pop("okfoo", None)
+        mcp.pop("okfoo", None)
+        if not mcp:
+            existing.pop("mcp", None)
+    existing.pop(JSON_MARKER_KEY, None)
+    if set(existing) <= {"$schema"}:
+        path.unlink()
+        return Action(client, path, "remove")
+    path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+    return Action(client, path, "remove")
+
+
+@beartype
 def plan(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
     """Build a read-only plan for the requested clients.
 
@@ -338,6 +428,12 @@ def plan(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
         elif client == "codex":
             actions.append(_plan_codex(repo / ".codex" / "config.toml"))
             actions.append(_plan_agents_md(repo / "AGENTS.md"))
+        elif client == "antigravity":
+            actions.append(
+                _plan_json(repo / ".agents" / "mcp_config.json", "antigravity")
+            )
+        elif client == "opencode":
+            actions.append(_plan_opencode(repo / "opencode.json", "opencode"))
         else:
             raise ValueError(f"unknown client {client!r}")
     return actions
@@ -392,6 +488,12 @@ def remove(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
             removed.append(
                 _remove_block(repo / "AGENTS.md", "codex", BLOCK_BEGIN, BLOCK_END)
             )
+        elif client == "antigravity":
+            removed.append(
+                _remove_json(repo / ".agents" / "mcp_config.json", "antigravity")
+            )
+        elif client == "opencode":
+            removed.append(_remove_opencode(repo / "opencode.json", "opencode"))
     return removed
 
 

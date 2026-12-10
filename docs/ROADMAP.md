@@ -89,6 +89,9 @@ Test and document real-client behavior for:
 Include protocol negotiation, modern `_meta` requirements, Skills capability,
 and a smoke test per client where a headless mode exists.
 
+Status: config adapters and protocol-level coverage exist for all five; real
+client smoke tests remain. See `docs/COMPATIBILITY.md`.
+
 ### 5.2 Transports
 
 - Optional HTTP/SSE transport alongside stdio.

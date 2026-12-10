@@ -1714,7 +1714,14 @@ def build_parser() -> argparse.ArgumentParser:
         p_a.add_argument(
             "--client",
             action="append",
-            choices=["cursor", "claude", "codex", "all"],
+            choices=[
+                "cursor",
+                "claude",
+                "codex",
+                "antigravity",
+                "opencode",
+                "all",
+            ],
             default=None,
             help="Client(s) to configure; may be repeated. Default: all.",
         )

@@ -37,6 +37,10 @@ semantic versioning.
   dashboard and containers.
 - **Doctor extras/cache checks** — reports available optional backends and
   whether the ONNX model is cached.
+- **MCP client matrix** — agent config adapters for Antigravity
+  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
+  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
+  and OpenCode.
 
 ### Fixed
 

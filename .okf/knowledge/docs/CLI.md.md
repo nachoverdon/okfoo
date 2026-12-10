@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:37:07+00:00'
+  at: '2026-12-10T11:43:02+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T10:37:07+00:00'
-x-okfoo-source-hash: 09b662886140297f1891fa83de75302f0d0cce8c03e1e3a6235ab9c79d7e0caf
+  last_modified: '2026-12-10T11:43:02+00:00'
+x-okfoo-source-hash: 221d034f9d5f1a0c6b99df95f37eae78287fbbcce08558b687fd594f41ca441d
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 11840 |
-| Lines | 390 |
+| Bytes | 11886 |
+| Lines | 391 |
 
 ## Content
 
@@ -374,12 +374,13 @@ Append a dated entry to `log.md`.
 
 ### `okfoo agent plan|apply|status|remove`
 
-Install project-local MCP config for Cursor, Claude Code and Codex.
+Install project-local MCP config for Cursor, Claude Code, Codex, Antigravity
+and OpenCode.
 
 | Option | Description |
 | --- | --- |
 | `--repo DIR` | Repository root. |
-| `--client cursor\|claude\|codex\|all` | Repeatable; default `all`. |
+| `--client cursor\|claude\|codex\|antigravity\|opencode\|all` | Repeatable; default `all`. |
 
 `plan` is read-only; `apply` is idempotent; conflicts are reported, never
 overwritten.

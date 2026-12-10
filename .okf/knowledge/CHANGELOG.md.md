@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:47:46+00:00'
+  at: '2026-12-10T11:43:02+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:47:46+00:00'
-x-okfoo-source-hash: 16907f0a82c137d470319333f8adf10fdc22226ab4737b0e4195d5941ded7157
+  last_modified: '2026-12-10T11:43:02+00:00'
+x-okfoo-source-hash: 4475aa16b5842060d97ae8a12b0f1929d08d11d3e4d69cc2c06bc41c4fe1269d
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8062 |
-| Lines | 163 |
+| Bytes | 8290 |
+| Lines | 167 |
 
 ## Content
 
@@ -76,6 +76,10 @@ semantic versioning.
   dashboard and containers.
 - **Doctor extras/cache checks** — reports available optional backends and
   whether the ONNX model is cached.
+- **MCP client matrix** — agent config adapters for Antigravity
+  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
+  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
+  and OpenCode.
 
 ### Fixed
 
