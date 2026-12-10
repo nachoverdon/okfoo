@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:20:21+00:00'
+  at: '2026-12-10T13:38:09+00:00'
 sources:
 - id: source
   resource: /docs/DEPRECATION.md
   title: docs/DEPRECATION.md
-  last_modified: '2026-12-10T13:20:21+00:00'
-x-okfoo-source-hash: 4b3837da32cec4bfe17f8bd8b771a1c22bc8498ec77330a7172ca054a3fc5ce2
+  last_modified: '2026-12-10T13:38:09+00:00'
+x-okfoo-source-hash: 1ba70bd9e04d14c9b5a6e3b4beba388fdb01509034cfda785cc5b84ef8437d1e
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/DEPRECATION.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/DEPRECATION.md` |
-| Bytes | 2389 |
-| Lines | 71 |
+| Bytes | 2450 |
+| Lines | 72 |
 
 ## Content
 
@@ -97,6 +97,7 @@ Also:
 
 - add `.. deprecated:: 0.7` to the docstring;
 - add a `Deprecated` section to `CHANGELOG.md`;
+- add a migration note to the [upgrade guide](UPGRADING.md);
 - update `docs/API.md` to name the replacement.
 
 Tests should assert the warning with `pytest.warns(DeprecationWarning)` so the

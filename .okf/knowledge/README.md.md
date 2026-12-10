@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:19:52+00:00'
+  at: '2026-12-10T13:38:09+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T13:19:52+00:00'
-x-okfoo-source-hash: 2d58898b369b8ac13ca2cc60e932358604c36c4f2e7ad6d6a196e6c9cc52e533
+  last_modified: '2026-12-10T13:38:09+00:00'
+x-okfoo-source-hash: 2f9f26a7463bb2569706408e1edffd82b319338de7805640acf8228e0307dc36
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10704 |
-| Lines | 256 |
+| Bytes | 10789 |
+| Lines | 257 |
 
 ## Content
 
@@ -249,6 +249,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
 - [`docs/API.md`](docs/API.md) — stable library surface.
 - [`docs/DEPRECATION.md`](docs/DEPRECATION.md) — deprecation windows and mechanics.
+- [`docs/UPGRADING.md`](docs/UPGRADING.md) — supported upgrade path and 1.0 notes.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/SCALING.md`](docs/SCALING.md) — measured scale envelope and decisions.

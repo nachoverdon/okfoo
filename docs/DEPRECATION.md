@@ -59,6 +59,7 @@ Also:
 
 - add `.. deprecated:: 0.7` to the docstring;
 - add a `Deprecated` section to `CHANGELOG.md`;
+- add a migration note to the [upgrade guide](UPGRADING.md);
 - update `docs/API.md` to name the replacement.
 
 Tests should assert the warning with `pytest.warns(DeprecationWarning)` so the
