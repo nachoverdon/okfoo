@@ -42,7 +42,7 @@ jobs:
         run: okfoo bench --runs 5 --jobs 0 --json | tee bench.json
 
       - name: Upload benchmark
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bench-${{ github.run_id }}
           path: bench.json
