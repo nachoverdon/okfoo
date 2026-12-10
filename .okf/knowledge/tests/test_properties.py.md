@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:28:27+00:00'
+  at: '2026-12-10T13:43:56+00:00'
 sources:
 - id: source
   resource: /tests/test_properties.py
   title: tests/test_properties.py
-  last_modified: '2026-12-10T13:28:27+00:00'
-x-okfoo-source-hash: 82b80b5ba635b6d06be2a23212ec782fb0ce9157e1dc8c8c5cc068fdfcf3b0d3
+  last_modified: '2026-12-10T13:43:56+00:00'
+x-okfoo-source-hash: da64d653c28a3cd40d450597de1454a5ffaca474dd55e552f80c44a0e05dc24b
 ---
 
 # Overview
@@ -28,18 +28,18 @@ Auto-generated concept for `tests/test_properties.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_properties.py` |
-| Bytes | 2569 |
-| Lines | 80 |
+| Bytes | 2706 |
+| Lines | 84 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `test_parse_timestamp_roundtrips_aware_datetimes` | 28 |
-| function | `test_parse_timestamp_roundtrips_bare_dates` | 35 |
-| function | `test_slugify_always_produces_a_safe_slug` | 42 |
-| function | `test_concept_roundtrip_preserves_title_body_and_extension_keys` | 60 |
-| function | `test_actor_roundtrip` | 78 |
+| function | `test_parse_timestamp_roundtrips_aware_datetimes` | 32 |
+| function | `test_parse_timestamp_roundtrips_bare_dates` | 39 |
+| function | `test_slugify_always_produces_a_safe_slug` | 46 |
+| function | `test_concept_roundtrip_preserves_title_body_and_extension_keys` | 64 |
+| function | `test_actor_roundtrip` | 82 |
 
 ## API Documentation
 
@@ -59,7 +59,7 @@ Excerpt of `tests/test_properties.py` (captured at generation).
 from __future__ import annotations
 
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 
 from hypothesis import HealthCheck, given, settings
@@ -71,6 +71,10 @@ from okfoo.spec import parse_actor, parse_timestamp
 
 SAFE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
+TIMEZONES = st.builds(
+    timezone,
+    st.timedeltas(min_value=timedelta(hours=-12), max_value=timedelta(hours=14)),
+)
 
 
 @settings(max_examples=50)
@@ -78,7 +82,7 @@ PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
     st.datetimes(
         min_value=datetime(1970, 1, 1),
         max_value=datetime(2100, 1, 1),
-        timezones=st.timezones(),
+        timezones=TIMEZONES,
     )
 )
 def test_parse_timestamp_roundtrips_aware_datetimes(value: datetime) -> None:
