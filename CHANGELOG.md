@@ -4,7 +4,7 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
-## [Unreleased]
+## [0.4.0] — 2026-12-10
 
 ### Added
 

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:44:32+00:00'
+  at: '2026-12-10T10:47:46+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:44:32+00:00'
-x-okfoo-source-hash: f9db8106c188320f40ca2da25f8fd854e308a1b7c85522a5f7ed3e9df0adc9f6
+  last_modified: '2026-12-10T10:47:46+00:00'
+x-okfoo-source-hash: 16907f0a82c137d470319333f8adf10fdc22226ab4737b0e4195d5941ded7157
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8052 |
+| Bytes | 8062 |
 | Lines | 163 |
 
 ## Content
@@ -43,7 +43,7 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
-## [Unreleased]
+## [0.4.0] — 2026-12-10
 
 ### Added
 

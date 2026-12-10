@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:19+00:00'
+  at: '2026-12-10T10:47:46+00:00'
 sources:
 - id: source
   resource: /src/okfoo/__init__.py
   title: src/okfoo/__init__.py
-  last_modified: '2026-12-10T08:14:19+00:00'
-x-okfoo-source-hash: 501f2cbddc2b6357d5b61142d956899e97c8f0f30afeda991b983870c4fe7adf
+  last_modified: '2026-12-10T10:47:46+00:00'
+x-okfoo-source-hash: 16cfcfcbd9f8f721cee96fa6d6210e009662658fa4ed26ee9e7617e27e6b5460
 okf_id: okf_a35f10e975d9d0c37e635886d34cacbb
 ---
 
@@ -65,7 +65,7 @@ See ``ATTRIBUTION.md`` for the detailed lineage.
 from __future__ import annotations
 
 __project_name__ = "okfoo"
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __okf_version__ = "0.3"
 
 __all__ = ["__okf_version__", "__version__"]

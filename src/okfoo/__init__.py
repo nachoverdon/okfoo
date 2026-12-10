@@ -11,7 +11,7 @@ See ``ATTRIBUTION.md`` for the detailed lineage.
 from __future__ import annotations
 
 __project_name__ = "okfoo"
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __okf_version__ = "0.3"
 
 __all__ = ["__okf_version__", "__version__"]
