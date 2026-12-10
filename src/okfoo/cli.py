@@ -665,11 +665,40 @@ def _default_index_path(bundle: Path, explicit: str | None) -> Path:
 
 
 def _embedder_for_store(store: VectorStore, preferred: str) -> Embedder:
-    if preferred != "auto":
-        return get_embedder(preferred)
-    if store.embedder_name.startswith("hash"):
+    """Resolve an embedder compatible with a persisted index.
+
+    Raises:
+        ValueError: If the requested backend does not match the index.
+    """
+    stored = store.embedder_name
+    if preferred == "auto":
+        if stored.startswith("hash"):
+            return get_embedder("hash")
+        if stored.startswith("onnx:"):
+            return get_embedder("onnx")
+        return get_embedder("minilm", model_name=stored)
+    if preferred == "hash":
+        if not stored.startswith("hash"):
+            raise ValueError(
+                f"index uses {stored!r}, not the hash embedder; "
+                "rebuild with 'okfoo vector index --embedder hash'"
+            )
         return get_embedder("hash")
-    return get_embedder("minilm", model_name=store.embedder_name)
+    if preferred == "onnx":
+        if not stored.startswith("onnx:"):
+            raise ValueError(
+                f"index uses {stored!r}, not ONNX; "
+                "rebuild with 'okfoo vector index --embedder onnx'"
+            )
+        return get_embedder("onnx")
+    if preferred == "minilm":
+        if stored.startswith(("hash", "onnx:")):
+            raise ValueError(
+                f"index uses {stored!r}, not sentence-transformers; "
+                "rebuild with 'okfoo vector index --embedder minilm'"
+            )
+        return get_embedder("minilm", model_name=stored)
+    raise ValueError(f"unknown embedder {preferred!r}")
 
 
 def _cmd_search(args: argparse.Namespace) -> int:
@@ -681,10 +710,18 @@ def _cmd_search(args: argparse.Namespace) -> int:
         None if getattr(args, "no_cache", False) else bundle / ".okfoo" / "bm25.json"
     )
 
-    try:
-        if args.semantic and index_path.exists():
+    store: VectorStore | None = None
+    embedder: Embedder | None = None
+    if args.semantic and index_path.exists():
+        try:
             store = VectorStore.load(index_path)
             embedder = _embedder_for_store(store, preferred)
+        except (VectorIndexError, ValueError):
+            store = None
+            embedder = None
+
+    try:
+        if store is not None and embedder is not None:
             by_id = {c.concept_id: c for c in concepts if c.concept_id}
             lexical_index = (
                 BM25Index.load_or_build(concepts, bm25_path)
@@ -713,6 +750,7 @@ def _cmd_search(args: argparse.Namespace) -> int:
                 lexical_weight=args.lexical_weight,
                 semantic_weight=1.0 - args.lexical_weight,
                 cache_path=bm25_path,
+                semantic_embedder=(get_embedder(preferred) if args.semantic else None),
             )
     except (SemanticUnavailable, VectorIndexError, ImportError) as exc:
         print(f"Semantic search unavailable: {exc}", file=sys.stderr)
@@ -1170,7 +1208,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
             try:
                 store = VectorStore.load(index_path)
                 embedder = _embedder_for_store(store, args.embedder)
-            except (VectorIndexError, ImportError) as exc:
+            except (VectorIndexError, ImportError, ValueError) as exc:
                 print(f"Vector index unavailable: {exc}", file=sys.stderr)
                 return 1
         else:
@@ -1426,7 +1464,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Vector index path (default: <bundle>/.okfoo/vector.json).",
     )
     p_search.add_argument(
-        "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+        "--embedder", default="auto", choices=["auto", "onnx", "minilm", "hash"]
     )
     p_search.add_argument(
         "--no-cache",
@@ -1589,7 +1627,7 @@ def build_parser() -> argparse.ArgumentParser:
             help="Index path (default: <bundle>/.okfoo/vector.json).",
         )
         p_v.add_argument(
-            "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+            "--embedder", default="auto", choices=["auto", "onnx", "minilm", "hash"]
         )
         p_v.add_argument(
             "--incremental",
@@ -1614,7 +1652,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_eval.add_argument("--vector", default=None)
     p_eval.add_argument(
-        "--embedder", default="auto", choices=["auto", "minilm", "hash"]
+        "--embedder", default="auto", choices=["auto", "onnx", "minilm", "hash"]
     )
     p_eval.add_argument(
         "--group-by",

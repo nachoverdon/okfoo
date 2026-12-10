@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:36:08+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-09T23:36:08+00:00'
-x-okfoo-source-hash: 72d519f76c189314fd4f28477660e0b0f535b65ba09d8e11ac8dd2a96e2896b5
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 1ef1397a40ab5cd590462b4e4911a5ff58ff218c4202b73b1044784ce3a7c75a
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 61512 |
-| Lines | 1671 |
+| Bytes | 63020 |
+| Lines | 1709 |
 
 ## Symbols
 
@@ -54,26 +54,26 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | function | `_cmd_prune` | 649 |
 | function | `_default_index_path` | 663 |
 | function | `_embedder_for_store` | 667 |
-| function | `_cmd_search` | 675 |
-| function | `_cmd_status` | 769 |
-| function | `_cmd_graph` | 795 |
-| function | `_dot_escape` | 831 |
-| function | `_cmd_export` | 835 |
-| function | `_cmd_bench` | 868 |
-| function | `_cmd_doctor` | 890 |
-| function | `_cmd_manifest` | 918 |
-| function | `_cmd_context` | 961 |
-| function | `_cmd_mcp` | 974 |
-| function | `_cmd_identity` | 984 |
-| function | `_cmd_memory` | 1018 |
-| function | `_cmd_capture` | 1050 |
-| function | `_cmd_hook` | 1080 |
-| function | `_cmd_vector` | 1098 |
-| function | `_cmd_eval` | 1144 |
-| function | `_cmd_agent` | 1269 |
-| function | `_cmd_dashboard` | 1299 |
-| function | `build_parser` | 1310 |
-| function | `main` | 1662 |
+| function | `_cmd_search` | 704 |
+| function | `_cmd_status` | 807 |
+| function | `_cmd_graph` | 833 |
+| function | `_dot_escape` | 869 |
+| function | `_cmd_export` | 873 |
+| function | `_cmd_bench` | 906 |
+| function | `_cmd_doctor` | 928 |
+| function | `_cmd_manifest` | 956 |
+| function | `_cmd_context` | 999 |
+| function | `_cmd_mcp` | 1012 |
+| function | `_cmd_identity` | 1022 |
+| function | `_cmd_memory` | 1056 |
+| function | `_cmd_capture` | 1088 |
+| function | `_cmd_hook` | 1118 |
+| function | `_cmd_vector` | 1136 |
+| function | `_cmd_eval` | 1182 |
+| function | `_cmd_agent` | 1307 |
+| function | `_cmd_dashboard` | 1337 |
+| function | `build_parser` | 1348 |
+| function | `main` | 1700 |
 
 ## API Documentation
 
@@ -84,6 +84,13 @@ Unified ``okfoo`` command-line interface.
 
 Merges the okflint validator/audit/index commands with okf's generate, import,
 search, MCP, identity, memory and Git-hook commands into one entry point.
+
+[function] _embedder_for_store
+
+Resolve an embedder compatible with a persisted index.
+
+Raises:
+    ValueError: If the requested backend does not match the index.
 
 [function] build_parser
 

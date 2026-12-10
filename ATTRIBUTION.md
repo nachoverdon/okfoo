@@ -76,6 +76,9 @@ its own license.
 | `python-pptx` (extra) | MIT | PPTX import |
 | `markdownify` (extra) | MIT | HTML import |
 | `sentence-transformers` (extra) | Apache-2.0 | semantic embeddings |
+| `onnxruntime` (extra) | MIT | ONNX inference |
+| `tokenizers` (extra) | Apache-2.0 | MiniLM tokenization |
+| `huggingface-hub` (extra) | Apache-2.0 | model download/cache |
 | `numpy` (extra) | BSD-3-Clause | numerical support |
 | `pytest`, `pytest-cov` (dev) | MIT | tests |
 | `ruff` (dev) | MIT | lint/format |

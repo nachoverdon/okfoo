@@ -9,6 +9,7 @@ import pytest
 
 from okfoo.embeddings import (
     HashingEmbedder,
+    OnnxMiniLmEmbedder,
     SentenceTransformerEmbedder,
     get_embedder,
 )
@@ -49,9 +50,80 @@ def test_get_embedder_minilm(monkeypatch) -> None:
 
 
 def test_get_embedder_auto_falls_back_to_hash(monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "onnxruntime", None)
+    monkeypatch.setitem(sys.modules, "tokenizers", None)
     monkeypatch.setitem(sys.modules, "sentence_transformers", None)
     embedder = get_embedder("auto")
     assert isinstance(embedder, HashingEmbedder)
+
+
+def test_get_embedder_onnx() -> None:
+    assert isinstance(get_embedder("onnx"), OnnxMiniLmEmbedder)
+
+
+def test_onnx_embedder_missing_extra(tmp_path, monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "onnxruntime", None)
+    monkeypatch.setitem(sys.modules, "tokenizers", None)
+    embedder = OnnxMiniLmEmbedder(cache_dir=tmp_path)
+    with pytest.raises(ImportError):
+        embedder.embed_query("x")
+
+
+def _fake_onnx(monkeypatch) -> None:
+    import numpy as np
+
+    class Encoding:
+        ids = [1, 2, 3]
+        attention_mask = [1, 1, 1]
+
+    class Tokenizer:
+        @classmethod
+        def from_file(cls, _path: str):
+            return cls()
+
+        def enable_truncation(self, max_length: int) -> None:
+            assert max_length > 0
+
+        def enable_padding(self) -> None:
+            return None
+
+        def encode_batch(self, texts):
+            return [Encoding() for _ in texts]
+
+    class Session:
+        def __init__(self, _path: str, providers=None) -> None:
+            assert providers == ["CPUExecutionProvider"]
+
+        def get_inputs(self):
+            return [
+                types.SimpleNamespace(name="input_ids"),
+                types.SimpleNamespace(name="attention_mask"),
+            ]
+
+        def run(self, _names, feeds):
+            batch, seq = feeds["input_ids"].shape
+            return [np.ones((batch, seq, 4), dtype=np.float32)]
+
+    ort = types.ModuleType("onnxruntime")
+    ort.InferenceSession = Session
+    tokenizers = types.ModuleType("tokenizers")
+    tokenizers.Tokenizer = Tokenizer
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    monkeypatch.setitem(sys.modules, "tokenizers", tokenizers)
+
+
+def test_onnx_embedder_fake_model(tmp_path, monkeypatch) -> None:
+    _fake_onnx(monkeypatch)
+    (tmp_path / "model.onnx").write_bytes(b"model")
+    (tmp_path / "tokenizer.json").write_text("{}", encoding="utf-8")
+
+    embedder = OnnxMiniLmEmbedder(cache_dir=tmp_path)
+    vectors = embedder.embed_documents(["a", "b"])
+    assert len(vectors) == 2
+    assert len(vectors[0]) == 4
+    assert embedder.dimension == 4
+    assert abs(sum(value * value for value in vectors[0]) - 1.0) < 1e-5
+    assert len(embedder.embed_query("x")) == 4
 
 
 def test_get_embedder_minilm_missing_raises(monkeypatch) -> None:

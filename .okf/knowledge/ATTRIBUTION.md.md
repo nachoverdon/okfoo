@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:10:13+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /ATTRIBUTION.md
   title: ATTRIBUTION.md
-  last_modified: '2026-12-10T09:10:13+00:00'
-x-okfoo-source-hash: ba19e020353f2dcc7a45a6ba789b85318784e4559d10a33b77e0011139d92ca7
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 4a6d8325b7cb7b429e4004fc34bac34f1114642b9a873be4fd9ae4c5364b1f7e
 okf_id: okf_30552ee157d38dc826a858609895337b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `ATTRIBUTION.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `ATTRIBUTION.md` |
-| Bytes | 4218 |
-| Lines | 99 |
+| Bytes | 4393 |
+| Lines | 102 |
 
 ## Content
 
@@ -115,6 +115,9 @@ its own license.
 | `python-pptx` (extra) | MIT | PPTX import |
 | `markdownify` (extra) | MIT | HTML import |
 | `sentence-transformers` (extra) | Apache-2.0 | semantic embeddings |
+| `onnxruntime` (extra) | MIT | ONNX inference |
+| `tokenizers` (extra) | Apache-2.0 | MiniLM tokenization |
+| `huggingface-hub` (extra) | Apache-2.0 | model download/cache |
 | `numpy` (extra) | BSD-3-Clause | numerical support |
 | `pytest`, `pytest-cov` (dev) | MIT | tests |
 | `ruff` (dev) | MIT | lint/format |

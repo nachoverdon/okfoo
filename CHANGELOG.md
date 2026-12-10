@@ -8,6 +8,12 @@ semantic versioning.
 
 ### Added
 
+- **ONNX semantic backend** — `okfoo[onnx]` uses ONNX Runtime + tokenizers
+  with a cached MiniLM model (`OKFOO_ONNX_CACHE`); `--embedder onnx` works for
+  vector, search and eval. `auto` prefers ONNX, then sentence-transformers,
+  then the hashing fallback.
+- **Semantic golden set and weekly gate** — `benchmarks/golden_semantic.json`
+  and a weekly `Semantic` workflow with recorded Recall@K/MRR/NDCG thresholds.
 - **Documentation-aware extraction** — Python docstrings, GoDoc, JSDoc,
   Javadoc/KDoc and Rustdoc comments are embedded in generated concepts under
   `## API Documentation` (fenced so example links are not validated as real

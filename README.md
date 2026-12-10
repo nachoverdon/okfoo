@@ -44,6 +44,7 @@ Optional extras:
 uv pip install 'okfoo[docs]'       # PDF / DOCX / XLSX / PPTX / HTML import
 # MOBI/AZW import uses Calibre's external ebook-convert (not bundled)
 uv pip install 'okfoo[semantic]'   # sentence-transformers semantic search
+uv pip install 'okfoo[onnx]'       # ONNX Runtime MiniLM (lighter than torch)
 ```
 
 ---

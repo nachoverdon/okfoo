@@ -66,6 +66,12 @@ semantic = [
   "numpy>=1.26",
   "sentence-transformers>=3.0",
 ]
+onnx = [
+  "numpy>=1.26",
+  "onnxruntime>=1.18",
+  "tokenizers>=0.15",
+  "huggingface-hub>=0.23",
+]
 site = [
   "mkdocs-material>=9.5",
 ]
@@ -76,6 +82,7 @@ dev = [
   "mypy>=1.11",
   "types-PyYAML>=6.0",
   "pre-commit>=4.0",
+  "numpy>=1.26",
 ]
 
 [tool.ruff]

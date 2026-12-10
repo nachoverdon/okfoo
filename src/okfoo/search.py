@@ -399,9 +399,11 @@ class SemanticUnavailable(RuntimeError):
 
 @dataclass
 class SemanticIndex:
-    """Optional embedding index backed by ``sentence-transformers``."""
+    """Optional embedding index backed by ``sentence-transformers`` or a
+    caller-provided :class:`~okfoo.embeddings.Embedder`."""
 
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    provided: object | None = field(default=None, repr=False)
     _embedder: object | None = None
     _chunks: list[_Chunk] = field(default_factory=list)
     _vectors: list[list[float]] = field(default_factory=list)
@@ -409,6 +411,9 @@ class SemanticIndex:
     @beartype
     def _load(self) -> object:
         if self._embedder is not None:
+            return self._embedder
+        if self.provided is not None:
+            self._embedder = self.provided
             return self._embedder
         try:
             from okfoo.embeddings import SentenceTransformerEmbedder
@@ -441,9 +446,10 @@ class SemanticIndex:
         *,
         model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
         max_chars: int = 1024,
+        embedder: object | None = None,
     ) -> SemanticIndex:
         """Build a semantic index from concepts."""
-        index = cls(model_name=model_name)
+        index = cls(model_name=model_name, provided=embedder)
         for concept in concepts:
             index.add(concept, max_chars=max_chars)
         return index
@@ -539,6 +545,7 @@ def search(
     semantic_weight: float = DEFAULT_SEMANTIC_WEIGHT,
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
     cache_path: Path | None = None,
+    semantic_embedder: object | None = None,
 ) -> list[SearchHit]:
     """Search concepts with lexical and optional semantic retrieval.
 
@@ -551,6 +558,8 @@ def search(
         semantic_weight: RRF weight for the semantic channel.
         model_name: Sentence-transformers model identifier.
         cache_path: Optional persistent BM25 cache file.
+        semantic_embedder: Optional pre-constructed embedder for the semantic
+            channel (for example an ONNX or hashing backend).
 
     Returns:
         Fused, deduplicated hits (one per concept), sorted by score.
@@ -569,7 +578,9 @@ def search(
     if not semantic:
         return _dedupe_by_concept(lexical_hits)[:top_k]
 
-    semantic_index = SemanticIndex.build(materialized, model_name=model_name)
+    semantic_index = SemanticIndex.build(
+        materialized, model_name=model_name, embedder=semantic_embedder
+    )
     semantic_hits = semantic_index.search(query, top_k=max(top_k * 4, 20))
     return fuse_hits(
         lexical_hits,

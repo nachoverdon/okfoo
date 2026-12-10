@@ -149,7 +149,7 @@ Generate OKF §8 `index.md` files. Dry-run (diff) by default.
 | `--semantic` | Enable the semantic channel. |
 | `--lexical-weight F` | RRF weight for lexical (default 0.5). |
 | `--vector FILE` | Vector index path. |
-| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--embedder auto\|onnx\|minilm\|hash` | Embedder selection. |
 | `--no-cache` | Bypass the persistent BM25 cache. |
 | `--group-by concept\|source\|folder` | Group results. |
 | `--json` | JSON output. |
@@ -163,15 +163,19 @@ search fuses the two channels; otherwise it builds an in-memory index.
 | --- | --- |
 | `--bundle DIR` | Bundle root. |
 | `--index FILE` | Index path (default `<bundle>/.okfoo/vector.json`). |
-| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--embedder auto\|onnx\|minilm\|hash` | Embedder selection. |
 | `--incremental` | Reuse vectors for unchanged chunks. |
 | `--json` | JSON output (status). |
 
 ```bash
-okfoo vector index --embedder hash
+okfoo vector index --embedder hash     # offline, deterministic
+okfoo vector index --embedder onnx     # MiniLM via ONNX Runtime
 okfoo vector index --incremental
 okfoo vector status
 ```
+
+ONNX models are downloaded once and cached under `~/.cache/okfoo/onnx-minilm`
+(override with `OKFOO_ONNX_CACHE`).
 
 ### `okfoo eval`
 
@@ -184,7 +188,7 @@ Score retrieval against a golden query set.
 | `--strategies LIST` | `lexical,semantic,hybrid` (default `lexical`). |
 | `--compare` | Shortcut for all three strategies. |
 | `--vector FILE` | Vector index path. |
-| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--embedder auto\|onnx\|minilm\|hash` | Embedder selection. |
 | `--group-by concept\|source\|folder` | Evaluate grouped projections. |
 | `--min-recall F` / `--min-mrr F` / `--min-ndcg F` | Exit 1 below a threshold. |
 | `--min-src-recall F` | Grouped source-recall threshold. |

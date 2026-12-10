@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:10:13+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T09:10:13+00:00'
-x-okfoo-source-hash: 5b0278051cee8fae4def9057893122b41842666805522cc31e12b609f8da7d4b
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 4c088946206c894b23d067bb9712e91ff974dbf7eb2c3a239b55d864b9fcfc53
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 11131 |
-| Lines | 378 |
+| Bytes | 11358 |
+| Lines | 382 |
 
 ## Content
 
@@ -188,7 +188,7 @@ Generate OKF §8 `index.md` files. Dry-run (diff) by default.
 | `--semantic` | Enable the semantic channel. |
 | `--lexical-weight F` | RRF weight for lexical (default 0.5). |
 | `--vector FILE` | Vector index path. |
-| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--embedder auto\|onnx\|minilm\|hash` | Embedder selection. |
 | `--no-cache` | Bypass the persistent BM25 cache. |
 | `--group-by concept\|source\|folder` | Group results. |
 | `--json` | JSON output. |
@@ -202,15 +202,19 @@ search fuses the two channels; otherwise it builds an in-memory index.
 | --- | --- |
 | `--bundle DIR` | Bundle root. |
 | `--index FILE` | Index path (default `<bundle>/.okfoo/vector.json`). |
-| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--embedder auto\|onnx\|minilm\|hash` | Embedder selection. |
 | `--incremental` | Reuse vectors for unchanged chunks. |
 | `--json` | JSON output (status). |
 
 ```bash
-okfoo vector index --embedder hash
+okfoo vector index --embedder hash     # offline, deterministic
+okfoo vector index --embedder onnx     # MiniLM via ONNX Runtime
 okfoo vector index --incremental
 okfoo vector status
 ```
+
+ONNX models are downloaded once and cached under `~/.cache/okfoo/onnx-minilm`
+(override with `OKFOO_ONNX_CACHE`).
 
 ### `okfoo eval`
 
@@ -223,7 +227,7 @@ Score retrieval against a golden query set.
 | `--strategies LIST` | `lexical,semantic,hybrid` (default `lexical`). |
 | `--compare` | Shortcut for all three strategies. |
 | `--vector FILE` | Vector index path. |
-| `--embedder auto\|minilm\|hash` | Embedder selection. |
+| `--embedder auto\|onnx\|minilm\|hash` | Embedder selection. |
 | `--group-by concept\|source\|folder` | Evaluate grouped projections. |
 | `--min-recall F` / `--min-mrr F` / `--min-ndcg F` | Exit 1 below a threshold. |
 | `--min-src-recall F` | Grouped source-recall threshold. |

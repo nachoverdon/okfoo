@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:36:08+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /src/okfoo/search.py
   title: src/okfoo/search.py
-  last_modified: '2026-12-09T23:36:08+00:00'
-x-okfoo-source-hash: b99d71f14eb080851109baf811c804c0386846dc10f7b7a6fa6ef94d0230b61c
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 71ff314964ed6c48fb0276030eaee598788531bf5b27b3041d96894127c36579
 okf_id: okf_20e786a9ff5f30f7f64c594d78a17a0a
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/search.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/search.py` |
-| Bytes | 20332 |
-| Lines | 655 |
+| Bytes | 20856 |
+| Lines | 666 |
 
 ## Symbols
 
@@ -56,15 +56,15 @@ Auto-generated concept for `src/okfoo/search.py`.
 | function | `_snippet` | 378 |
 | class | `SemanticUnavailable` | 396 |
 | class | `SemanticIndex` | 401 |
-| method | `SemanticIndex._load` | 410 |
-| method | `SemanticIndex.add` | 425 |
-| method | `SemanticIndex.build` | 438 |
-| method | `SemanticIndex.search` | 452 |
-| function | `_rrf` | 488 |
-| function | `search` | 532 |
-| function | `_dedupe_by_concept` | 584 |
-| function | `fuse_hits` | 597 |
-| function | `group_hits` | 620 |
+| method | `SemanticIndex._load` | 412 |
+| method | `SemanticIndex.add` | 430 |
+| method | `SemanticIndex.build` | 443 |
+| method | `SemanticIndex.search` | 458 |
+| function | `_rrf` | 494 |
+| function | `search` | 538 |
+| function | `_dedupe_by_concept` | 595 |
+| function | `fuse_hits` | 608 |
+| function | `group_hits` | 631 |
 
 ## API Documentation
 
@@ -163,7 +163,8 @@ Raised when semantic search dependencies or a model are unavailable.
 
 [class] SemanticIndex
 
-Optional embedding index backed by ``sentence-transformers``.
+Optional embedding index backed by ``sentence-transformers`` or a
+caller-provided :class:`~okfoo.embeddings.Embedder`.
 
 [method] SemanticIndex.add
 
@@ -190,6 +191,8 @@ Args:
     semantic_weight: RRF weight for the semantic channel.
     model_name: Sentence-transformers model identifier.
     cache_path: Optional persistent BM25 cache file.
+    semantic_embedder: Optional pre-constructed embedder for the semantic
+        channel (for example an ONNX or hashing backend).
 
 Returns:
     Fused, deduplicated hits (one per concept), sorted by score.
@@ -620,9 +623,11 @@ class SemanticUnavailable(RuntimeError):
 
 @dataclass
 class SemanticIndex:
-    """Optional embedding index backed by ``sentence-transformers``."""
+    """Optional embedding index backed by ``sentence-transformers`` or a
+    caller-provided :class:`~okfoo.embeddings.Embedder`."""
 
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    provided: object | None = field(default=None, repr=False)
     _embedder: object | None = None
     _chunks: list[_Chunk] = field(default_factory=list)
     _vectors: list[list[float]] = field(default_factory=list)
@@ -630,6 +635,9 @@ class SemanticIndex:
     @beartype
     def _load(self) -> object:
         if self._embedder is not None:
+            return self._embedder
+        if self.provided is not None:
+            self._embedder = self.provided
             return self._embedder
         try:
             from okfoo.embeddings import SentenceTransformerEmbedder
@@ -662,9 +670,10 @@ class SemanticIndex:
         *,
         model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
         max_chars: int = 1024,
+        embedder: object | None = None,
     ) -> SemanticIndex:
         """Build a semantic index from concepts."""
-        index = cls(model_name=model_name)
+        index = cls(model_name=model_name, provided=embedder)
         for concept in concepts:
             index.add(concept, max_chars=max_chars)
         return index
@@ -713,10 +722,4 @@ def _rrf(
     lexical_weight: float,
     semantic_weight: float,
 ) -> list[SearchHit]:
-    scores: dict[int, float] = {}
-    representatives: dict[int, SearchHit] = {}
-    channels: dict[int, set[str]] = {}
-
-    def accumulate(hits: list[SearchHit], weight: float, name: str) -> None:
-        for rank, hit in enumerate(hits, start=1):
 ```

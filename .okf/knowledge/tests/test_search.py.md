@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:36:08+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /tests/test_search.py
   title: tests/test_search.py
-  last_modified: '2026-12-09T23:36:08+00:00'
-x-okfoo-source-hash: 1f8ae197c13c7f644382a0d3f082495c190c106d2f12fda1365264185cca4eb4
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 29b60a26813013c44e8bd844793761addc8898db23e8f934cdc577713daaf9fa
 okf_id: okf_6482ebbf4f51be31931c70c497c58ec4
 ---
 
@@ -29,26 +29,27 @@ Auto-generated concept for `tests/test_search.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_search.py` |
-| Bytes | 5480 |
-| Lines | 174 |
+| Bytes | 5822 |
+| Lines | 184 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_fake_sentence_transformers` | 22 |
-| function | `test_tokenize_splits_identifiers` | 48 |
-| function | `test_tokenize_cjk_bigrams` | 57 |
-| function | `test_tokenize_removes_stopwords` | 62 |
-| function | `test_bm25_ranks_relevant_concept` | 67 |
-| function | `test_search_returns_no_zero_score` | 76 |
-| function | `test_group_hits_by_folder` | 82 |
-| function | `test_semantic_index_ranks_by_similarity` | 95 |
-| function | `test_hybrid_search_fuses_channels` | 105 |
-| function | `test_semantic_search_unavailable` | 114 |
-| function | `test_fuse_hits_dedupes_and_labels_both` | 124 |
-| function | `test_bm25_cache_round_trip` | 142 |
-| function | `test_bm25_cache_hits_and_invalidates` | 153 |
+| function | `_fake_sentence_transformers` | 23 |
+| function | `test_tokenize_splits_identifiers` | 49 |
+| function | `test_tokenize_cjk_bigrams` | 58 |
+| function | `test_tokenize_removes_stopwords` | 63 |
+| function | `test_bm25_ranks_relevant_concept` | 68 |
+| function | `test_search_returns_no_zero_score` | 77 |
+| function | `test_group_hits_by_folder` | 83 |
+| function | `test_semantic_index_ranks_by_similarity` | 96 |
+| function | `test_hybrid_search_fuses_channels` | 106 |
+| function | `test_semantic_search_unavailable` | 115 |
+| function | `test_fuse_hits_dedupes_and_labels_both` | 125 |
+| function | `test_semantic_search_with_provided_embedder` | 143 |
+| function | `test_bm25_cache_round_trip` | 152 |
+| function | `test_bm25_cache_hits_and_invalidates` | 163 |
 
 ## API Documentation
 
@@ -71,6 +72,7 @@ import sys
 import types
 from pathlib import Path
 
+from okfoo.embeddings import HashingEmbedder
 from okfoo.parser import load_bundle
 from okfoo.search import (
     BM25Index,
@@ -202,6 +204,15 @@ def test_fuse_hits_dedupes_and_labels_both() -> None:
     assert fused[0].title == "A"
     assert fused[0].channel == "both"
     assert fused[1].channel == "lexical"
+
+
+def test_semantic_search_with_provided_embedder(bundle: Path) -> None:
+    concepts = load_bundle(bundle)
+    hits = search(
+        concepts, "caching", semantic=True, semantic_embedder=HashingEmbedder()
+    )
+    assert hits
+    assert any(hit.channel in {"semantic", "both"} for hit in hits)
 
 
 def test_bm25_cache_round_trip(bundle: Path, tmp_path: Path) -> None:

@@ -6,6 +6,7 @@ import sys
 import types
 from pathlib import Path
 
+from okfoo.embeddings import HashingEmbedder
 from okfoo.parser import load_bundle
 from okfoo.search import (
     BM25Index,
@@ -137,6 +138,15 @@ def test_fuse_hits_dedupes_and_labels_both() -> None:
     assert fused[0].title == "A"
     assert fused[0].channel == "both"
     assert fused[1].channel == "lexical"
+
+
+def test_semantic_search_with_provided_embedder(bundle: Path) -> None:
+    concepts = load_bundle(bundle)
+    hits = search(
+        concepts, "caching", semantic=True, semantic_embedder=HashingEmbedder()
+    )
+    assert hits
+    assert any(hit.channel in {"semantic", "both"} for hit in hits)
 
 
 def test_bm25_cache_round_trip(bundle: Path, tmp_path: Path) -> None:

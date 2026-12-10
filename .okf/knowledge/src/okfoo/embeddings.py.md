@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /src/okfoo/embeddings.py
   title: src/okfoo/embeddings.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 5cf2ca16f15c1e312a6537da450c28f889f5187bb09617f3945cbeab02c8ed49
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: ba3e9cff91ac7bed7b684101ef0d150f42ec2f051033f09e88eb57bec5116343
 okf_id: okf_fa06408f0fa312564a40f1930d4c6541
 ---
 
@@ -29,33 +29,42 @@ Auto-generated concept for `src/okfoo/embeddings.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/embeddings.py` |
-| Bytes | 4948 |
-| Lines | 164 |
+| Bytes | 10123 |
+| Lines | 310 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Embedder` | 27 |
-| method | `Embedder.name` | 31 |
-| method | `Embedder.dimension` | 36 |
-| method | `Embedder.embed_query` | 40 |
-| method | `Embedder.embed_documents` | 44 |
-| function | `_normalize` | 50 |
-| class | `HashingEmbedder` | 58 |
-| method | `HashingEmbedder.__init__` | 66 |
-| method | `HashingEmbedder.name` | 73 |
-| method | `HashingEmbedder.dimension` | 77 |
-| method | `HashingEmbedder._embed` | 81 |
-| method | `HashingEmbedder.embed_query` | 93 |
-| method | `HashingEmbedder.embed_documents` | 96 |
-| class | `SentenceTransformerEmbedder` | 100 |
-| method | `SentenceTransformerEmbedder.__init__` | 103 |
-| method | `SentenceTransformerEmbedder.name` | 117 |
-| method | `SentenceTransformerEmbedder.dimension` | 121 |
-| method | `SentenceTransformerEmbedder.embed_query` | 124 |
-| method | `SentenceTransformerEmbedder.embed_documents` | 128 |
-| function | `get_embedder` | 134 |
+| class | `Embedder` | 40 |
+| method | `Embedder.name` | 44 |
+| method | `Embedder.dimension` | 49 |
+| method | `Embedder.embed_query` | 53 |
+| method | `Embedder.embed_documents` | 57 |
+| function | `_normalize` | 63 |
+| class | `HashingEmbedder` | 71 |
+| method | `HashingEmbedder.__init__` | 79 |
+| method | `HashingEmbedder.name` | 86 |
+| method | `HashingEmbedder.dimension` | 90 |
+| method | `HashingEmbedder._embed` | 94 |
+| method | `HashingEmbedder.embed_query` | 106 |
+| method | `HashingEmbedder.embed_documents` | 109 |
+| class | `SentenceTransformerEmbedder` | 113 |
+| method | `SentenceTransformerEmbedder.__init__` | 116 |
+| method | `SentenceTransformerEmbedder.name` | 130 |
+| method | `SentenceTransformerEmbedder.dimension` | 134 |
+| method | `SentenceTransformerEmbedder.embed_query` | 137 |
+| method | `SentenceTransformerEmbedder.embed_documents` | 141 |
+| class | `OnnxMiniLmEmbedder` | 146 |
+| method | `OnnxMiniLmEmbedder.__init__` | 155 |
+| method | `OnnxMiniLmEmbedder.name` | 171 |
+| method | `OnnxMiniLmEmbedder.dimension` | 175 |
+| method | `OnnxMiniLmEmbedder._download` | 179 |
+| method | `OnnxMiniLmEmbedder._ensure_loaded` | 190 |
+| method | `OnnxMiniLmEmbedder._embed` | 222 |
+| method | `OnnxMiniLmEmbedder.embed_query` | 254 |
+| method | `OnnxMiniLmEmbedder.embed_documents` | 257 |
+| function | `get_embedder` | 262 |
 
 ## API Documentation
 
@@ -64,13 +73,15 @@ Auto-generated concept for `src/okfoo/embeddings.py`.
 
 Pluggable text embedders.
 
-Two implementations ship with okfoo:
+Three implementations ship with okfoo:
 
 * :class:`HashingEmbedder` — deterministic, dependency-free feature hashing.
   It is not *semantic*; it is an offline fallback that makes the vector
   pipeline testable and usable without a model download.
 * :class:`SentenceTransformerEmbedder` — real MiniLM-style embeddings when the
   optional ``sentence-transformers`` extra is installed.
+* :class:`OnnxMiniLmEmbedder` — ONNX Runtime MiniLM embeddings with a local
+  model cache, when the optional ``onnx`` extra is installed.
 
 [class] Embedder
 
@@ -104,17 +115,30 @@ exists so the vector pipeline works with no model and in CI.
 
 Embedder backed by ``sentence-transformers`` (optional).
 
+[class] OnnxMiniLmEmbedder
+
+Lazy ONNX Runtime MiniLM embedder with a local model cache.
+
+Requires the optional ``onnx`` extra (``onnxruntime``, ``tokenizers``,
+``numpy``, ``huggingface-hub``). Model files are downloaded once from
+Hugging Face and cached under ``OKFOO_ONNX_CACHE`` (default
+``~/.cache/okfoo/onnx-minilm``).
+
 [function] get_embedder
 
 Resolve an embedder by name.
 
 Args:
-    kind: ``auto`` (MiniLM when available, else hashing), ``minilm``
-        (sentence-transformers), or ``hash`` (offline fallback).
+    kind: ``auto`` (ONNX, then sentence-transformers, then hashing),
+        ``onnx`` (ONNX Runtime MiniLM), ``minilm`` (sentence-transformers),
+        or ``hash`` (offline fallback).
     model_name: Sentence-transformers model identifier.
 
 Returns:
     An :class:`Embedder`.
+
+Raises:
+    ValueError: If ``kind`` is unknown.
 ````
 
 ## Content
@@ -124,20 +148,25 @@ Excerpt of `src/okfoo/embeddings.py` (captured at generation).
 ```python
 """Pluggable text embedders.
 
-Two implementations ship with okfoo:
+Three implementations ship with okfoo:
 
 * :class:`HashingEmbedder` — deterministic, dependency-free feature hashing.
   It is not *semantic*; it is an offline fallback that makes the vector
   pipeline testable and usable without a model download.
 * :class:`SentenceTransformerEmbedder` — real MiniLM-style embeddings when the
   optional ``sentence-transformers`` extra is installed.
+* :class:`OnnxMiniLmEmbedder` — ONNX Runtime MiniLM embeddings with a local
+  model cache, when the optional ``onnx`` extra is installed.
 """
 
 from __future__ import annotations
 
 import hashlib
 import math
-from typing import Protocol, runtime_checkable
+import os
+import shutil
+from pathlib import Path
+from typing import Any, Protocol, runtime_checkable
 
 from beartype import beartype
 
@@ -145,6 +174,14 @@ from okfoo.search import tokenize
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_HASH_DIMENSION = 384
+DEFAULT_ONNX_MODEL_FILE = "onnx/model.onnx"
+DEFAULT_ONNX_TOKENIZER_FILE = "tokenizer.json"
+DEFAULT_ONNX_CACHE = Path(
+    os.environ.get(
+        "OKFOO_ONNX_CACHE",
+        str(Path.home() / ".cache" / "okfoo" / "onnx-minilm"),
+    )
+)
 
 
 @runtime_checkable
@@ -254,24 +291,153 @@ class SentenceTransformerEmbedder:
         return [[float(x) for x in vector] for vector in vectors]
 
 
+class OnnxMiniLmEmbedder:
+    """Lazy ONNX Runtime MiniLM embedder with a local model cache.
+
+    Requires the optional ``onnx`` extra (``onnxruntime``, ``tokenizers``,
+    ``numpy``, ``huggingface-hub``). Model files are downloaded once from
+    Hugging Face and cached under ``OKFOO_ONNX_CACHE`` (default
+    ``~/.cache/okfoo/onnx-minilm``).
+    """
+
+    def __init__(
+        self,
+        *,
+        cache_dir: Path | None = None,
+        repo_id: str = DEFAULT_MODEL,
+    ) -> None:
+        self._cache_dir = cache_dir or DEFAULT_ONNX_CACHE
+        self._repo_id = repo_id
+        self._name = f"onnx:{repo_id}"
+        self._dimension = DEFAULT_HASH_DIMENSION
+        self._session: Any | None = None
+        self._tokenizer: Any | None = None
+        self._numpy: Any | None = None
+        self._input_names: set[str] = set()
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def dimension(self) -> int:
+        return self._dimension
+
+    @beartype
+    def _download(self, filename: str) -> Path:
+        from huggingface_hub import hf_hub_download  # type: ignore[import-not-found]
+
+        return Path(
+            hf_hub_download(
+                repo_id=self._repo_id,
+                filename=filename,
+                cache_dir=str(self._cache_dir / "hf"),
+            )
+        )
+
+    def _ensure_loaded(self) -> None:
+        if self._session is not None:
+            return
+        try:
+            import numpy as np
+            import onnxruntime as ort  # type: ignore[import-not-found]
+            from tokenizers import Tokenizer  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise ImportError(
+                "ONNX embeddings need the 'onnx' extra: pip install 'okfoo[onnx]'"
+            ) from exc
+
+        self._cache_dir.mkdir(parents=True, exist_ok=True)
+        model_path = self._cache_dir / "model.onnx"
+        tokenizer_path = self._cache_dir / "tokenizer.json"
+        if not model_path.exists():
+            shutil.copyfile(self._download(DEFAULT_ONNX_MODEL_FILE), model_path)
+        if not tokenizer_path.exists():
+            shutil.copyfile(self._download(DEFAULT_ONNX_TOKENIZER_FILE), tokenizer_path)
+
+        session = ort.InferenceSession(
+            str(model_path), providers=["CPUExecutionProvider"]
+        )
+        tokenizer = Tokenizer.from_file(str(tokenizer_path))
+        tokenizer.enable_truncation(max_length=256)
+        tokenizer.enable_padding()
+        self._session = session
+        self._tokenizer = tokenizer
+        self._numpy = np
+        self._input_names = {item.name for item in session.get_inputs()}
+
+    @beartype
+    def _embed(self, texts: list[str]) -> list[list[float]]:
+        self._ensure_loaded()
+        np = self._numpy
+        tokenizer = self._tokenizer
+        session = self._session
+        assert np is not None and tokenizer is not None and session is not None
+
+        encodings = tokenizer.encode_batch(texts)
+        ids = np.array([encoding.ids for encoding in encodings], dtype=np.int64)
+        mask = np.array(
+            [encoding.attention_mask for encoding in encodings], dtype=np.int64
+        )
+        feeds: dict[str, Any] = {"input_ids": ids, "attention_mask": mask}
+        if "token_type_ids" in self._input_names:
+            feeds["token_type_ids"] = np.zeros_like(ids)
+
+        outputs = session.run(None, feeds)
+        hidden = next(
+            (output for output in outputs if getattr(output, "ndim", 0) == 3),
+            None,
+        )
+        if hidden is None:
+            raise RuntimeError("ONNX model did not return a 3D hidden state")
+        self._dimension = int(hidden.shape[-1])
+        mask_float = mask[..., None].astype(np.float32)
+        summed = (hidden * mask_float).sum(axis=1)
+        counts = np.clip(mask_float.sum(axis=1), 1e-9, None)
+        mean = summed / counts
+        norms = np.linalg.norm(mean, axis=1, keepdims=True)
+        normalized = mean / np.clip(norms, 1e-12, None)
+        return normalized.astype(np.float32).tolist()
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed([text])[0]
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._embed(texts)
+
+
 @beartype
 def get_embedder(kind: str = "auto", *, model_name: str = DEFAULT_MODEL) -> Embedder:
     """Resolve an embedder by name.
 
     Args:
-        kind: ``auto`` (MiniLM when available, else hashing), ``minilm``
-            (sentence-transformers), or ``hash`` (offline fallback).
+        kind: ``auto`` (ONNX, then sentence-transformers, then hashing),
+            ``onnx`` (ONNX Runtime MiniLM), ``minilm`` (sentence-transformers),
+            or ``hash`` (offline fallback).
         model_name: Sentence-transformers model identifier.
 
     Returns:
         An :class:`Embedder`.
+
+    Raises:
+        ValueError: If ``kind`` is unknown.
     """
     if kind == "hash":
         return HashingEmbedder()
+    if kind == "onnx":
+        return OnnxMiniLmEmbedder()
     if kind == "minilm":
         return SentenceTransformerEmbedder(model_name)
     if kind != "auto":
         raise ValueError(f"unknown embedder {kind!r}")
+    try:
+        import numpy  # noqa: F401
+        import onnxruntime  # noqa: F401
+        import tokenizers  # noqa: F401
+    except ImportError:
+        pass
+    else:
+        return OnnxMiniLmEmbedder()
     try:
         return SentenceTransformerEmbedder(model_name)
     except ImportError:
@@ -281,8 +447,12 @@ def get_embedder(kind: str = "auto", *, model_name: str = DEFAULT_MODEL) -> Embe
 __all__ = [
     "DEFAULT_HASH_DIMENSION",
     "DEFAULT_MODEL",
+    "DEFAULT_ONNX_CACHE",
+    "DEFAULT_ONNX_MODEL_FILE",
+    "DEFAULT_ONNX_TOKENIZER_FILE",
     "Embedder",
     "HashingEmbedder",
+    "OnnxMiniLmEmbedder",
     "SentenceTransformerEmbedder",
     "get_embedder",
 ]

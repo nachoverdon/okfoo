@@ -1,0 +1,46 @@
+name: Semantic
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semantic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache ONNX model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/okfoo
+          key: okfoo-onnx-minilm-v1
+
+      - name: Install ONNX extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[onnx]'
+
+      - name: Build ONNX vector index
+        run: okfoo vector index --embedder onnx
+
+      - name: Semantic retrieval gate
+        run: |
+          okfoo eval \
+            --golden benchmarks/golden_semantic.json \
+            --strategies semantic,hybrid --embedder onnx \
+            --min-recall 0.85 --min-mrr 0.75 --min-ndcg 0.75 \
+            --json > semantic-eval.json
+
+      - name: Upload semantic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: semantic-eval-${{ github.run_id }}
+          path: semantic-eval.json

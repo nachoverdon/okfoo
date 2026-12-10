@@ -1,0 +1,17 @@
+{
+  "description": "Natural-language golden queries for semantic retrieval over the okfoo self-bundle.",
+  "k": 5,
+  "cases": [
+    {"query": "how do I validate a knowledge bundle", "expected_docs": ["tests/test_validate.py", "docs/CLI.md"]},
+    {"query": "where does the tool extract symbols and documentation from code", "expected_docs": ["src/okfoo/generate.py", "tests/test_generate.py"]},
+    {"query": "how does incremental vector indexing avoid re-embedding unchanged content", "expected_docs": ["src/okfoo/vector.py"]},
+    {"query": "which command starts the model context protocol server", "expected_docs": ["src/okfoo/mcp.py"]},
+    {"query": "how are durable notes captured and approved", "expected_docs": ["src/okfoo/capture.py", "tests/test_capture.py"]},
+    {"query": "what does the validator check for OKF conformance", "expected_docs": ["src/okfoo/validate.py"]},
+    {"query": "how do I configure Cursor Claude Code and Codex", "expected_docs": ["src/okfoo/agent.py"]},
+    {"query": "how is the bundle graph exported", "expected_docs": ["src/okfoo/dashboard.py"]},
+    {"query": "what licenses apply to the upstream projects", "expected_docs": ["ATTRIBUTION.md"]},
+    {"query": "how do I release to PyPI with trusted publishing", "expected_docs": ["docs/RELEASING.md"]},
+    {"query": "how are performance caches stored", "expected_docs": ["src/okfoo/cache.py", "docs/PERFORMANCE.md"]}
+  ]
+}

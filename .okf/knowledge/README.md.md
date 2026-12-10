@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:11:14+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T09:11:14+00:00'
-x-okfoo-source-hash: 65c6302dd146b74f081edc5e546551731c8ddd15c3582e979d4cc461975e1cba
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 1143d8237fe171c98b4147337b7b018a45127399330443f1807c22d4e3846210
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9815 |
-| Lines | 245 |
+| Bytes | 9893 |
+| Lines | 246 |
 
 ## Content
 
@@ -83,6 +83,7 @@ Optional extras:
 uv pip install 'okfoo[docs]'       # PDF / DOCX / XLSX / PPTX / HTML import
 # MOBI/AZW import uses Calibre's external ebook-convert (not bundled)
 uv pip install 'okfoo[semantic]'   # sentence-transformers semantic search
+uv pip install 'okfoo[onnx]'       # ONNX Runtime MiniLM (lighter than torch)
 ```
 
 ---

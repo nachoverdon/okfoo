@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:10:13+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T09:10:13+00:00'
-x-okfoo-source-hash: b539f52c08949405a2911296c635c313b84aaf4358885a6c371b4ecb65272110
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: 82a6feb3f45689abb18de39efa0db0302611e28e4c785b3428c86dd9b9e042d8
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 6504 |
-| Lines | 135 |
+| Bytes | 6924 |
+| Lines | 141 |
 
 ## Content
 
@@ -47,6 +47,12 @@ semantic versioning.
 
 ### Added
 
+- **ONNX semantic backend** — `okfoo[onnx]` uses ONNX Runtime + tokenizers
+  with a cached MiniLM model (`OKFOO_ONNX_CACHE`); `--embedder onnx` works for
+  vector, search and eval. `auto` prefers ONNX, then sentence-transformers,
+  then the hashing fallback.
+- **Semantic golden set and weekly gate** — `benchmarks/golden_semantic.json`
+  and a weekly `Semantic` workflow with recorded Recall@K/MRR/NDCG thresholds.
 - **Documentation-aware extraction** — Python docstrings, GoDoc, JSDoc,
   Javadoc/KDoc and Rustdoc comments are embedded in generated concepts under
   `## API Documentation` (fenced so example links are not validated as real

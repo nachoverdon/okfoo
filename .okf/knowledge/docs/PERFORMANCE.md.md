@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:11:14+00:00'
+  at: '2026-12-10T10:21:25+00:00'
 sources:
 - id: source
   resource: /docs/PERFORMANCE.md
   title: docs/PERFORMANCE.md
-  last_modified: '2026-12-10T09:11:14+00:00'
-x-okfoo-source-hash: 6848397a174bbca7fba076a35eeb3888df3e4f5a2887fa5a136731250911f52b
+  last_modified: '2026-12-10T10:21:25+00:00'
+x-okfoo-source-hash: d33e4ea72484a2003305ac65cc074cd20a4535abb24ac9f02334970884eabcc7
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/PERFORMANCE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PERFORMANCE.md` |
-| Bytes | 4728 |
-| Lines | 110 |
+| Bytes | 5769 |
+| Lines | 134 |
 
 ## Content
 
@@ -90,6 +90,28 @@ Caches live under `.okfoo/` (ignored by Git):
 - `.okf/knowledge/.okfoo/vector.json` — embeddings keyed by content hash;
   `vector index --incremental` re-embeds only changed chunks.
 
+## Semantic retrieval (ONNX MiniLM)
+
+- Backend: `okfoo[onnx]` (`onnxruntime`, `tokenizers`, `numpy`,
+  `huggingface-hub`), model `sentence-transformers/all-MiniLM-L6-v2`
+  (`onnx/model.onnx` + `tokenizer.json`).
+- Model cache: `~/.cache/okfoo/onnx-minilm` (override with
+  `OKFOO_ONNX_CACHE`), ~174 MB including the Hugging Face cache.
+- Build: first run ~13 s including model download; rebuild ~10 s for 150
+  chunks on the self-bundle. Index size ~2.0 MB.
+
+Golden set `benchmarks/golden_semantic.json` (11 natural-language queries,
+K=5):
+
+| Strategy | Recall@5 | MRR | NDCG |
+| --- | ---: | ---: | ---: |
+| lexical | 0.7273 | 0.6212 | 0.6204 |
+| semantic | **0.9545** | 0.7879 | 0.8189 |
+| hybrid | 0.9091 | **0.9091** | **0.8514** |
+
+The weekly `Semantic` workflow runs `okfoo vector index --embedder onnx` and
+gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
+
 ## Observations
 
 1. **Rendering dominates `sync`.** The cost is per-file work: reading, symbol
@@ -143,6 +165,8 @@ upstream okf design. The benchmark harness should be extended with a
   embedder, and `okfoo bench --runs 5` uploaded as an artifact. The lexical
   gate is the quality gate; the hash-semantic check only proves the pipeline
   still runs (real MiniLM embeddings are an optional extra).
+- Weekly: the `Semantic` workflow builds an ONNX MiniLM index and gates
+  semantic+hybrid retrieval (`Recall@5 ≥ 0.85`, `MRR ≥ 0.75`, `NDCG ≥ 0.75`).
 
 See `benchmarks/golden_self.json` for the golden queries and
 `.github/workflows/nightly.yml` for the scheduled run.
