@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:49:06+00:00'
+  at: '2026-12-10T14:50:57+00:00'
 sources:
 - id: source
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
-  last_modified: '2026-12-10T14:49:06+00:00'
-x-okfoo-source-hash: 1b42c81fdb52e00e97f91cbd67cedaf813dfbfe7c4034a0aa8b896d003645b25
+  last_modified: '2026-12-10T14:50:57+00:00'
+x-okfoo-source-hash: 7e2a47032304ca4e7ef51596f59c6e279cf9c3b0bd3ff3e6e743c4f4bcd8c59b
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/ARCHITECTURE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ARCHITECTURE.md` |
-| Bytes | 6911 |
-| Lines | 134 |
+| Bytes | 7004 |
+| Lines | 135 |
 
 ## Content
 
@@ -110,7 +110,8 @@ okf-base.yaml (manifest) ──► validator profile
    rules.
 2. Files are classified by extension, filtered (dot-paths, binaries, excludes,
    size caps) and rendered as concepts with metadata, symbols, extracted doc
-   comments and a bounded excerpt.
+   comments and a bounded excerpt. Content sniffing (NUL byte in the first
+   8 KiB) skips binary files with custom extensions.
 3. `--api-concepts` adds one `API` concept per public symbol for source files
    at or above `--api-min-lines`, carrying the matched doc comment, a source
    snippet and provenance back to the file.

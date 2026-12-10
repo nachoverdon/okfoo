@@ -71,7 +71,8 @@ okf-base.yaml (manifest) ──► validator profile
    rules.
 2. Files are classified by extension, filtered (dot-paths, binaries, excludes,
    size caps) and rendered as concepts with metadata, symbols, extracted doc
-   comments and a bounded excerpt.
+   comments and a bounded excerpt. Content sniffing (NUL byte in the first
+   8 KiB) skips binary files with custom extensions.
 3. `--api-concepts` adds one `API` concept per public symbol for source files
    at or above `--api-min-lines`, carrying the matched doc comment, a source
    snippet and provenance back to the file.

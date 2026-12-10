@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:49:06+00:00'
+  at: '2026-12-10T14:50:57+00:00'
 sources:
 - id: source
   resource: /tests/test_cli.py
   title: tests/test_cli.py
-  last_modified: '2026-12-10T14:49:06+00:00'
-x-okfoo-source-hash: e22e7367079f484241e9a18104afe9982d35402d7d78bf0bbc4ca24978c7c86f
+  last_modified: '2026-12-10T14:50:57+00:00'
+x-okfoo-source-hash: 193d18ac55c62529923beaacca822bdbe0b0b07c716e15cddb84b7067af5570d
 okf_id: okf_6fcfb87b62a954939cca72e0b9c5c035
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_cli.py` |
-| Bytes | 2092 |
-| Lines | 71 |
+| Bytes | 2808 |
+| Lines | 95 |
 
 ## Symbols
 
@@ -39,11 +39,12 @@ Auto-generated concept for `tests/test_cli.py`.
 | function | `_run` | 10 |
 | function | `test_init_creates_bundle_and_manifest` | 15 |
 | function | `test_sync_filter_flags_parse` | 22 |
-| function | `test_validate_cli_on_fixture` | 42 |
-| function | `test_validate_output_is_ascii` | 47 |
-| function | `test_validate_manifest_cli` | 56 |
-| function | `test_status_and_search_cli` | 60 |
-| function | `test_audit_cli` | 70 |
+| function | `test_sync_verbose_lists_skipped_binary` | 42 |
+| function | `test_validate_cli_on_fixture` | 66 |
+| function | `test_validate_output_is_ascii` | 71 |
+| function | `test_validate_manifest_cli` | 80 |
+| function | `test_status_and_search_cli` | 84 |
+| function | `test_audit_cli` | 94 |
 
 ## API Documentation
 
@@ -97,6 +98,30 @@ def test_sync_filter_flags_parse() -> None:
     assert args.include == ["vendor/keep.py"]
     assert args.gitignore is False
     assert args.verbose is True
+
+
+def test_sync_verbose_lists_skipped_binary(tmp_path: Path, capsys) -> None:
+    (tmp_path / "keep.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "capture.dat").write_bytes(b"header\x00payload")
+    output = tmp_path / ".okf" / "knowledge"
+    state = tmp_path / ".okf" / "state.json"
+    code = _run(
+        [
+            "sync",
+            "--repo",
+            str(tmp_path),
+            "--output",
+            str(output),
+            "--state",
+            str(state),
+            "--verbose",
+        ]
+    )
+    assert code == 0
+    captured = capsys.readouterr().out
+    assert "Skipped:" in captured
+    assert "capture.dat" in captured
+    assert not (output / "capture.dat.md").exists()
 
 
 def test_validate_cli_on_fixture(bundle: Path) -> None:
