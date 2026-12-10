@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T13:19:52+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: 30bdc4501351f51d3d9aed75f56dba6f70b6286b0dd7185995c352803b9c0875
+  last_modified: '2026-12-10T13:19:52+00:00'
+x-okfoo-source-hash: 2d58898b369b8ac13ca2cc60e932358604c36c4f2e7ad6d6a196e6c9cc52e533
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10559 |
-| Lines | 254 |
+| Bytes | 10704 |
+| Lines | 256 |
 
 ## Content
 
@@ -247,6 +247,8 @@ The bundle is regenerated from the tracked source tree; internal state
 - [Documentation site](https://nachoverdon.github.io/okfoo/) — rendered HTML
   version of these guides.
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
+- [`docs/API.md`](docs/API.md) — stable library surface.
+- [`docs/DEPRECATION.md`](docs/DEPRECATION.md) — deprecation windows and mechanics.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/SCALING.md`](docs/SCALING.md) — measured scale envelope and decisions.

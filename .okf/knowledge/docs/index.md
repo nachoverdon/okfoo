@@ -1,7 +1,9 @@
+- [API.md](API.md.md) — Document file docs/API.md (markdown).
 - [ARCHITECTURE.md](ARCHITECTURE.md.md) — Document file docs/ARCHITECTURE.md (markdown).
 - [CLI.md](CLI.md.md) — Document file docs/CLI.md (markdown).
 - [COMPATIBILITY.md](COMPATIBILITY.md.md) — Document file docs/COMPATIBILITY.md (markdown).
 - [DEPLOYMENT.md](DEPLOYMENT.md.md) — Document file docs/DEPLOYMENT.md (markdown).
+- [DEPRECATION.md](DEPRECATION.md.md) — Document file docs/DEPRECATION.md (markdown).
 - [index.md](index.md.md) — Document file docs/index.md (markdown).
 - [PERFORMANCE.md](PERFORMANCE.md.md) — Document file docs/PERFORMANCE.md (markdown).
 - [PLUGINS.md](PLUGINS.md.md) — Document file docs/PLUGINS.md (markdown).

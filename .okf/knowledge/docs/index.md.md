@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T13:19:52+00:00'
 sources:
 - id: source
   resource: /docs/index.md
   title: docs/index.md
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: f98f390119f4bebb2fe0d369b36f2cb7067c247bde6b3ab3800cfac0a4c5c2fa
+  last_modified: '2026-12-10T13:19:52+00:00'
+x-okfoo-source-hash: c9f2705899572312679b12b2792b683bee29e3578064db1408f9223f789f646d
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/index.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/index.md` |
-| Bytes | 2892 |
-| Lines | 85 |
+| Bytes | 3002 |
+| Lines | 87 |
 
 ## Content
 
@@ -106,6 +106,8 @@ okfoo mcp --http      # streamable HTTP MCP + /health
 ## Learn more
 
 - [CLI reference](CLI.md) — every command and flag.
+- [Public API](API.md) — stable library surface.
+- [Deprecations](DEPRECATION.md) — compatibility policy.
 - [Architecture](ARCHITECTURE.md) — modules and data flow.
 - [Performance](PERFORMANCE.md) — benchmarks, caches, HNSW decision.
 - [Scaling](SCALING.md) — measured envelope and HNSW decision.
