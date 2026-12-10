@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:45:49+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T11:45:49+00:00'
-x-okfoo-source-hash: 7146458be50a1123c2e32fdc5907f39ef1465b6f187321e3dd1c7c4e39a873cd
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: 876cd2efb108539979714e4ce7685321f1cce5e72b2ded351176772867c4a1d4
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 12734 |
-| Lines | 408 |
+| Bytes | 12975 |
+| Lines | 412 |
 
 ## Content
 
@@ -396,7 +396,7 @@ request selects one.
 
 | Option | Description |
 | --- | --- |
-| `--bundle DIR` | Bundle root. |
+| `--bundle [NAME=]DIR` | Bundle root; repeatable for multi-bundle serving. |
 | `--http` | Serve streamable HTTP at `POST /mcp` instead of stdio. |
 | `--host HOST` | Bind address (default `127.0.0.1`). |
 | `--port PORT` | HTTP port (default 8766). |
@@ -408,7 +408,11 @@ request selects one.
 okfoo mcp                                  # stdio
 okfoo mcp --http --port 8766               # local HTTP
 okfoo mcp --http --host 0.0.0.0 --token "$OKFOO_MCP_TOKEN"
+okfoo mcp --bundle main=.okf/knowledge --bundle docs=docs/.okf/knowledge
 ```
+
+In multi-bundle mode, tools accept an optional `bundle` argument matching the
+configured name (default: the first bundle).
 
 HTTP responses are JSON by default and SSE when the client sends
 `Accept: text/event-stream`. Non-loopback binds require a bearer token unless

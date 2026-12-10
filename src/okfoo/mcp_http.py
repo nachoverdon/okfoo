@@ -18,13 +18,12 @@ from __future__ import annotations
 import json
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 from beartype import beartype
 
-from okfoo.mcp import ServerState, handle_request
+from okfoo.mcp import BundleInput, ServerState, handle_request
 
 MAX_BODY_BYTES = 1 * 1024 * 1024
 LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
@@ -46,7 +45,7 @@ def _origin_allowed(origin: str, allowed_origins: tuple[str, ...]) -> bool:
 
 @beartype
 def make_server(
-    bundle: Path,
+    bundle: BundleInput,
     *,
     host: str = "127.0.0.1",
     port: int = 8766,
@@ -65,7 +64,10 @@ def make_server(
     Returns:
         A configured :class:`ThreadingHTTPServer`.
     """
-    bundle = bundle.resolve()
+    if isinstance(bundle, dict):
+        bundles = {name: path.resolve() for name, path in bundle.items()}
+    else:
+        bundles = {bundle.name or "default": bundle.resolve()}
     state = ServerState()
 
     class Handler(BaseHTTPRequestHandler):
@@ -157,7 +159,7 @@ def make_server(
                     response
                     for item in payload
                     if isinstance(item, dict)
-                    and (response := handle_request(bundle, item, state=state))
+                    and (response := handle_request(bundles, item, state=state))
                     is not None
                 ]
                 response_payload: Any = responses
@@ -165,7 +167,7 @@ def make_server(
                     self._send(202, b"", "text/plain")
                     return
             elif isinstance(payload, dict):
-                response = handle_request(bundle, payload, state=state)
+                response = handle_request(bundles, payload, state=state)
                 if response is None:
                     self._send(202, b"", "text/plain")
                     return
@@ -189,7 +191,7 @@ def make_server(
 
 @beartype
 def serve_http(
-    bundle: Path,
+    bundle: BundleInput,
     *,
     host: str = "127.0.0.1",
     port: int = 8766,

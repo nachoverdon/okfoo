@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:45:49+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T11:45:49+00:00'
-x-okfoo-source-hash: c147bc2c6cd9ad01f6feb72815d413cf46a5d7c472ee5ac69444f3d713a4a1ab
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: bef3f60efb89cd2a946e5f29d7ccb69b836b7630fbb964a01b1c0c302c98c2b2
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 65850 |
-| Lines | 1793 |
+| Bytes | 66404 |
+| Lines | 1811 |
 
 ## Symbols
 
@@ -64,16 +64,16 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | function | `_cmd_manifest` | 986 |
 | function | `_cmd_context` | 1029 |
 | function | `_cmd_mcp` | 1042 |
-| function | `_cmd_identity` | 1071 |
-| function | `_cmd_memory` | 1105 |
-| function | `_cmd_capture` | 1137 |
-| function | `_cmd_hook` | 1167 |
-| function | `_cmd_vector` | 1185 |
-| function | `_cmd_eval` | 1231 |
-| function | `_cmd_agent` | 1356 |
-| function | `_cmd_dashboard` | 1386 |
-| function | `build_parser` | 1397 |
-| function | `main` | 1784 |
+| function | `_cmd_identity` | 1084 |
+| function | `_cmd_memory` | 1118 |
+| function | `_cmd_capture` | 1150 |
+| function | `_cmd_hook` | 1180 |
+| function | `_cmd_vector` | 1198 |
+| function | `_cmd_eval` | 1244 |
+| function | `_cmd_agent` | 1369 |
+| function | `_cmd_dashboard` | 1399 |
+| function | `build_parser` | 1410 |
+| function | `main` | 1802 |
 
 ## API Documentation
 

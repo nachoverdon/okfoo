@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:45:49+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T11:45:49+00:00'
-x-okfoo-source-hash: 3f14830a8f7c979dbe5a4d5c3163ba2c75386fea75fc1b39afddb713cb1cd4d1
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: 82bafa6e62dbfc9c3b7fbde67ff3e1fd85397c24fc82367b9b46053d2aab80ea
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8448 |
-| Lines | 169 |
+| Bytes | 8587 |
+| Lines | 171 |
 
 ## Content
 
@@ -82,6 +82,8 @@ semantic versioning.
   and OpenCode.
 - **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
   tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
+- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
+  optional `bundle` argument and default to the first bundle.
 
 ### Fixed
 

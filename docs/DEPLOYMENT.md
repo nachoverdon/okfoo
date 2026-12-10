@@ -61,6 +61,17 @@ okfoo mcp --http --host 0.0.0.0 --port 8766 --token "$OKFOO_MCP_TOKEN"
   `--allow-unauthenticated`).
 - Browser origins must be local or listed with `--allow-origin`.
 
+## Multi-bundle serving
+
+```bash
+okfoo mcp \
+  --bundle main=.okf/knowledge \
+  --bundle docs=docs/.okf/knowledge
+```
+
+Tools accept an optional `bundle` argument (`main`, `docs`, ...); the first
+bundle is the default. This works over stdio and HTTP.
+
 ## Dashboard
 
 ```bash

@@ -1040,9 +1040,22 @@ def _cmd_context(args: argparse.Namespace) -> int:
 
 
 def _cmd_mcp(args: argparse.Namespace) -> int:
-    bundle = Path(args.bundle).resolve()
+    values = args.bundle or [str(DEFAULT_OUTPUT)]
+    bundles: dict[str, Path] = {}
+    for value in values:
+        if "=" in value:
+            name, raw_path = value.split("=", 1)
+        else:
+            raw_path = value
+            name = Path(raw_path).name or "default"
+        name = name.strip() or "default"
+        if name in bundles:
+            print(f"Error: duplicate bundle name {name!r}", file=sys.stderr)
+            return 2
+        bundles[name] = Path(raw_path).resolve()
+
     if not getattr(args, "http", False):
-        serve(bundle)
+        serve(bundles)
         return 0
     token = getattr(args, "token", None) or os.environ.get("OKFOO_MCP_TOKEN")
     host = getattr(args, "host", "127.0.0.1")
@@ -1054,7 +1067,7 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
         )
         return 2
     serve_http(
-        bundle,
+        bundles,
         host=host,
         port=args.port,
         token=token,
@@ -1621,7 +1634,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_log.set_defaults(func=_cmd_capture)
 
     p_mcp = subparsers.add_parser("mcp", help="Serve the bundle over MCP.")
-    p_mcp.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_mcp.add_argument(
+        "--bundle",
+        action="append",
+        default=None,
+        help="[NAME=]DIR, repeatable for multi-bundle serving.",
+    )
     p_mcp.add_argument(
         "--http", action="store_true", help="Use streamable HTTP instead of stdio."
     )

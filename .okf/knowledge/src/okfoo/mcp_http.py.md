@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:45:49+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /src/okfoo/mcp_http.py
   title: src/okfoo/mcp_http.py
-  last_modified: '2026-12-10T11:45:49+00:00'
-x-okfoo-source-hash: fff85eacc15f021f045406c6b17e2d0e79c82d0701bd29f9449beaa30d01685f
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: 42b8858eb3cdf0007e1b9c988216a7649f2252d58b7020ae25bef91bafb103af
 ---
 
 # Overview
@@ -28,17 +28,17 @@ Auto-generated concept for `src/okfoo/mcp_http.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/mcp_http.py` |
-| Bytes | 7201 |
-| Lines | 223 |
+| Bytes | 7355 |
+| Lines | 225 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `is_loopback_host` | 34 |
-| function | `_origin_allowed` | 40 |
-| function | `make_server` | 48 |
-| function | `serve_http` | 191 |
+| function | `is_loopback_host` | 33 |
+| function | `_origin_allowed` | 39 |
+| function | `make_server` | 47 |
+| function | `serve_http` | 193 |
 
 ## API Documentation
 
@@ -107,13 +107,12 @@ from __future__ import annotations
 import json
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 from beartype import beartype
 
-from okfoo.mcp import ServerState, handle_request
+from okfoo.mcp import BundleInput, ServerState, handle_request
 
 MAX_BODY_BYTES = 1 * 1024 * 1024
 LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
@@ -135,7 +134,7 @@ def _origin_allowed(origin: str, allowed_origins: tuple[str, ...]) -> bool:
 
 @beartype
 def make_server(
-    bundle: Path,
+    bundle: BundleInput,
     *,
     host: str = "127.0.0.1",
     port: int = 8766,
@@ -154,7 +153,10 @@ def make_server(
     Returns:
         A configured :class:`ThreadingHTTPServer`.
     """
-    bundle = bundle.resolve()
+    if isinstance(bundle, dict):
+        bundles = {name: path.resolve() for name, path in bundle.items()}
+    else:
+        bundles = {bundle.name or "default": bundle.resolve()}
     state = ServerState()
 
     class Handler(BaseHTTPRequestHandler):
@@ -246,7 +248,7 @@ def make_server(
                     response
                     for item in payload
                     if isinstance(item, dict)
-                    and (response := handle_request(bundle, item, state=state))
+                    and (response := handle_request(bundles, item, state=state))
                     is not None
                 ]
                 response_payload: Any = responses
@@ -254,7 +256,7 @@ def make_server(
                     self._send(202, b"", "text/plain")
                     return
             elif isinstance(payload, dict):
-                response = handle_request(bundle, payload, state=state)
+                response = handle_request(bundles, payload, state=state)
                 if response is None:
                     self._send(202, b"", "text/plain")
                     return
@@ -278,7 +280,7 @@ def make_server(
 
 @beartype
 def serve_http(
-    bundle: Path,
+    bundle: BundleInput,
     *,
     host: str = "127.0.0.1",
     port: int = 8766,

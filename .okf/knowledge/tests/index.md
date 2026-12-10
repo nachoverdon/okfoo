@@ -16,6 +16,7 @@
 - [test_importer_url.py](test_importer_url.py.md) — Source file tests/test_importer_url.py (python).
 - [test_mcp_http.py](test_mcp_http.py.md) — Source file tests/test_mcp_http.py (python).
 - [test_mcp_modern.py](test_mcp_modern.py.md) — Source file tests/test_mcp_modern.py (python).
+- [test_mcp_multibundle.py](test_mcp_multibundle.py.md) — Source file tests/test_mcp_multibundle.py (python).
 - [test_mcp_write.py](test_mcp_write.py.md) — Source file tests/test_mcp_write.py (python).
 - [test_memory.py](test_memory.py.md) — Source file tests/test_memory.py (python).
 - [test_parser.py](test_parser.py.md) — Source file tests/test_parser.py (python).

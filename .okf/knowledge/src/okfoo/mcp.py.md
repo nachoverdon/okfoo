@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:41:19+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /src/okfoo/mcp.py
   title: src/okfoo/mcp.py
-  last_modified: '2026-12-10T10:41:19+00:00'
-x-okfoo-source-hash: 005a8d0fb4f1c4fb05b46512bdd70fd0a2e84d92fa9736f48a938f8a324b1f41
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: 835afc47992ce7e2355986207e186026944ec87e4110a0b6e9b31401a9521add
 okf_id: okf_31e741b0ec46b1b710b57f12c9c5c94f
 ---
 
@@ -29,34 +29,37 @@ Auto-generated concept for `src/okfoo/mcp.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/mcp.py` |
-| Bytes | 27230 |
-| Lines | 838 |
+| Bytes | 28131 |
+| Lines | 866 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ServerState` | 69 |
-| class | `Tool` | 96 |
-| class | `Prompt` | 105 |
-| function | `_json_ready` | 230 |
-| function | `_tool_status` | 241 |
-| function | `_tool_search` | 251 |
-| function | `_tool_context` | 278 |
-| function | `_tool_manifest` | 300 |
-| function | `_tool_validate` | 327 |
-| function | `_tool_note` | 345 |
-| function | `_tool_feedback` | 363 |
-| function | `_tool_log` | 381 |
-| function | `_tool_definitions` | 408 |
-| function | `_tool_handlers` | 421 |
-| function | `_skill_resource` | 429 |
-| function | `_skill_descriptor` | 439 |
-| function | `_modern_result` | 455 |
-| function | `_has_modern_meta` | 473 |
-| function | `_has_skills_capability` | 478 |
-| function | `handle_request` | 487 |
-| function | `serve` | 788 |
+| class | `ServerState` | 70 |
+| class | `Tool` | 97 |
+| class | `Prompt` | 106 |
+| function | `_json_ready` | 231 |
+| function | `_tool_status` | 242 |
+| function | `_tool_search` | 252 |
+| function | `_tool_context` | 279 |
+| function | `_tool_manifest` | 301 |
+| function | `_tool_validate` | 328 |
+| function | `_tool_note` | 346 |
+| function | `_tool_feedback` | 364 |
+| function | `_tool_log` | 382 |
+| function | `_tool_definitions` | 409 |
+| function | `_tool_handlers` | 422 |
+| function | `_bundle_map` | 430 |
+| function | `_select_bundle` | 437 |
+| function | `_tool_dict` | 453 |
+| function | `_skill_resource` | 472 |
+| function | `_skill_descriptor` | 482 |
+| function | `_modern_result` | 498 |
+| function | `_has_modern_meta` | 516 |
+| function | `_has_skills_capability` | 521 |
+| function | `handle_request` | 530 |
+| function | `serve` | 812 |
 
 ## API Documentation
 
@@ -117,7 +120,7 @@ The first request selects the era: a modern request carrying ``_meta``
 selects ``2026-07-28``; ``initialize`` selects legacy ``2024-11-05``.
 
 Args:
-    bundle: Bundle root exposed to the agent.
+    bundle: Bundle root, or a name→root map for multi-bundle serving.
 ````
 
 ## Content
@@ -171,6 +174,7 @@ MODERN_PROTOCOL_VERSION = "2026-07-28"
 PROTOCOL_VERSION = LEGACY_PROTOCOL_VERSION
 SKILL_URI = "skill://okfoo/SKILL.md"
 SKILLS_EXTENSION_ID = "io.modelcontextprotocol/skills"
+BundleInput = Path | dict[str, Path]
 UNSUPPORTED_PROTOCOL_VERSION_CODE = -32022
 MISSING_CLIENT_CAPABILITY_CODE = -32021
 MODERN_ONLY_METHODS: frozenset[str] = frozenset(
@@ -553,6 +557,48 @@ def _tool_handlers() -> dict[str, Callable[[Path, dict[str, Any]], dict[str, Any
 
 
 @beartype
+def _bundle_map(bundle: BundleInput) -> dict[str, Path]:
+    if isinstance(bundle, dict):
+        return bundle
+    return {bundle.name or "default": bundle}
+
+
+@beartype
+def _select_bundle(bundle: BundleInput, arguments: Any) -> Path:
+    bundles = _bundle_map(bundle)
+    if not bundles:
+        raise ValueError("no bundles configured")
+    if not isinstance(arguments, dict):
+        return next(iter(bundles.values()))
+    name = arguments.get("bundle")
+    if name is None:
+        return next(iter(bundles.values()))
+    if str(name) not in bundles:
+        available = ", ".join(sorted(bundles))
+        raise ValueError(f"unknown bundle {name!r}; available: {available}")
+    return bundles[str(name)]
+
+
+@beartype
+def _tool_dict(tool: Tool) -> dict[str, Any]:
+    schema = dict(tool.input_schema)
+    properties = dict(schema.get("properties", {}))
+    properties.setdefault(
+        "bundle",
+        {
+            "type": "string",
+            "description": "Bundle name for multi-bundle servers.",
+        },
+    )
+    schema["properties"] = properties
+    return {
+        "name": tool.name,
+        "description": tool.description,
+        "inputSchema": schema,
+    }
+
+
+@beartype
 def _skill_resource() -> dict[str, Any]:
     return {
         "uri": SKILL_URI,
@@ -582,47 +628,4 @@ def _skill_descriptor() -> dict[str, Any]:
 def _modern_result(data: dict[str, Any], *, cacheable: bool) -> dict[str, Any]:
     result: dict[str, Any] = {
         "resultType": "complete",
-        "_meta": {
-            "io.modelcontextprotocol/serverInfo": {
-                "name": SERVER_NAME,
-                "version": SERVER_VERSION,
-            }
-        },
-    }
-    if cacheable:
-        result["ttlMs"] = 300000
-        result["cacheScope"] = "private"
-    result.update(data)
-    return result
-
-
-@beartype
-def _has_modern_meta(params: Any) -> bool:
-    return isinstance(params, dict) and "_meta" in params
-
-
-@beartype
-def _has_skills_capability(meta: dict[str, Any]) -> bool:
-    capabilities = meta.get("io.modelcontextprotocol/clientCapabilities")
-    if not isinstance(capabilities, dict):
-        return False
-    extensions = capabilities.get("extensions")
-    return isinstance(extensions, dict) and SKILLS_EXTENSION_ID in extensions
-
-
-@beartype
-def handle_request(
-    bundle: Path,
-    request: dict[str, Any],
-    *,
-    state: ServerState | None = None,
-) -> dict[str, Any] | None:
-    """Handle one JSON-RPC request, returning a response or None for notifications.
-
-    Args:
-        bundle: Bundle root exposed to the agent.
-        request: Parsed JSON-RPC request.
-        state: Optional process-lifetime era state. When omitted, each request
-            is handled independently (legacy unless modern ``_meta`` is
-            present), which keeps direct library calls convenient. ``serve``
 ```

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:45:49+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T11:45:49+00:00'
-x-okfoo-source-hash: a39accdf1271280f7977e69b095a5a249695af9041b298b71908378aa5702597
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: 85267343c598d977826e460a0b3b2fc55e3d3ee390642e90aa725a4c01a18a41
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 4901 |
-| Lines | 132 |
+| Bytes | 5016 |
+| Lines | 135 |
 
 ## Content
 
@@ -142,6 +142,9 @@ Status: `okfoo mcp --http` implemented (JSON/SSE, bearer token, origin checks,
 
 - Serve several bundles from one process with per-bundle selection.
 - Bundle-level status and validation.
+
+Status: `okfoo mcp --bundle [NAME=]DIR` implemented for stdio and HTTP;
+tools take an optional `bundle` argument.
 
 ### 5.4 Operations
 

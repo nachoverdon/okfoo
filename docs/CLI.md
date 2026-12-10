@@ -357,7 +357,7 @@ request selects one.
 
 | Option | Description |
 | --- | --- |
-| `--bundle DIR` | Bundle root. |
+| `--bundle [NAME=]DIR` | Bundle root; repeatable for multi-bundle serving. |
 | `--http` | Serve streamable HTTP at `POST /mcp` instead of stdio. |
 | `--host HOST` | Bind address (default `127.0.0.1`). |
 | `--port PORT` | HTTP port (default 8766). |
@@ -369,7 +369,11 @@ request selects one.
 okfoo mcp                                  # stdio
 okfoo mcp --http --port 8766               # local HTTP
 okfoo mcp --http --host 0.0.0.0 --token "$OKFOO_MCP_TOKEN"
+okfoo mcp --bundle main=.okf/knowledge --bundle docs=docs/.okf/knowledge
 ```
+
+In multi-bundle mode, tools accept an optional `bundle` argument matching the
+configured name (default: the first bundle).
 
 HTTP responses are JSON by default and SSE when the client sends
 `Accept: text/event-stream`. Non-loopback binds require a bearer token unless

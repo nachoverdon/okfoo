@@ -105,6 +105,9 @@ Status: `okfoo mcp --http` implemented (JSON/SSE, bearer token, origin checks,
 - Serve several bundles from one process with per-bundle selection.
 - Bundle-level status and validation.
 
+Status: `okfoo mcp --bundle [NAME=]DIR` implemented for stdio and HTTP;
+tools take an optional `bundle` argument.
+
 ### 5.4 Operations
 
 - Structured logs and metrics.

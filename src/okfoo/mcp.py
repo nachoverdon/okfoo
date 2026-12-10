@@ -44,6 +44,7 @@ MODERN_PROTOCOL_VERSION = "2026-07-28"
 PROTOCOL_VERSION = LEGACY_PROTOCOL_VERSION
 SKILL_URI = "skill://okfoo/SKILL.md"
 SKILLS_EXTENSION_ID = "io.modelcontextprotocol/skills"
+BundleInput = Path | dict[str, Path]
 UNSUPPORTED_PROTOCOL_VERSION_CODE = -32022
 MISSING_CLIENT_CAPABILITY_CODE = -32021
 MODERN_ONLY_METHODS: frozenset[str] = frozenset(
@@ -426,6 +427,48 @@ def _tool_handlers() -> dict[str, Callable[[Path, dict[str, Any]], dict[str, Any
 
 
 @beartype
+def _bundle_map(bundle: BundleInput) -> dict[str, Path]:
+    if isinstance(bundle, dict):
+        return bundle
+    return {bundle.name or "default": bundle}
+
+
+@beartype
+def _select_bundle(bundle: BundleInput, arguments: Any) -> Path:
+    bundles = _bundle_map(bundle)
+    if not bundles:
+        raise ValueError("no bundles configured")
+    if not isinstance(arguments, dict):
+        return next(iter(bundles.values()))
+    name = arguments.get("bundle")
+    if name is None:
+        return next(iter(bundles.values()))
+    if str(name) not in bundles:
+        available = ", ".join(sorted(bundles))
+        raise ValueError(f"unknown bundle {name!r}; available: {available}")
+    return bundles[str(name)]
+
+
+@beartype
+def _tool_dict(tool: Tool) -> dict[str, Any]:
+    schema = dict(tool.input_schema)
+    properties = dict(schema.get("properties", {}))
+    properties.setdefault(
+        "bundle",
+        {
+            "type": "string",
+            "description": "Bundle name for multi-bundle servers.",
+        },
+    )
+    schema["properties"] = properties
+    return {
+        "name": tool.name,
+        "description": tool.description,
+        "inputSchema": schema,
+    }
+
+
+@beartype
 def _skill_resource() -> dict[str, Any]:
     return {
         "uri": SKILL_URI,
@@ -485,7 +528,7 @@ def _has_skills_capability(meta: dict[str, Any]) -> bool:
 
 @beartype
 def handle_request(
-    bundle: Path,
+    bundle: BundleInput,
     request: dict[str, Any],
     *,
     state: ServerState | None = None,
@@ -538,7 +581,8 @@ def handle_request(
         if handler is None:
             return [{"type": "text", "text": f"unknown tool: {tool_name}"}], True
         try:
-            result = handler(bundle, arguments if isinstance(arguments, dict) else {})
+            selected = _select_bundle(bundle, arguments)
+            result = handler(selected, arguments if isinstance(arguments, dict) else {})
         except Exception as exc:  # noqa: BLE001 - surface as tool error
             return [{"type": "text", "text": str(exc)}], True
         return [
@@ -617,16 +661,7 @@ def handle_request(
             tools = sorted(_tool_definitions(), key=lambda tool: tool.name)
             return ok(
                 _modern_result(
-                    {
-                        "tools": [
-                            {
-                                "name": tool.name,
-                                "description": tool.description,
-                                "inputSchema": tool.input_schema,
-                            }
-                            for tool in tools
-                        ]
-                    },
+                    {"tools": [_tool_dict(tool) for tool in tools]},
                     cacheable=True,
                 )
             )
@@ -761,18 +796,7 @@ def handle_request(
             }
         )
     if method_name == "tools/list":
-        return ok(
-            {
-                "tools": [
-                    {
-                        "name": tool.name,
-                        "description": tool.description,
-                        "inputSchema": tool.input_schema,
-                    }
-                    for tool in _tool_definitions()
-                ]
-            }
-        )
+        return ok({"tools": [_tool_dict(tool) for tool in _tool_definitions()]})
     if method_name == "tools/call":
         tool_name = params.get("name")
         if str(tool_name) not in _tool_handlers():
@@ -785,16 +809,19 @@ def handle_request(
 
 
 @beartype
-def serve(bundle: Path) -> None:
+def serve(bundle: BundleInput) -> None:
     """Serve MCP over stdio until EOF.
 
     The first request selects the era: a modern request carrying ``_meta``
     selects ``2026-07-28``; ``initialize`` selects legacy ``2024-11-05``.
 
     Args:
-        bundle: Bundle root exposed to the agent.
+        bundle: Bundle root, or a name→root map for multi-bundle serving.
     """
-    bundle = bundle.resolve()
+    if isinstance(bundle, dict):
+        bundles = {name: path.resolve() for name, path in bundle.items()}
+    else:
+        bundles = {bundle.name or "default": bundle.resolve()}
     state = ServerState()
     for line in sys.stdin:
         line = line.strip()
@@ -809,13 +836,14 @@ def serve(bundle: Path) -> None:
                 "error": {"code": -32700, "message": "parse error"},
             }
         else:
-            response = handle_request(bundle, request, state=state)
+            response = handle_request(bundles, request, state=state)
         if response is not None:
             sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
             sys.stdout.flush()
 
 
 __all__ = [
+    "BundleInput",
     "LEGACY_PROTOCOL_VERSION",
     "MISSING_CLIENT_CAPABILITY_CODE",
     "MODERN_ONLY_METHODS",

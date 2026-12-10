@@ -43,6 +43,8 @@ semantic versioning.
   and OpenCode.
 - **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
   tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
+- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
+  optional `bundle` argument and default to the first bundle.
 
 ### Fixed
 

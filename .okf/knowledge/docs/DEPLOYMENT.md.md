@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:45:49+00:00'
+  at: '2026-12-10T11:50:03+00:00'
 sources:
 - id: source
   resource: /docs/DEPLOYMENT.md
   title: docs/DEPLOYMENT.md
-  last_modified: '2026-12-10T11:45:49+00:00'
-x-okfoo-source-hash: 051cc042068008629dea0805524737c8d867ef85ab76d9232a149c2c9b4b0bbb
+  last_modified: '2026-12-10T11:50:03+00:00'
+x-okfoo-source-hash: 1de5a976ea19f1a70bfcbcf90e8ded0b24addf6010e46c0640823b8371567fee
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/DEPLOYMENT.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/DEPLOYMENT.md` |
-| Bytes | 3205 |
-| Lines | 125 |
+| Bytes | 3456 |
+| Lines | 136 |
 
 ## Content
 
@@ -98,6 +98,17 @@ okfoo mcp --http --host 0.0.0.0 --port 8766 --token "$OKFOO_MCP_TOKEN"
 - Non-loopback binds require a token (or explicit
   `--allow-unauthenticated`).
 - Browser origins must be local or listed with `--allow-origin`.
+
+## Multi-bundle serving
+
+```bash
+okfoo mcp \
+  --bundle main=.okf/knowledge \
+  --bundle docs=docs/.okf/knowledge
+```
+
+Tools accept an optional `bundle` argument (`main`, `docs`, ...); the first
+bundle is the default. This works over stdio and HTTP.
 
 ## Dashboard
 
