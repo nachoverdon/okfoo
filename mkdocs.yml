@@ -33,6 +33,7 @@ nav:
   - CLI: CLI.md
   - Architecture: ARCHITECTURE.md
   - Performance: PERFORMANCE.md
+  - Roadmap: ROADMAP.md
   - Releasing: RELEASING.md
   - Porting: PORTING.md
 

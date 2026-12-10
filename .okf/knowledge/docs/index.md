@@ -4,3 +4,4 @@
 - [PERFORMANCE.md](PERFORMANCE.md.md) — Document file docs/PERFORMANCE.md (markdown).
 - [PORTING.md](PORTING.md.md) — Document file docs/PORTING.md (markdown).
 - [RELEASING.md](RELEASING.md.md) — Document file docs/RELEASING.md (markdown).
+- [ROADMAP.md](ROADMAP.md.md) — Document file docs/ROADMAP.md (markdown).

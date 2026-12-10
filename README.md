@@ -221,6 +221,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — Stage 4/5/6 plan and client matrix.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)

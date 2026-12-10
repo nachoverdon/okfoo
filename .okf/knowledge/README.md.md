@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:08+00:00'
+  at: '2026-12-10T09:00:17+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T08:14:08+00:00'
-x-okfoo-source-hash: b2b2bf99945fe339b7806f3efbc28cda3d2b69ddd66be8812188d33bcd731a8a
+  last_modified: '2026-12-10T09:00:17+00:00'
+x-okfoo-source-hash: 4682ce144777ee029a76fd7e57c13e3eb2d241b85cd3b4f439ff6b886e79ab5c
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9664 |
-| Lines | 243 |
+| Bytes | 9743 |
+| Lines | 244 |
 
 ## Content
 
@@ -260,6 +260,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — Stage 4/5/6 plan and client matrix.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
