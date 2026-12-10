@@ -4,6 +4,44 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [0.2.0] — 2026-12-10
+
+Performance and retrieval-quality hardening.
+
+### Added
+
+- **Benchmark harness (`bench.py`)** — `okfoo bench` measures scan, render,
+  validate, vector indexing and search with wall time and peak allocation.
+- **Parallel generation** — `okfoo sync --jobs N` and `okfoo watch --jobs N`
+  for larger working trees.
+- **Validation cache (`cache.py`)** — content-keyed whole-run diagnostics
+  (`.okfoo/validation-cache.json`); `validate --no-cache` bypasses it.
+- **BM25 cache** — persistent content-keyed lexical index
+  (`.okf/knowledge/.okfoo/bm25.json`); `search --no-cache` bypasses it.
+- **Grouped evaluation** — source recall, group NDCG, diversity and occupancy
+  (`okfoo eval --group-by concept|source|folder`).
+- **Retrieval gates** — `--min-recall`, `--min-mrr`, `--min-ndcg` and
+  `--min-src-recall` exit 1 below a threshold.
+- **Golden set and CI gates** — `benchmarks/golden_self.json`, a lexical gate
+  on every push, and a nightly lexical+hybrid gate with a benchmark artifact.
+- **Performance docs** — `docs/PERFORMANCE.md` with baselines, cache effects,
+  tuning and the exact-scan/HNSW decision.
+
+### Changed
+
+- BM25 tokenization filters English stop-words, improving natural-language
+  queries.
+- Generated concepts embed larger source excerpts (500 lines / 20k chars) and
+  include full Markdown documents (up to 200k chars), so later sections are
+  searchable.
+- `okfoo eval` deduplicates chunk hits by concept before scoring, fixing
+  recall values above 1.0.
+
+### Notes
+
+- The exact vector scan remains the default. HNSW is deferred until the
+  benchmark shows a need; see `docs/PERFORMANCE.md`.
+
 ## [0.1.0] — 2026-12-09
 
 First release: a Python merge of `superops-team/okf` and `okflint` for
@@ -22,27 +60,20 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
   multi-bundle vault support.
 - **Generator (`generate.py`)** — Git scan, deterministic concept emission,
   incremental state, orphan pruning, post-commit sync and pre-commit
-  validation hooks, best-effort symbol extraction (Python AST +
-  Go/Rust/JS/TS/Java regexes), source-hash stamping for clone-stable syncs,
-  hidden-path skipping, and `--jobs` parallel file work.
+  validation hooks, and best-effort symbol extraction (Python AST +
+  Go/Rust/JS/TS/Java regexes).
 - **Watcher (`watch.py`)** — dependency-free polling sync (`--once` for CI).
 - **Durable capture (`capture.py`)** — idempotent, size-limited note, feedback
   and dated log writes; exposed through both the CLI and MCP.
 - **Importer (`importer.py`)** — PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT and
   Markdown, with heading-aware derived chunks.
-- **Search (`search.py`)** — BM25 with identifier/CJK tokenization, English
-  stop-word filtering, optional semantic search, weighted RRF fusion, grouping
-  and a persistent content-keyed BM25 cache.
-- **Validation cache (`cache.py`)** — reuses whole-run diagnostics when the
-  manifest and target file metadata are unchanged (`--no-cache` bypasses).
-- **Benchmark harness (`bench.py`)** — `okfoo bench` measures scan, render,
-  validate, vector and search with wall time and peak allocation.
+- **Search (`search.py`)** — BM25 with identifier/CJK tokenization, optional
+  semantic search, weighted RRF fusion and grouping.
 - **Vector index (`vector.py`, `embeddings.py`)** — persistent JSON index with
   exact cosine search, content-hash incremental rebuilds, MiniLM when
   installed, and a deterministic hashing fallback.
 - **Evaluation (`eval.py`)** — Recall@K, Precision, MRR and NDCG against a
-  golden query set, strategy comparison, grouped source-recall/NDCG/diversity
-  metrics, and `--min-*` CI gates.
+  golden query set, with strategy comparison.
 - **Identity (`identity.py`)** — deterministic `okf_id` migration and
   `okf://concept/<id>` resolution.
 - **Memory (`memory.py`)** — current/all/history views and a
@@ -59,18 +90,16 @@ First release: a Python merge of `superops-team/okf` and `okflint` for
 - **Dashboard (`dashboard.py`)** — local read-only web UI and JSON API.
 - **Unified CLI** with `init`, `sync`/`scan`, `add`, `prune`, `validate`/`lint`,
   `validate-manifest`, `audit`, `index`, `search`, `status`, `doctor`,
-  `manifest`, `context`, `graph`, `export`, `vector`, `eval`, `bench`, `mcp`,
+  `manifest`, `context`, `graph`, `export`, `vector`, `eval`, `mcp`,
   `dashboard`, `agent`, `hook`, `identity`, `memory`, `note`, `feedback`,
   `log` and `watch`. `validate --strict` promotes warnings to failure.
 - **Documentation** — `docs/CLI.md`, `docs/ARCHITECTURE.md`,
-  `docs/PERFORMANCE.md`, `docs/RELEASING.md`, `docs/PORTING.md`,
-  `CHANGELOG.md`, `CONTRIBUTING.md` and `uv.lock`.
-- **Tests** — 580+ tests, including the adapted okflint suite that pins v0.3
+  `docs/PORTING.md`, `CHANGELOG.md`, `CONTRIBUTING.md` and `uv.lock`.
+- **Tests** — 500+ tests, including the adapted okflint suite that pins v0.3
   validator semantics.
-- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions (CI,
-  nightly retrieval/benchmark, release via PyPI trusted publishing),
-  pre-commit, and compliance artifacts (`NOTICE`, `LICENSES/` with Apache-2.0
-  and okflint MIT).
+- **Packaging/CI** — hatchling build, PEP 561 marker, GitHub Actions (CI and
+  release via PyPI trusted publishing), pre-commit, and compliance artifacts
+  (`NOTICE`, `LICENSES/` with Apache-2.0 and okflint MIT).
 
 ### Notes
 
