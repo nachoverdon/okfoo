@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:33:27+00:00'
+  at: '2026-12-10T10:37:07+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T10:33:27+00:00'
-x-okfoo-source-hash: bcaf9d8c3b313cc7bd7764ed409e3bf6e8a6b6256881ca82a4941e6fff976336
+  last_modified: '2026-12-10T10:37:07+00:00'
+x-okfoo-source-hash: c4fe51f3aefae5a64a10a259d3212d3f05b7034a127771aa352f8dbb9a6ded9e
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9988 |
-| Lines | 247 |
+| Bytes | 10012 |
+| Lines | 248 |
 
 ## Content
 
@@ -103,6 +103,7 @@ Import real documents:
 
 ```bash
 okfoo add report.pdf notes.docx data.xlsx
+okfoo add --url https://example.com/report.html
 ```
 
 Keep the bundle fresh on every commit:
@@ -149,7 +150,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
 | `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default. |
 | `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
-| `okfoo add <files>` | Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, EPUB, IPYNB, MOBI/AZW. |
+| `okfoo add <files> \| --url URL` | Import local documents or an http(s) URL. |
 | `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |
 | `okfoo prune` | Remove generated concepts whose source file disappeared. |
 | `okfoo validate` / `okfoo lint` | Normative v0.3 conformance gate (exit 0/1). |

@@ -13,6 +13,7 @@
 - [test_identity_memory_mcp.py](test_identity_memory_mcp.py.md) — Source file tests/test_identity_memory_mcp.py (python).
 - [test_importer.py](test_importer.py.md) — Source file tests/test_importer.py (python).
 - [test_importer_converters.py](test_importer_converters.py.md) — Source file tests/test_importer_converters.py (python).
+- [test_importer_url.py](test_importer_url.py.md) — Source file tests/test_importer_url.py (python).
 - [test_mcp_modern.py](test_mcp_modern.py.md) — Source file tests/test_mcp_modern.py (python).
 - [test_mcp_write.py](test_mcp_write.py.md) — Source file tests/test_mcp_write.py (python).
 - [test_memory.py](test_memory.py.md) — Source file tests/test_memory.py (python).

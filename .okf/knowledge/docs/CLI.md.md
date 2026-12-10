@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:33:27+00:00'
+  at: '2026-12-10T10:37:07+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T10:33:27+00:00'
-x-okfoo-source-hash: b3a85ce32f8b19583ad88cfff93db2f3f2697c13041411b30cf23cefa568fa31
+  last_modified: '2026-12-10T10:37:07+00:00'
+x-okfoo-source-hash: 09b662886140297f1891fa83de75302f0d0cce8c03e1e3a6235ab9c79d7e0caf
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 11444 |
-| Lines | 383 |
+| Bytes | 11840 |
+| Lines | 390 |
 
 ## Content
 
@@ -97,9 +97,16 @@ Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, EPUB, IPYNB, MOBI, AZW o
 
 | Option | Description |
 | --- | --- |
+| `--url URL` | Import an http(s) URL (repeatable). |
+| `--allow-private` | Permit private/loopback URL targets for trusted networks. |
 | `--repo DIR` | Repository root for bundle-relative paths. |
 | `--output DIR` | Bundle output. |
 | `--dry-run` | Convert and report without writing. |
+
+URL imports validate the scheme/host, block private, loopback, link-local and
+reserved addresses by default (SSRF protection), follow at most five validated
+redirects, and enforce a 32 MiB size cap and 30 s timeout. The original URL is
+recorded in `sources`.
 
 Requires `okfoo[docs]` for PDF/DOCX/XLSX/PPTX/HTML (HTML has a plain-text
 fallback). MOBI/AZW/AZW3 require Calibre's `ebook-convert` on `PATH`; Calibre

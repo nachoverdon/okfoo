@@ -58,9 +58,16 @@ Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, EPUB, IPYNB, MOBI, AZW o
 
 | Option | Description |
 | --- | --- |
+| `--url URL` | Import an http(s) URL (repeatable). |
+| `--allow-private` | Permit private/loopback URL targets for trusted networks. |
 | `--repo DIR` | Repository root for bundle-relative paths. |
 | `--output DIR` | Bundle output. |
 | `--dry-run` | Convert and report without writing. |
+
+URL imports validate the scheme/host, block private, loopback, link-local and
+reserved addresses by default (SSRF protection), follow at most five validated
+redirects, and enforce a 32 MiB size cap and 30 s timeout. The original URL is
+recorded in `sources`.
 
 Requires `okfoo[docs]` for PDF/DOCX/XLSX/PPTX/HTML (HTML has a plain-text
 fallback). MOBI/AZW/AZW3 require Calibre's `ebook-convert` on `PATH`; Calibre

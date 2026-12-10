@@ -13,19 +13,24 @@ from __future__ import annotations
 
 import csv
 import io
+import ipaddress
 import json
 import posixpath
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote
+from typing import Any
+from urllib.parse import unquote, urlparse
 
 from beartype import beartype
 
@@ -53,6 +58,23 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
 )
 DEFAULT_CHUNK_WORDS = 2000
 MAX_CHUNK_CHARS = 1024
+MAX_URL_BYTES = 32 * 1024 * 1024
+URL_TIMEOUT = 30.0
+MAX_REDIRECTS = 5
+
+_CONTENT_TYPE_EXTENSIONS: dict[str, str] = {
+    "text/html": ".html",
+    "application/xhtml+xml": ".html",
+    "application/pdf": ".pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+    "text/markdown": ".md",
+    "text/plain": ".txt",
+    "text/csv": ".csv",
+    "application/epub+zip": ".epub",
+    "application/x-mobipocket-ebook": ".mobi",
+}
 
 
 class ImportError_(RuntimeError):
@@ -520,6 +542,136 @@ def chunk_markdown(content: str, *, max_chars: int = MAX_CHUNK_CHARS) -> list[st
 
 
 # ---------------------------------------------------------------------------
+# URL import
+# ---------------------------------------------------------------------------
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, *, allow_private: bool) -> None:
+        self._allow_private = allow_private
+        self._count = 0
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        self._count += 1
+        if self._count > MAX_REDIRECTS:
+            raise ImportError_(f"{req.full_url}: too many redirects")
+        validate_url(newurl, allow_private=self._allow_private)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+@beartype
+def validate_url(url: str, *, allow_private: bool = False) -> None:
+    """Validate an http(s) URL and reject private/loopback targets.
+
+    Args:
+        url: URL to validate.
+        allow_private: Permit private/loopback addresses (trusted networks).
+
+    Raises:
+        ImportError_: If the URL is unsupported or resolves to a blocked
+            address.
+    """
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"}:
+        raise ImportError_(f"{url}: only http and https URLs are supported")
+    if not parsed.hostname:
+        raise ImportError_(f"{url}: missing hostname")
+    if parsed.username or parsed.password:
+        raise ImportError_(f"{url}: credentials in URLs are not allowed")
+    if allow_private:
+        return
+    try:
+        infos = socket.getaddrinfo(parsed.hostname, None, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ImportError_(f"{url}: cannot resolve host: {exc}") from exc
+    for info in infos:
+        raw_address = str(info[4][0]).split("%", 1)[0]
+        try:
+            address = ipaddress.ip_address(raw_address)
+        except ValueError:
+            continue
+        if (
+            address.is_private
+            or address.is_loopback
+            or address.is_link_local
+            or address.is_reserved
+            or address.is_multicast
+            or address.is_unspecified
+        ):
+            raise ImportError_(
+                f"{url}: private/loopback address blocked "
+                "(use --allow-private for trusted networks)"
+            )
+
+
+@beartype
+def _extension_for_content_type(content_type: str, url: str) -> str:
+    extension = _CONTENT_TYPE_EXTENSIONS.get(content_type)
+    if extension:
+        return extension
+    url_extension = Path(urlparse(url).path).suffix.lower()
+    if url_extension in SUPPORTED_EXTENSIONS:
+        return url_extension
+    raise ImportError_(f"{url}: unsupported content type {content_type!r}")
+
+
+@beartype
+def _filename_from_headers(headers: Any, url: str, content_type: str) -> str:
+    disposition = headers.get("Content-Disposition", "")
+    match = re.search(r"filename\*?=(?:UTF-8''|\")?([^\";]+)", disposition)
+    name = unquote(match.group(1)) if match else ""
+    if not name:
+        name = Path(urlparse(url).path).name or "download"
+    name = Path(name).name.strip() or "download"
+    suffix = Path(name).suffix.lower()
+    if suffix not in SUPPORTED_EXTENSIONS:
+        name += _extension_for_content_type(content_type, url)
+    return name
+
+
+@beartype
+def _fetch_url(
+    url: str,
+    *,
+    allow_private: bool,
+    destination_dir: Path,
+    max_bytes: int = MAX_URL_BYTES,
+    timeout: float = URL_TIMEOUT,
+) -> tuple[Path, str, str]:
+    validate_url(url, allow_private=allow_private)
+    opener = urllib.request.build_opener(
+        _SafeRedirectHandler(allow_private=allow_private)
+    )
+    request = urllib.request.Request(url, headers={"User-Agent": "okfoo-importer/0.4"})
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            content_type = response.headers.get_content_type()
+            content_length = response.headers.get("Content-Length")
+            if content_length and int(content_length) > max_bytes:
+                raise ImportError_(f"{url}: response exceeds {max_bytes} bytes")
+            filename = _filename_from_headers(response.headers, url, content_type)
+            destination = destination_dir / filename
+            total = 0
+            with destination.open("wb") as handle:
+                while True:
+                    chunk = response.read(64 * 1024)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise ImportError_(f"{url}: response exceeds {max_bytes} bytes")
+                    handle.write(chunk)
+    except ImportError_:
+        raise
+    except (OSError, ValueError, urllib.error.URLError) as exc:
+        raise ImportError_(f"{url}: download failed: {exc}") from exc
+    if total == 0:
+        destination.unlink(missing_ok=True)
+        raise ImportError_(f"{url}: empty response")
+    return destination, content_type, filename
+
+
+# ---------------------------------------------------------------------------
 # Import
 # ---------------------------------------------------------------------------
 
@@ -572,6 +724,7 @@ def import_document(
     repo_root: Path | None = None,
     chunk_words: int = DEFAULT_CHUNK_WORDS,
     dry_run: bool = False,
+    resource_override: str | None = None,
 ) -> ImportResult:
     """Import one document, optionally emitting derived chunk concepts.
 
@@ -582,6 +735,8 @@ def import_document(
         chunk_words: Word count above which derived ``__cN`` concepts are
             written.
         dry_run: Compute the plan without writing.
+        resource_override: Optional resource URI recorded in frontmatter (for
+            example the original URL for a downloaded document).
 
     Returns:
         An :class:`ImportResult`.
@@ -605,6 +760,8 @@ def import_document(
         )
     except ValueError:
         resource = str(source)
+    if resource_override:
+        resource = resource_override
     written: list[Path] = [destination]
 
     if not dry_run:
@@ -681,6 +838,43 @@ def import_documents(
     return results
 
 
+@beartype
+def import_url(
+    url: str,
+    *,
+    output: Path,
+    repo_root: Path | None = None,
+    allow_private: bool = False,
+    dry_run: bool = False,
+) -> ImportResult:
+    """Download and import a document from an http(s) URL.
+
+    Args:
+        url: Source URL.
+        output: Bundle output directory.
+        repo_root: Repository root used for bundle-relative paths.
+        allow_private: Permit private/loopback targets (trusted networks).
+        dry_run: Compute the plan without writing.
+
+    Returns:
+        An :class:`ImportResult` pointing at the downloaded temporary file.
+
+    Raises:
+        ImportError_: If validation, download or conversion fails.
+    """
+    with tempfile.TemporaryDirectory(prefix="okfoo-url-") as tmp:
+        path, _content_type, _filename = _fetch_url(
+            url, allow_private=allow_private, destination_dir=Path(tmp)
+        )
+        return import_document(
+            path,
+            output=output,
+            repo_root=repo_root,
+            dry_run=dry_run,
+            resource_override=url,
+        )
+
+
 __all__ = [
     "ImportError_",
     "ImportResult",
@@ -689,4 +883,6 @@ __all__ = [
     "convert",
     "import_document",
     "import_documents",
+    "import_url",
+    "validate_url",
 ]

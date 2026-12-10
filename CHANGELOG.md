@@ -24,6 +24,9 @@ semantic versioning.
   fenced blocks.
 - **EPUB import** — spine XHTML is extracted with the standard library
   (`zipfile` + XML), no extra dependency.
+- **URL import** — `okfoo add --url` with SSRF protections (private/loopback
+  blocked by default), validated redirects, size/time limits and URL
+  provenance.
 - **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
   measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
 

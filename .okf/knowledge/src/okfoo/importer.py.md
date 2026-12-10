@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:33:27+00:00'
+  at: '2026-12-10T10:37:07+00:00'
 sources:
 - id: source
   resource: /src/okfoo/importer.py
   title: src/okfoo/importer.py
-  last_modified: '2026-12-10T10:33:27+00:00'
-x-okfoo-source-hash: 784ab298e0f75494d90ee422bee03d4d55b94f860d5afa9a3828d3bbee034a4f
+  last_modified: '2026-12-10T10:37:07+00:00'
+x-okfoo-source-hash: ae55e9cb8eff2fc69484bd2291f80d3cb993cb1acd78981dedbe4bd155bf504b
 okf_id: okf_9340cbf860cfa0cf32dea3a2f53b9b6f
 ---
 
@@ -29,41 +29,49 @@ Auto-generated concept for `src/okfoo/importer.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/importer.py` |
-| Bytes | 22495 |
-| Lines | 692 |
+| Bytes | 29522 |
+| Lines | 888 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ImportError_` | 58 |
-| class | `ImportResult` | 63 |
-| class | `_HTMLTextExtractor` | 77 |
-| method | `_HTMLTextExtractor.__init__` | 82 |
-| method | `_HTMLTextExtractor.handle_starttag` | 87 |
-| method | `_HTMLTextExtractor.handle_endtag` | 93 |
-| method | `_HTMLTextExtractor.handle_data` | 99 |
-| method | `_HTMLTextExtractor.text` | 103 |
-| function | `_convert_markdown` | 109 |
-| function | `_convert_text` | 122 |
-| function | `_convert_csv` | 128 |
-| function | `_escape_cell` | 147 |
-| function | `_convert_html` | 152 |
-| function | `_convert_pdf` | 173 |
-| function | `_convert_docx` | 189 |
-| function | `_convert_xlsx` | 203 |
-| function | `_convert_pptx` | 228 |
-| function | `_html_string_to_markdown` | 246 |
-| function | `_convert_epub` | 257 |
-| function | `_convert_ipynb` | 342 |
-| function | `_convert_ebook` | 390 |
-| function | `convert` | 444 |
-| function | `_first_heading` | 470 |
-| function | `chunk_markdown` | 479 |
-| function | `_target_for` | 528 |
-| function | `_render_document` | 539 |
-| function | `import_document` | 568 |
-| function | `import_documents` | 655 |
+| class | `ImportError_` | 80 |
+| class | `ImportResult` | 85 |
+| class | `_HTMLTextExtractor` | 99 |
+| method | `_HTMLTextExtractor.__init__` | 104 |
+| method | `_HTMLTextExtractor.handle_starttag` | 109 |
+| method | `_HTMLTextExtractor.handle_endtag` | 115 |
+| method | `_HTMLTextExtractor.handle_data` | 121 |
+| method | `_HTMLTextExtractor.text` | 125 |
+| function | `_convert_markdown` | 131 |
+| function | `_convert_text` | 144 |
+| function | `_convert_csv` | 150 |
+| function | `_escape_cell` | 169 |
+| function | `_convert_html` | 174 |
+| function | `_convert_pdf` | 195 |
+| function | `_convert_docx` | 211 |
+| function | `_convert_xlsx` | 225 |
+| function | `_convert_pptx` | 250 |
+| function | `_html_string_to_markdown` | 268 |
+| function | `_convert_epub` | 279 |
+| function | `_convert_ipynb` | 364 |
+| function | `_convert_ebook` | 412 |
+| function | `convert` | 466 |
+| function | `_first_heading` | 492 |
+| function | `chunk_markdown` | 501 |
+| class | `_SafeRedirectHandler` | 549 |
+| method | `_SafeRedirectHandler.__init__` | 550 |
+| method | `_SafeRedirectHandler.redirect_request` | 554 |
+| function | `validate_url` | 563 |
+| function | `_extension_for_content_type` | 608 |
+| function | `_filename_from_headers` | 619 |
+| function | `_fetch_url` | 633 |
+| function | `_target_for` | 680 |
+| function | `_render_document` | 691 |
+| function | `import_document` | 720 |
+| function | `import_documents` | 812 |
+| function | `import_url` | 842 |
 
 ## API Documentation
 
@@ -135,6 +143,18 @@ Args:
 Returns:
     Non-empty chunks, each starting with its own heading when available.
 
+[function] validate_url
+
+Validate an http(s) URL and reject private/loopback targets.
+
+Args:
+    url: URL to validate.
+    allow_private: Permit private/loopback addresses (trusted networks).
+
+Raises:
+    ImportError_: If the URL is unsupported or resolves to a blocked
+        address.
+
 [function] import_document
 
 Import one document, optionally emitting derived chunk concepts.
@@ -146,6 +166,8 @@ Args:
     chunk_words: Word count above which derived ``__cN`` concepts are
         written.
     dry_run: Compute the plan without writing.
+    resource_override: Optional resource URI recorded in frontmatter (for
+        example the original URL for a downloaded document).
 
 Returns:
     An :class:`ImportResult`.
@@ -160,6 +182,23 @@ Import several documents, continuing past per-file failures.
 Returns:
     One result per successful import; failures are reported via
     :class:`ImportError_` propagation when ``len(sources) == 1``.
+
+[function] import_url
+
+Download and import a document from an http(s) URL.
+
+Args:
+    url: Source URL.
+    output: Bundle output directory.
+    repo_root: Repository root used for bundle-relative paths.
+    allow_private: Permit private/loopback targets (trusted networks).
+    dry_run: Compute the plan without writing.
+
+Returns:
+    An :class:`ImportResult` pointing at the downloaded temporary file.
+
+Raises:
+    ImportError_: If validation, download or conversion fails.
 ````
 
 ## Content
@@ -182,19 +221,24 @@ from __future__ import annotations
 
 import csv
 import io
+import ipaddress
 import json
 import posixpath
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote
+from typing import Any
+from urllib.parse import unquote, urlparse
 
 from beartype import beartype
 
@@ -222,6 +266,23 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
 )
 DEFAULT_CHUNK_WORDS = 2000
 MAX_CHUNK_CHARS = 1024
+MAX_URL_BYTES = 32 * 1024 * 1024
+URL_TIMEOUT = 30.0
+MAX_REDIRECTS = 5
+
+_CONTENT_TYPE_EXTENSIONS: dict[str, str] = {
+    "text/html": ".html",
+    "application/xhtml+xml": ".html",
+    "application/pdf": ".pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+    "text/markdown": ".md",
+    "text/plain": ".txt",
+    "text/csv": ".csv",
+    "application/epub+zip": ".epub",
+    "application/x-mobipocket-ebook": ".mobi",
+}
 
 
 class ImportError_(RuntimeError):
@@ -645,26 +706,4 @@ def _first_heading(content: str) -> str | None:
 
 
 @beartype
-def chunk_markdown(content: str, *, max_chars: int = MAX_CHUNK_CHARS) -> list[str]:
-    """Split Markdown on ATX headings into bounded chunks.
-
-    Code fences and tables are kept intact: a chunk boundary is only inserted
-    before a heading, never inside a fenced block or a table.
-
-    Args:
-        content: Markdown body.
-        max_chars: Soft maximum size of a chunk.
-
-    Returns:
-        Non-empty chunks, each starting with its own heading when available.
-    """
-    lines = content.splitlines()
-    chunks: list[str] = []
-    current: list[str] = []
-    current_len = 0
-    in_fence = False
-
-    def flush() -> None:
-        nonlocal current, current_len
-        text = "\n".join(current).strip()
 ```

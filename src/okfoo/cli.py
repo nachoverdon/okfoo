@@ -45,7 +45,7 @@ from okfoo.generate import (
     uninstall_hook,
 )
 from okfoo.identity import IdentityError, ensure_ids, resolve_ref
-from okfoo.importer import ImportError_, import_documents
+from okfoo.importer import ImportError_, import_documents, import_url
 from okfoo.index import generate_indexes
 from okfoo.manifest import Manifest, ManifestError, RootConfig, load_manifest
 from okfoo.mcp import serve
@@ -632,20 +632,46 @@ def _cmd_add(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     output = Path(args.output)
     sources = [Path(p).resolve() for p in args.files]
-    try:
-        results = import_documents(
-            sources, output=output, repo_root=repo, dry_run=args.dry_run
-        )
-    except ImportError_ as exc:
-        print(f"Import error: {exc}", file=sys.stderr)
-        return 1
-    for result in results:
-        print(f"{result.source} → {len(result.concepts)} concept(s)")
+    urls = list(args.url or [])
+    if not sources and not urls:
+        print("Import error: provide files or --url", file=sys.stderr)
+        return 2
+
+    failures = 0
+    if sources:
+        try:
+            results = import_documents(
+                sources, output=output, repo_root=repo, dry_run=args.dry_run
+            )
+        except ImportError_ as exc:
+            print(f"Import error: {exc}", file=sys.stderr)
+            failures += 1
+            results = []
+        for result in results:
+            print(f"{result.source} → {len(result.concepts)} concept(s)")
+            for warning in result.warnings:
+                print(f"  warning: {warning}")
+
+    for url in urls:
+        try:
+            result = import_url(
+                url,
+                output=output,
+                repo_root=repo,
+                allow_private=args.allow_private,
+                dry_run=args.dry_run,
+            )
+        except ImportError_ as exc:
+            print(f"Import error: {exc}", file=sys.stderr)
+            failures += 1
+            continue
+        print(f"{url} → {len(result.concepts)} concept(s)")
         for warning in result.warnings:
             print(f"  warning: {warning}")
+
     if args.dry_run:
         print("(dry-run — no files written)")
-    return 0
+    return 1 if failures else 0
 
 
 def _cmd_prune(args: argparse.Namespace) -> int:
@@ -1399,7 +1425,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_add = subparsers.add_parser(
         "add", help="Import documents (PDF/DOCX/XLSX/PPTX/HTML/CSV/TXT)."
     )
-    p_add.add_argument("files", nargs="+")
+    p_add.add_argument("files", nargs="*")
+    p_add.add_argument("--url", action="append", default=None, help="Import a URL.")
+    p_add.add_argument("--allow-private", dest="allow_private", action="store_true")
     p_add.add_argument("--repo", default=".")
     p_add.add_argument("--output", default=str(DEFAULT_OUTPUT))
     p_add.add_argument("--dry-run", action="store_true")

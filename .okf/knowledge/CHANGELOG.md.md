@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:33:27+00:00'
+  at: '2026-12-10T10:37:07+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:33:27+00:00'
-x-okfoo-source-hash: 440156195909f2ab783951505d0384345e736f2900070a04dcccea90036c5ae0
+  last_modified: '2026-12-10T10:37:07+00:00'
+x-okfoo-source-hash: 640f00576e5f89f727615390e4b6f41e8b41fbd553d6277379c1a3e3b940c4e8
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 7431 |
-| Lines | 152 |
+| Bytes | 7593 |
+| Lines | 155 |
 
 ## Content
 
@@ -63,6 +63,9 @@ semantic versioning.
   fenced blocks.
 - **EPUB import** — spine XHTML is extracted with the standard library
   (`zipfile` + XML), no extra dependency.
+- **URL import** — `okfoo add --url` with SSRF protections (private/loopback
+  blocked by default), validated redirects, size/time limits and URL
+  provenance.
 - **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
   measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
 

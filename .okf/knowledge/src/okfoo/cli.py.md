@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:30:59+00:00'
+  at: '2026-12-10T10:37:07+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T10:30:59+00:00'
-x-okfoo-source-hash: ba26bf421b9133c56514d3d375c30d8fcf7f1f4bdf2bed778749553990bfbcff
+  last_modified: '2026-12-10T10:37:07+00:00'
+x-okfoo-source-hash: 018123c85c54564bf71333f02c503fc61db8a67caea8e356384b6379e9660808
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 63248 |
-| Lines | 1716 |
+| Bytes | 64252 |
+| Lines | 1744 |
 
 ## Symbols
 
@@ -51,29 +51,29 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | function | `_cmd_sync` | 593 |
 | function | `_cmd_watch` | 619 |
 | function | `_cmd_add` | 631 |
-| function | `_cmd_prune` | 651 |
-| function | `_default_index_path` | 665 |
-| function | `_embedder_for_store` | 669 |
-| function | `_cmd_search` | 706 |
-| function | `_cmd_status` | 809 |
-| function | `_cmd_graph` | 835 |
-| function | `_dot_escape` | 871 |
-| function | `_cmd_export` | 875 |
-| function | `_cmd_bench` | 908 |
-| function | `_cmd_doctor` | 930 |
-| function | `_cmd_manifest` | 958 |
-| function | `_cmd_context` | 1001 |
-| function | `_cmd_mcp` | 1014 |
-| function | `_cmd_identity` | 1024 |
-| function | `_cmd_memory` | 1058 |
-| function | `_cmd_capture` | 1090 |
-| function | `_cmd_hook` | 1120 |
-| function | `_cmd_vector` | 1138 |
-| function | `_cmd_eval` | 1184 |
-| function | `_cmd_agent` | 1309 |
-| function | `_cmd_dashboard` | 1339 |
-| function | `build_parser` | 1350 |
-| function | `main` | 1707 |
+| function | `_cmd_prune` | 677 |
+| function | `_default_index_path` | 691 |
+| function | `_embedder_for_store` | 695 |
+| function | `_cmd_search` | 732 |
+| function | `_cmd_status` | 835 |
+| function | `_cmd_graph` | 861 |
+| function | `_dot_escape` | 897 |
+| function | `_cmd_export` | 901 |
+| function | `_cmd_bench` | 934 |
+| function | `_cmd_doctor` | 956 |
+| function | `_cmd_manifest` | 984 |
+| function | `_cmd_context` | 1027 |
+| function | `_cmd_mcp` | 1040 |
+| function | `_cmd_identity` | 1050 |
+| function | `_cmd_memory` | 1084 |
+| function | `_cmd_capture` | 1116 |
+| function | `_cmd_hook` | 1146 |
+| function | `_cmd_vector` | 1164 |
+| function | `_cmd_eval` | 1210 |
+| function | `_cmd_agent` | 1335 |
+| function | `_cmd_dashboard` | 1365 |
+| function | `build_parser` | 1376 |
+| function | `main` | 1735 |
 
 ## API Documentation
 
@@ -153,7 +153,7 @@ from okfoo.generate import (
     uninstall_hook,
 )
 from okfoo.identity import IdentityError, ensure_ids, resolve_ref
-from okfoo.importer import ImportError_, import_documents
+from okfoo.importer import ImportError_, import_documents, import_url
 from okfoo.index import generate_indexes
 from okfoo.manifest import Manifest, ManifestError, RootConfig, load_manifest
 from okfoo.mcp import serve
