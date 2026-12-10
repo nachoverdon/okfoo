@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:43:56+00:00'
+  at: '2026-12-10T16:11:25+00:00'
 sources:
 - id: source
   resource: /tests/test_properties.py
   title: tests/test_properties.py
-  last_modified: '2026-12-10T13:43:56+00:00'
-x-okfoo-source-hash: da64d653c28a3cd40d450597de1454a5ffaca474dd55e552f80c44a0e05dc24b
+  last_modified: '2026-12-10T16:11:25+00:00'
+x-okfoo-source-hash: 45a7ad677e5d3ae29b76c6421ca7204898c9120f977006a21c34984a5c1588c5
 ---
 
 # Overview
@@ -28,18 +28,18 @@ Auto-generated concept for `tests/test_properties.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_properties.py` |
-| Bytes | 2706 |
-| Lines | 84 |
+| Bytes | 2742 |
+| Lines | 86 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `test_parse_timestamp_roundtrips_aware_datetimes` | 32 |
-| function | `test_parse_timestamp_roundtrips_bare_dates` | 39 |
-| function | `test_slugify_always_produces_a_safe_slug` | 46 |
-| function | `test_concept_roundtrip_preserves_title_body_and_extension_keys` | 64 |
-| function | `test_actor_roundtrip` | 82 |
+| function | `test_parse_timestamp_roundtrips_aware_datetimes` | 34 |
+| function | `test_parse_timestamp_roundtrips_bare_dates` | 41 |
+| function | `test_slugify_always_produces_a_safe_slug` | 48 |
+| function | `test_concept_roundtrip_preserves_title_body_and_extension_keys` | 66 |
+| function | `test_actor_roundtrip` | 84 |
 
 ## API Documentation
 
@@ -73,7 +73,9 @@ SAFE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
 TIMEZONES = st.builds(
     timezone,
-    st.timedeltas(min_value=timedelta(hours=-12), max_value=timedelta(hours=14)),
+    st.integers(min_value=-12 * 60, max_value=14 * 60).map(
+        lambda minutes: timedelta(minutes=minutes)
+    ),
 )
 
 

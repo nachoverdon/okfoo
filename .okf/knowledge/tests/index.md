@@ -4,12 +4,14 @@
 - [test_agent_dashboard.py](test_agent_dashboard.py.md) — Source file tests/test_agent_dashboard.py (python).
 - [test_bench_budget.py](test_bench_budget.py.md) — Source file tests/test_bench_budget.py (python).
 - [test_cache.py](test_cache.py.md) — Source file tests/test_cache.py (python).
+- [test_cache_edge.py](test_cache_edge.py.md) — Source file tests/test_cache_edge.py (python).
 - [test_capture.py](test_capture.py.md) — Source file tests/test_capture.py (python).
 - [test_cli.py](test_cli.py.md) — Source file tests/test_cli.py (python).
 - [test_cli_extra.py](test_cli_extra.py.md) — Source file tests/test_cli_extra.py (python).
 - [test_dashboard_http.py](test_dashboard_http.py.md) — Source file tests/test_dashboard_http.py (python).
 - [test_docs.py](test_docs.py.md) — Source file tests/test_docs.py (python).
 - [test_doctor.py](test_doctor.py.md) — Source file tests/test_doctor.py (python).
+- [test_doctor_edge.py](test_doctor_edge.py.md) — Source file tests/test_doctor_edge.py (python).
 - [test_embeddings.py](test_embeddings.py.md) — Source file tests/test_embeddings.py (python).
 - [test_generate.py](test_generate.py.md) — Source file tests/test_generate.py (python).
 - [test_generate_binary.py](test_generate_binary.py.md) — Source file tests/test_generate_binary.py (python).
@@ -20,6 +22,7 @@
 - [test_importer_converters.py](test_importer_converters.py.md) — Source file tests/test_importer_converters.py (python).
 - [test_importer_url.py](test_importer_url.py.md) — Source file tests/test_importer_url.py (python).
 - [test_mcp_http.py](test_mcp_http.py.md) — Source file tests/test_mcp_http.py (python).
+- [test_mcp_http_errors.py](test_mcp_http_errors.py.md) — Source file tests/test_mcp_http_errors.py (python).
 - [test_mcp_modern.py](test_mcp_modern.py.md) — Source file tests/test_mcp_modern.py (python).
 - [test_mcp_multibundle.py](test_mcp_multibundle.py.md) — Source file tests/test_mcp_multibundle.py (python).
 - [test_mcp_write.py](test_mcp_write.py.md) — Source file tests/test_mcp_write.py (python).

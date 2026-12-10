@@ -17,7 +17,9 @@ SAFE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
 TIMEZONES = st.builds(
     timezone,
-    st.timedeltas(min_value=timedelta(hours=-12), max_value=timedelta(hours=14)),
+    st.integers(min_value=-12 * 60, max_value=14 * 60).map(
+        lambda minutes: timedelta(minutes=minutes)
+    ),
 )
 
 

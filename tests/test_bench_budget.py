@@ -7,7 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from okfoo.bench import BenchResult, Budget, budget_failures, load_budget
+from okfoo.bench import (
+    BenchResult,
+    Budget,
+    benchmark,
+    budget_failures,
+    format_table,
+    load_budget,
+)
 
 
 def _result(name: str, median: float, peak: float) -> BenchResult:
@@ -75,3 +82,56 @@ def test_budget_failures_ignores_skipped_benchmarks() -> None:
         "validate", runs=0, median_seconds=0, min_seconds=0, peak_mb=0
     )
     assert budget_failures(results, {"validate": Budget(0.1, 1.0)}) == []
+
+
+def test_load_budget_rejects_bad_json(tmp_path: Path) -> None:
+    path = tmp_path / "budget.json"
+    path.write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot read"):
+        load_budget(path)
+
+
+def test_load_budget_rejects_non_object(tmp_path: Path) -> None:
+    path = tmp_path / "budget.json"
+    path.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="must be a JSON object"):
+        load_budget(path)
+
+
+def test_load_budget_rejects_bad_entry(tmp_path: Path) -> None:
+    path = tmp_path / "budget.json"
+    path.write_text('{"scan": []}', encoding="utf-8")
+    with pytest.raises(ValueError, match="must be an object"):
+        load_budget(path)
+
+
+def test_load_budget_rejects_missing_peak(tmp_path: Path) -> None:
+    path = tmp_path / "budget.json"
+    path.write_text('{"scan": {"max_median_seconds": 1}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="max_peak_mb"):
+        load_budget(path)
+
+
+def test_load_budget_rejects_negative_values(tmp_path: Path) -> None:
+    path = tmp_path / "budget.json"
+    path.write_text(
+        '{"scan": {"max_median_seconds": -1, "max_peak_mb": 1}}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match=">= 0"):
+        load_budget(path)
+
+
+def test_benchmark_without_manifest_and_skipped_table(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+    results = benchmark(
+        tmp_path,
+        bundle=Path("missing-bundle"),
+        manifest=Path("missing.yaml"),
+        runs=1,
+    )
+    skipped = next(result for result in results if result.name == "validate")
+    assert skipped.runs == 0
+    table = format_table(results)
+    assert "skipped: no manifest" in table
+    assert "validate" in table
