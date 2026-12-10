@@ -195,7 +195,7 @@ philosophy: no LLM in the engine.
 ## Performance
 
 `okfoo bench` measures scan, render, validate, vector indexing and search. On
-the self-bundle (83 concepts): render ~1.5 s, validate ~0.6 s cold / ~0.4 s
+the self-bundle (90 concepts): render ~2.0 s, validate ~0.6 s cold / ~0.4 s
 cached, BM25 search ~0.7 s cold / ~0.5 s cached. `sync --jobs N` parallelises
 file work, and content-keyed caches make repeated runs cheaper. See
 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for methodology and the HNSW

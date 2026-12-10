@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:10:13+00:00'
+  at: '2026-12-10T09:11:14+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T09:10:13+00:00'
-x-okfoo-source-hash: 508b2af00a2c85afd63f9f390cf728e4f1b221332ac080b5fefc8822041d36e3
+  last_modified: '2026-12-10T09:11:14+00:00'
+x-okfoo-source-hash: 65c6302dd146b74f081edc5e546551731c8ddd15c3582e979d4cc461975e1cba
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -234,7 +234,7 @@ philosophy: no LLM in the engine.
 ## Performance
 
 `okfoo bench` measures scan, render, validate, vector indexing and search. On
-the self-bundle (83 concepts): render ~1.5 s, validate ~0.6 s cold / ~0.4 s
+the self-bundle (90 concepts): render ~2.0 s, validate ~0.6 s cold / ~0.4 s
 cached, BM25 search ~0.7 s cold / ~0.5 s cached. `sync --jobs N` parallelises
 file work, and content-keyed caches make repeated runs cheaper. See
 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for methodology and the HNSW

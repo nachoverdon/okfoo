@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:40:44+00:00'
+  at: '2026-12-10T09:11:14+00:00'
 sources:
 - id: source
   resource: /docs/PERFORMANCE.md
   title: docs/PERFORMANCE.md
-  last_modified: '2026-12-09T23:40:44+00:00'
-x-okfoo-source-hash: 97646ca64ee4465716a50d2ca88a9f267ad9c29796de471fe9c612b29b69ffd2
+  last_modified: '2026-12-10T09:11:14+00:00'
+x-okfoo-source-hash: 6848397a174bbca7fba076a35eeb3888df3e4f5a2887fa5a136731250911f52b
 ---
 
 # Overview
@@ -28,7 +28,7 @@ Auto-generated concept for `docs/PERFORMANCE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PERFORMANCE.md` |
-| Bytes | 4702 |
+| Bytes | 4728 |
 | Lines | 110 |
 
 ## Content
@@ -60,26 +60,26 @@ okfoo bench --runs 5 --jobs 1
 - Numbers are machine-specific. Treat them as relative baselines, not
   absolute guarantees.
 
-## Baseline — self-bundle (v0.1.0)
+## Baseline — self-bundle (v0.4.0-dev)
 
-- 83 concepts, 1.8 MB bundle, including full Markdown documents and bounded
-  source excerpts.
+- 90 concepts, 2.0 MB bundle, including full Markdown documents, source
+  excerpts and extracted API documentation.
 - Python 3.12, Linux x86_64.
 
 | Operation | Median | Min | Peak MB |
 | --- | ---: | ---: | ---: |
-| `scan` (auto jobs) | 0.131 s | 0.126 s | 0.89 |
-| `sync (render)` | 1.52 s | 1.49 s | 8.58 |
-| `validate` (cold) | 0.67 s | 0.66 s | 0.42 |
-| `vector index --embedder hash` | 1.18 s | 1.14 s | 2.58 |
-| `search` BM25 (cold) | 0.72 s | 0.70 s | 2.74 |
+| `scan` (auto jobs) | 0.121 s | 0.114 s | 0.85 |
+| `sync (render)` | 2.03 s | 2.02 s | 10.59 |
+| `validate` (cold) | 0.61 s | 0.60 s | 0.45 |
+| `vector index --embedder hash` | 1.23 s | 1.19 s | 3.19 |
+| `search` BM25 (cold) | 0.74 s | 0.74 s | 3.25 |
 
 ### Cache effects
 
 | Operation | Cold | Warm cache | Saving |
 | --- | ---: | ---: | ---: |
-| `validate --strict` | 0.56 s | 0.39 s | ~30% |
-| `search "validate bundle"` | 0.63 s | 0.54 s | ~14% |
+| `validate --strict` | 0.48 s | 0.35 s | ~27% |
+| `search "validate bundle"` | 0.56 s | 0.48 s | ~14% |
 
 Caches live under `.okfoo/` (ignored by Git):
 
@@ -94,14 +94,14 @@ Caches live under `.okfoo/` (ignored by Git):
 
 1. **Rendering dominates `sync`.** The cost is per-file work: reading, symbol
    extraction (Python AST or regex), excerpt capture and YAML serialization.
-   `--jobs` does not help at 83 files because thread overhead and the GIL
+   `--jobs` does not help at 90 files because thread overhead and the GIL
    outweigh the parallel I/O; it is intended for large, I/O-heavy repositories.
-2. **Exact vector scan is fine at this scale.** Hash indexing 83 concepts takes
+2. **Exact vector scan is fine at this scale.** Hash indexing 90 concepts takes
    ~1.2 s; querying is a linear cosine pass. HNSW would add a dependency and
    approximation for no measured benefit here.
 3. **Caches pay off on repeated runs.** Validation and search caches are
    content-keyed, so watch loops, pre-commit and repeated CI runs reuse them.
-4. **The bundle is moderate.** 1.8 MB for 83 concepts, including full Markdown
+4. **The bundle is moderate.** 2.0 MB for 90 concepts, including full Markdown
    documents and bounded source excerpts.
 
 ## Tuning
