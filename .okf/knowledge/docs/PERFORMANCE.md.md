@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:21:25+00:00'
+  at: '2026-12-10T10:30:59+00:00'
 sources:
 - id: source
   resource: /docs/PERFORMANCE.md
   title: docs/PERFORMANCE.md
-  last_modified: '2026-12-10T10:21:25+00:00'
-x-okfoo-source-hash: d33e4ea72484a2003305ac65cc074cd20a4535abb24ac9f02334970884eabcc7
+  last_modified: '2026-12-10T10:30:59+00:00'
+x-okfoo-source-hash: 32657dcb7f64957d8d0bcd2e29cb4b4fa057f6548c0362f77bbf2d93ee829edf
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/PERFORMANCE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PERFORMANCE.md` |
-| Bytes | 5769 |
-| Lines | 134 |
+| Bytes | 6028 |
+| Lines | 139 |
 
 ## Content
 
@@ -144,8 +144,13 @@ gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
 
 ## HNSW decision
 
-**Keep the exact scan for v0.1.x.** Revisit when any of these holds on the
-target hardware:
+**Keep the exact scan.** Stage 4 measurements on a 5,000-concept Django tree
+showed that concept loading and BM25 cache reconstruction dominate, while the
+vector scan itself is negligible (see [Scaling](SCALING.md)). HNSW would not
+address the bottleneck.
+
+Revisit when any of these holds on the target hardware *after* the loading path
+is optimized:
 
 - more than ~5,000 indexed chunks, or
 - median search > 100 ms with a warm BM25 cache, or

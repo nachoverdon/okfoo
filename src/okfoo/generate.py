@@ -909,9 +909,13 @@ def generate(
 
     def _plan(source: SourceFile) -> tuple[SourceFile, Path, dict[str, Any], str]:
         destination = concept_path_for(output_dir, source)
+        try:
+            concept_ref = destination.relative_to(root).as_posix()
+        except ValueError:
+            concept_ref = str(destination.resolve())
         record = {
             "source": source.relative.as_posix(),
-            "concept": destination.relative_to(root).as_posix(),
+            "concept": concept_ref,
             "size": source.size,
             "lines": source.lines,
             "hash": source.content_hash,
@@ -983,7 +987,10 @@ def generate(
             concept_rel = record.get("concept")
             if not isinstance(concept_rel, str):
                 continue
-            concept_file = root / concept_rel
+            concept_path = Path(concept_rel)
+            concept_file = (
+                concept_path if concept_path.is_absolute() else root / concept_path
+            )
             if concept_file.exists():
                 if not dry_run:
                     concept_file.unlink()

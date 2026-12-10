@@ -37,6 +37,7 @@ Generate or update concepts from the Git tree.
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
 | `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
+| `--state FILE` | Incremental state file (default `.okf/state.json`). |
 
 ### `okfoo watch`
 

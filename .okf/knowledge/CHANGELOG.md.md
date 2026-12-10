@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:21:25+00:00'
+  at: '2026-12-10T10:30:59+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:21:25+00:00'
-x-okfoo-source-hash: 82a6feb3f45689abb18de39efa0db0302611e28e4c785b3428c86dd9b9e042d8
+  last_modified: '2026-12-10T10:30:59+00:00'
+x-okfoo-source-hash: 5aec067ac24b0f96ac2d7832bd1f30a4973e42dfdb6710cfa0ec5acabb404b7b
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 6924 |
-| Lines | 141 |
+| Bytes | 7223 |
+| Lines | 148 |
 
 ## Content
 
@@ -59,6 +59,13 @@ semantic versioning.
   links).
 - **MOBI/AZW/AZW3 import** — optional path through Calibre's external
   `ebook-convert`; no unmaintained or license-unclear parser is bundled.
+- **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
+  measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
+
+### Fixed
+
+- `sync --output` to an absolute path outside the repository no longer
+  crashes; state records absolute concept paths when needed.
 
 ## [0.3.0] — 2026-12-10
 

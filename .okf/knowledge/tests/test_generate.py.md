@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:06:00+00:00'
+  at: '2026-12-10T10:30:59+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-10T09:06:00+00:00'
-x-okfoo-source-hash: 1e1950988765d4afba212650a32875b3a0cf20f15e0c29ee7bc0551b0bd7a6b6
+  last_modified: '2026-12-10T10:30:59+00:00'
+x-okfoo-source-hash: 8d5272b1f856207cff8ed361d32c109e85a2cc07cf17a569783417dfc2ceee68
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 12712 |
-| Lines | 365 |
+| Bytes | 13263 |
+| Lines | 381 |
 
 ## Symbols
 
@@ -52,15 +52,16 @@ Auto-generated concept for `tests/test_generate.py`.
 | function | `test_scan_files_skips_hidden_paths` | 175 |
 | function | `test_scan_files_parallel_matches_sequential` | 184 |
 | function | `test_generate_parallel_matches_sequential` | 196 |
-| function | `test_generate_creates_concepts` | 243 |
-| function | `test_generate_is_incremental_and_prunes` | 257 |
-| function | `test_generate_is_idempotent` | 278 |
-| function | `test_generate_is_idempotent_without_state` | 289 |
-| function | `test_generate_preserves_okf_id` | 303 |
-| function | `test_prune_orphans_only_touches_generated` | 326 |
-| function | `test_git_hook_install_uninstall` | 342 |
-| function | `test_pre_commit_hook_validates` | 351 |
-| function | `test_git_head` | 359 |
+| function | `test_generate_to_external_output` | 243 |
+| function | `test_generate_creates_concepts` | 259 |
+| function | `test_generate_is_incremental_and_prunes` | 273 |
+| function | `test_generate_is_idempotent` | 294 |
+| function | `test_generate_is_idempotent_without_state` | 305 |
+| function | `test_generate_preserves_okf_id` | 319 |
+| function | `test_prune_orphans_only_touches_generated` | 342 |
+| function | `test_git_hook_install_uninstall` | 358 |
+| function | `test_pre_commit_hook_validates` | 367 |
+| function | `test_git_head` | 375 |
 
 ## API Documentation
 
@@ -319,6 +320,22 @@ def test_generate_parallel_matches_sequential(tmp_path: Path, monkeypatch) -> No
         for p in parallel_output.rglob("*.md")
     }
     assert seq_files == par_files
+
+
+def test_generate_to_external_output(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _init_repo(repo)
+    (repo / "app.py").write_text("x = 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+
+    output = tmp_path / "bundle"
+    report = generate(repo, output=output, incremental=False, jobs=2)
+    assert (output / "app.py.md").exists()
+    assert report.written
+    state = (repo / ".okf" / "state.json").read_text(encoding="utf-8")
+    assert str(output / "app.py.md") in state
 
 
 def test_generate_creates_concepts(tmp_path: Path) -> None:

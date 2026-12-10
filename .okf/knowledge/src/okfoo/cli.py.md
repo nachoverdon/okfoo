@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:21:25+00:00'
+  at: '2026-12-10T10:30:59+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T10:21:25+00:00'
-x-okfoo-source-hash: 1ef1397a40ab5cd590462b4e4911a5ff58ff218c4202b73b1044784ce3a7c75a
+  last_modified: '2026-12-10T10:30:59+00:00'
+x-okfoo-source-hash: ba26bf421b9133c56514d3d375c30d8fcf7f1f4bdf2bed778749553990bfbcff
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,51 +29,51 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 63020 |
-| Lines | 1709 |
+| Bytes | 63248 |
+| Lines | 1716 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_print_audit_stats` | 158 |
-| function | `_aggregate_audit_stats` | 186 |
-| function | `_write_audit_report` | 209 |
-| function | `_diff_indexes` | 221 |
-| function | `_vault_index` | 243 |
-| function | `_validate_full_vault` | 257 |
-| function | `_cmd_validate` | 314 |
-| function | `_cmd_validate_manifest` | 387 |
-| function | `_cmd_audit` | 403 |
-| function | `_index_one` | 509 |
-| function | `_cmd_index` | 530 |
-| function | `_cmd_init` | 569 |
-| function | `_cmd_sync` | 592 |
-| function | `_cmd_watch` | 617 |
-| function | `_cmd_add` | 629 |
-| function | `_cmd_prune` | 649 |
-| function | `_default_index_path` | 663 |
-| function | `_embedder_for_store` | 667 |
-| function | `_cmd_search` | 704 |
-| function | `_cmd_status` | 807 |
-| function | `_cmd_graph` | 833 |
-| function | `_dot_escape` | 869 |
-| function | `_cmd_export` | 873 |
-| function | `_cmd_bench` | 906 |
-| function | `_cmd_doctor` | 928 |
-| function | `_cmd_manifest` | 956 |
-| function | `_cmd_context` | 999 |
-| function | `_cmd_mcp` | 1012 |
-| function | `_cmd_identity` | 1022 |
-| function | `_cmd_memory` | 1056 |
-| function | `_cmd_capture` | 1088 |
-| function | `_cmd_hook` | 1118 |
-| function | `_cmd_vector` | 1136 |
-| function | `_cmd_eval` | 1182 |
-| function | `_cmd_agent` | 1307 |
-| function | `_cmd_dashboard` | 1337 |
-| function | `build_parser` | 1348 |
-| function | `main` | 1700 |
+| function | `_print_audit_stats` | 159 |
+| function | `_aggregate_audit_stats` | 187 |
+| function | `_write_audit_report` | 210 |
+| function | `_diff_indexes` | 222 |
+| function | `_vault_index` | 244 |
+| function | `_validate_full_vault` | 258 |
+| function | `_cmd_validate` | 315 |
+| function | `_cmd_validate_manifest` | 388 |
+| function | `_cmd_audit` | 404 |
+| function | `_index_one` | 510 |
+| function | `_cmd_index` | 531 |
+| function | `_cmd_init` | 570 |
+| function | `_cmd_sync` | 593 |
+| function | `_cmd_watch` | 619 |
+| function | `_cmd_add` | 631 |
+| function | `_cmd_prune` | 651 |
+| function | `_default_index_path` | 665 |
+| function | `_embedder_for_store` | 669 |
+| function | `_cmd_search` | 706 |
+| function | `_cmd_status` | 809 |
+| function | `_cmd_graph` | 835 |
+| function | `_dot_escape` | 871 |
+| function | `_cmd_export` | 875 |
+| function | `_cmd_bench` | 908 |
+| function | `_cmd_doctor` | 930 |
+| function | `_cmd_manifest` | 958 |
+| function | `_cmd_context` | 1001 |
+| function | `_cmd_mcp` | 1014 |
+| function | `_cmd_identity` | 1024 |
+| function | `_cmd_memory` | 1058 |
+| function | `_cmd_capture` | 1090 |
+| function | `_cmd_hook` | 1120 |
+| function | `_cmd_vector` | 1138 |
+| function | `_cmd_eval` | 1184 |
+| function | `_cmd_agent` | 1309 |
+| function | `_cmd_dashboard` | 1339 |
+| function | `build_parser` | 1350 |
+| function | `main` | 1707 |
 
 ## API Documentation
 
@@ -145,6 +145,7 @@ from okfoo.eval import (
 )
 from okfoo.generate import (
     DEFAULT_OUTPUT,
+    DEFAULT_STATE,
     generate,
     git_root,
     install_hook,
@@ -605,5 +606,4 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         print(f"Audit error: {exc}", file=sys.stderr)
         return 2
     _print_audit_stats(
-        report["stats"], diagnostics_summary=report.get("diagnostics_summary")
 ```

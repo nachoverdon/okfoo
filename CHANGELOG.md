@@ -20,6 +20,13 @@ semantic versioning.
   links).
 - **MOBI/AZW/AZW3 import** — optional path through Calibre's external
   `ebook-convert`; no unmaintained or license-unclear parser is bundled.
+- **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
+  measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
+
+### Fixed
+
+- `sync --output` to an absolute path outside the repository no longer
+  crashes; state records absolute concept paths when needed.
 
 ## [0.3.0] — 2026-12-10
 

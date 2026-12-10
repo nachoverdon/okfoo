@@ -1,3 +1,4 @@
 - [mypy.sh](mypy.sh.md) — Script file scripts/mypy.sh (shell).
 - [okfoo-validate.sh](okfoo-validate.sh.md) — Script file scripts/okfoo-validate.sh (shell).
 - [pytest.sh](pytest.sh.md) — Script file scripts/pytest.sh (shell).
+- [scale-bench.sh](scale-bench.sh.md) — Script file scripts/scale-bench.sh (shell).

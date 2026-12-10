@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:21:25+00:00'
+  at: '2026-12-10T10:30:59+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T10:21:25+00:00'
-x-okfoo-source-hash: 4c088946206c894b23d067bb9712e91ff974dbf7eb2c3a239b55d864b9fcfc53
+  last_modified: '2026-12-10T10:30:59+00:00'
+x-okfoo-source-hash: af052edd124ee111f01884f85b46f4bae3bf4d47fd00532b6c3e5191ed64ad20
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 11358 |
-| Lines | 382 |
+| Bytes | 11431 |
+| Lines | 383 |
 
 ## Content
 
@@ -76,6 +76,7 @@ Generate or update concepts from the Git tree.
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
 | `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
+| `--state FILE` | Incremental state file (default `.okf/state.json`). |
 
 ### `okfoo watch`
 

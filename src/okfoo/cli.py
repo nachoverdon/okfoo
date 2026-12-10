@@ -37,6 +37,7 @@ from okfoo.eval import (
 )
 from okfoo.generate import (
     DEFAULT_OUTPUT,
+    DEFAULT_STATE,
     generate,
     git_root,
     install_hook,
@@ -595,6 +596,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     report = generate(
         repo,
         output=output,
+        state_path=Path(args.state) if args.state else DEFAULT_STATE,
         incremental=not args.full,
         dry_run=args.dry_run,
         max_files=args.max_files,
@@ -1373,6 +1375,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--max-bytes", type=int, default=1_000_000)
     p_sync.add_argument(
         "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
+    )
+    p_sync.add_argument(
+        "--state",
+        default=None,
+        help="Incremental state file (default: .okf/state.json).",
     )
     p_sync.set_defaults(func=_cmd_sync)
 

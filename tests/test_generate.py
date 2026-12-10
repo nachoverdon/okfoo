@@ -240,6 +240,22 @@ def test_generate_parallel_matches_sequential(tmp_path: Path, monkeypatch) -> No
     assert seq_files == par_files
 
 
+def test_generate_to_external_output(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _init_repo(repo)
+    (repo / "app.py").write_text("x = 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+
+    output = tmp_path / "bundle"
+    report = generate(repo, output=output, incremental=False, jobs=2)
+    assert (output / "app.py.md").exists()
+    assert report.written
+    state = (repo / ".okf" / "state.json").read_text(encoding="utf-8")
+    assert str(output / "app.py.md") in state
+
+
 def test_generate_creates_concepts(tmp_path: Path) -> None:
     _init_repo(tmp_path)
     (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
