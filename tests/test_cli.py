@@ -15,6 +15,7 @@ def _run(argv: list[str]) -> int:
 def test_init_creates_bundle_and_manifest(tmp_path: Path) -> None:
     assert _run(["init", "--dir", str(tmp_path)]) == 0
     assert (tmp_path / "okf-base.yaml").exists()
+    assert "API:" in (tmp_path / "okf-base.yaml").read_text(encoding="utf-8")
     assert (tmp_path / ".okf" / "knowledge" / "index.md").exists()
 
 

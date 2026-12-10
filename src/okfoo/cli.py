@@ -99,6 +99,12 @@ profile:
                  status, superseded_by, stale_after, okf_id,
                  x-okfoo-source-hash]
       status_values: [draft, stable, deprecated]
+    API:
+      required: [type]
+      optional: [title, description, resource, tags, sources, generated, verified,
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash, x-okfoo-api-source, x-okfoo-api-symbol]
+      status_values: [draft, stable, deprecated]
     Document:
       required: [type]
       optional: [title, description, resource, tags, sources, generated, verified,
