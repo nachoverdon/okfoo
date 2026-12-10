@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:34:30+00:00'
+  at: '2026-12-10T13:49:17+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T13:34:30+00:00'
-x-okfoo-source-hash: 058dd310d9fac51c4118ba7fc36ba460faba10a0241f395f601a68f4c9c09e04
+  last_modified: '2026-12-10T13:49:17+00:00'
+x-okfoo-source-hash: 872eeb6de535be56e26743b027f4293a3f0907f092f1f55e722d6cd20d94aba8
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 68580 |
+| Bytes | 68586 |
 | Lines | 1873 |
 
 ## Symbols
@@ -408,9 +408,9 @@ def _validate_full_vault(
             all_errors.extend(errors)
         else:
             for error in errors:
-                icon = "❌" if error.severity == "error" else "⚠️"
+                label = "error" if error.severity == "error" else "warning"
                 print(
-                    f"{icon} [{error.code}] [{bundle.path.name}] "
+                    f"{label}: [{error.code}] [{bundle.path.name}] "
                     f"{error.file} — {error.message}"
                 )
     if args.json_output:
@@ -422,7 +422,7 @@ def _validate_full_vault(
             )
         )
     elif max_code == 0:
-        print("✅ All files are OKF-conformant.")
+        print("OK: All files are OKF-conformant.")
     if getattr(args, "strict", False) and max_code == 0 and warning_count:
         if not args.json_output:
             print(f"Strict mode: {warning_count} warning(s) treated as failure.")
@@ -493,7 +493,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             icon = "❌" if error.severity == "error" else "⚠️"
             print(f"{icon} [{error.code}] {error.file} — {error.message}")
         if not errors:
-            print("✅ All files are OKF-conformant.")
+            print("OK: All files are OKF-conformant.")
         else:
             errs = sum(1 for e in errors if e.severity == "error")
             warns = sum(1 for e in errors if e.severity == "warning")

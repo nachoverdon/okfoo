@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T13:49:17+00:00'
 sources:
 - id: source
   resource: /tests/test_cli.py
   title: tests/test_cli.py
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: 75cd71d5a8668fbe42a307ff43f49de65304cc4102737b6ce3d1f17609889d84
+  last_modified: '2026-12-10T13:49:17+00:00'
+x-okfoo-source-hash: 0f71e19da929203d922b350d8ed51026742181daa8356822369e4d796d980ef4
 okf_id: okf_6fcfb87b62a954939cca72e0b9c5c035
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_cli.py` |
-| Bytes | 1305 |
-| Lines | 42 |
+| Bytes | 1599 |
+| Lines | 51 |
 
 ## Symbols
 
@@ -39,9 +39,10 @@ Auto-generated concept for `tests/test_cli.py`.
 | function | `_run` | 10 |
 | function | `test_init_creates_bundle_and_manifest` | 15 |
 | function | `test_validate_cli_on_fixture` | 22 |
-| function | `test_validate_manifest_cli` | 27 |
-| function | `test_status_and_search_cli` | 31 |
-| function | `test_audit_cli` | 41 |
+| function | `test_validate_output_is_ascii` | 27 |
+| function | `test_validate_manifest_cli` | 36 |
+| function | `test_status_and_search_cli` | 40 |
+| function | `test_audit_cli` | 50 |
 
 ## API Documentation
 
@@ -80,6 +81,15 @@ def test_init_creates_bundle_and_manifest(tmp_path: Path) -> None:
 def test_validate_cli_on_fixture(bundle: Path) -> None:
     code = _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
     assert code == 0
+
+
+def test_validate_output_is_ascii(bundle: Path, capsys) -> None:
+    assert (
+        _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
+        == 0
+    )
+    output = capsys.readouterr().out
+    output.encode("ascii")  # must not crash on a Windows cp1252 console
 
 
 def test_validate_manifest_cli(bundle: Path) -> None:
