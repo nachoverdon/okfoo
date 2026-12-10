@@ -44,6 +44,14 @@ Auto-generated concept for `tests/test_memory.py`.
 | function | `test_review_queue_orders_by_confidence` | 111 |
 | function | `test_build_view_defaults` | 118 |
 
+## API Documentation
+
+````text
+[module] test_memory
+
+Tests for temporal memory views and review transitions.
+````
+
 ## Content
 
 Excerpt of `tests/test_memory.py` (captured at generation).

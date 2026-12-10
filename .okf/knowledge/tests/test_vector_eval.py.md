@@ -50,6 +50,14 @@ Auto-generated concept for `tests/test_vector_eval.py`.
 | function | `test_evaluate_grouped` | 128 |
 | function | `test_cli_eval_thresholds` | 154 |
 
+## API Documentation
+
+````text
+[module] test_vector_eval
+
+Tests for embeddings, the vector store and retrieval evaluation.
+````
+
 ## Content
 
 Excerpt of `tests/test_vector_eval.py` (captured at generation).

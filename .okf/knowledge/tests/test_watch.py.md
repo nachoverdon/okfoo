@@ -39,6 +39,14 @@ Auto-generated concept for `tests/test_watch.py`.
 | function | `test_fingerprint_changes_with_content` | 11 |
 | function | `test_watch_once_generates_bundle` | 25 |
 
+## API Documentation
+
+````text
+[module] test_watch
+
+Tests for the polling watcher.
+````
+
 ## Content
 
 Excerpt of `tests/test_watch.py` (captured at generation).

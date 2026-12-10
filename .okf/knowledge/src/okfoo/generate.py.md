@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:19:12+00:00'
+  at: '2026-12-10T09:06:23+00:00'
 sources:
 - id: source
   resource: /src/okfoo/generate.py
   title: src/okfoo/generate.py
-  last_modified: '2026-12-10T00:19:12+00:00'
-x-okfoo-source-hash: bdab96b6c6d7100fbae592c8c342e96651de63a9c7d74c312f798b3d0143bbdc
+  last_modified: '2026-12-10T09:06:23+00:00'
+x-okfoo-source-hash: 9053a1f7a89b56b566dd809d2f6ab649875cf33ee1bef5f2e7c19ca1d9dde0c1
 okf_id: okf_ecbb7cb2b1cdc837988c3daedf003478
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/generate.py` |
-| Bytes | 27935 |
-| Lines | 890 |
+| Bytes | 35755 |
+| Lines | 1121 |
 
 ## Symbols
 
@@ -49,15 +49,204 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | function | `classify` | 294 |
 | function | `_python_symbols` | 341 |
 | function | `extract_symbols` | 363 |
-| function | `scan_files` | 401 |
-| function | `concept_path_for` | 509 |
-| function | `render_source_concept` | 515 |
-| function | `load_state` | 595 |
-| function | `save_state` | 610 |
-| function | `generate` | 624 |
-| function | `prune_orphans` | 777 |
-| function | `install_hook` | 819 |
-| function | `uninstall_hook` | 858 |
+| class | `DocComment` | 401 |
+| function | `_python_docs` | 427 |
+| function | `_go_docs` | 473 |
+| function | `_block_docs` | 507 |
+| function | `_rust_docs` | 545 |
+| function | `extract_documentation` | 579 |
+| function | `scan_files` | 609 |
+| function | `concept_path_for` | 717 |
+| function | `render_source_concept` | 723 |
+| function | `load_state` | 824 |
+| function | `save_state` | 839 |
+| function | `generate` | 853 |
+| function | `prune_orphans` | 1006 |
+| function | `install_hook` | 1048 |
+| function | `uninstall_hook` | 1087 |
+
+## API Documentation
+
+````text
+[module] generate
+
+Generate an OKF bundle from a Git repository.
+
+Ported from ``superops-team/okf``'s automatic Git scanning, simplified to a
+deterministic, dependency-free Python implementation:
+
+* walk the working tree (or a set of changed paths),
+* classify each source/document file into a concept type,
+* emit one Markdown concept per file under ``.okf/knowledge``,
+* track state in ``.okf/state.json`` for incremental sync, and
+* optionally install a ``post-commit`` Git hook.
+
+The generator never touches author-owned concepts: emitted files carry
+``generated.by: okfoo/scanner`` and are pruned only when they are still
+marked as generated.
+
+[function] _read_excerpt
+
+Read a bounded, searchable excerpt of a source file.
+
+``max_lines <= 0`` means no line limit. The result is truncated at
+``max_chars`` so the generated concept stays bounded even for large files.
+
+[class] SourceFile
+
+A scanned repository file.
+
+[class] GenerateReport
+
+Outcome of a generation/sync run.
+
+[method] GenerateReport.changed
+
+Return True when at least one file was written or pruned.
+
+[function] git_root
+
+Return the Git work-tree root for ``start``, or ``start`` itself.
+
+[function] git_head
+
+Return the current commit SHA, or None outside a Git repository.
+
+[function] git_changed_files
+
+List files changed since ``since``.
+
+Args:
+    repo: Git work-tree root.
+    since: Base commit, or None to list every tracked file.
+
+Returns:
+    Absolute paths, or None when Git is unavailable (caller should fall
+    back to a full scan).
+
+[function] _is_hidden
+
+Return True when any path component starts with ``.``.
+
+[function] classify
+
+Return ``(concept_type, language)`` for a file extension.
+
+[function] extract_symbols
+
+Extract named symbols from a source file (best effort).
+
+Python uses :mod:`ast`; Go, Rust, JS/TS and Java use conservative line
+regexes. Unknown extensions return an empty list.
+
+Args:
+    path: Source file.
+    max_symbols: Cap on returned symbols.
+
+Returns:
+    ``(kind, name, line)`` tuples in file order.
+
+[class] DocComment
+
+A documentation comment extracted from a source file.
+
+[function] extract_documentation
+
+Extract doc comments from a source file (best effort).
+
+Python uses docstrings (module/class/function/method). Go reads adjacent
+``//`` blocks, JSDoc/Javadoc/KDoc read ``/** ... */`` blocks, and Rust
+reads adjacent ``///`` lines.
+
+Args:
+    path: Source file.
+    max_docs: Cap on returned documentation entries.
+    max_chars: Per-entry character cap.
+
+Returns:
+    Documentation entries in file order.
+
+[function] scan_files
+
+Scan repository files into :class:`SourceFile` records.
+
+Args:
+    repo: Repository root.
+    paths: Restrict the scan to these absolute paths (incremental mode).
+    excludes: Path components or glob patterns to skip.
+    max_files: Hard cap on emitted files.
+    max_bytes: Per-file size cap.
+    include_dot: Include dot-paths (hidden files/directories).
+    jobs: Worker threads (0 = CPU count, 1 = sequential).
+
+Returns:
+    ``(source_files, skipped)``.
+
+[function] concept_path_for
+
+Return the concept file path mirroring a source file.
+
+[function] render_source_concept
+
+Render the generated concept for one source file.
+
+A bounded excerpt of the file is embedded under ``## Content`` so lexical
+search can match the file's actual text, not only its metadata. An existing
+``okf_id`` is carried over so identity survives regeneration, and the
+source content hash lets a fresh clone preserve ``generated.at`` when the
+source has not changed.
+
+[function] load_state
+
+Load the incremental state file, returning an empty state if absent.
+
+[function] save_state
+
+Write the incremental state file atomically.
+
+[function] generate
+
+Generate or incrementally update a knowledge bundle from ``repo``.
+
+Args:
+    repo: Repository root.
+    output: Bundle output directory (relative paths resolve under ``repo``).
+    state_path: Incremental state file (relative to ``repo``).
+    incremental: Only rescan files changed since the last run.
+    dry_run: Compute the plan without writing anything.
+    excludes: Directories/patterns to skip.
+    max_files: Hard cap on emitted files.
+    max_bytes: Per-file size cap.
+    jobs: Worker threads (0 = CPU count, 1 = sequential).
+
+Returns:
+    A :class:`GenerateReport`.
+
+[function] prune_orphans
+
+Remove generated concepts whose source file no longer exists.
+
+Only concepts whose ``generated.by`` starts with ``okfoo/`` are
+candidates; author-owned files are never removed.
+
+[function] install_hook
+
+Install a Git hook that refreshes the bundle after each commit.
+
+Args:
+    repo: Repository root.
+    hook_type: ``post-commit`` or ``pre-commit``.
+
+Returns:
+    The hook path written.
+
+Raises:
+    FileNotFoundError: If ``repo`` is not a Git repository.
+
+[function] uninstall_hook
+
+Remove a hook previously installed by :func:`install_hook`.
+````
 
 ## Content
 
@@ -463,105 +652,105 @@ def extract_symbols(
     return symbols[:max_symbols]
 
 
+@dataclass(frozen=True)
+class DocComment:
+    """A documentation comment extracted from a source file."""
+
+    kind: str
+    name: str
+    line: int
+    text: str
+
+
+_DOC_BLOCK_RE = re.compile(r"/\*\*(.*?)\*/", re.DOTALL)
+_DECL_RE = re.compile(
+    r"^\s*(?:export\s+)?(?:default\s+)?"
+    r"(?:(?:public|private|protected|static|final|abstract|synchronized|"
+    r"async|readonly|open|internal|data|sealed|suspend|override)\s+)*"
+    r"(?P<kind>class|interface|enum|record|function|def|const|let|var|fn|"
+    r"struct|trait|type)\s+"
+    r"(?P<name>[A-Za-z_$][\w$]*)"
+)
+_METHOD_RE = re.compile(
+    r"^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|"
+    r"native|default|async|override|open|suspend)\s+)*"
+    r"[\w<>\[\], ?.]+\s+(?P<name>[A-Za-z_]\w*)\s*\("
+)
+
+
 @beartype
-def scan_files(
-    repo: Path,
-    *,
-    paths: Iterable[Path] | None = None,
-    excludes: Iterable[str] = DEFAULT_EXCLUDES,
-    max_files: int = DEFAULT_MAX_FILES,
-    max_bytes: int = DEFAULT_MAX_BYTES,
-    include_dot: bool = False,
-    jobs: int = 0,
-) -> tuple[list[SourceFile], list[Path]]:
-    """Scan repository files into :class:`SourceFile` records.
+def _python_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return []
+    docs: list[DocComment] = []
+    module_doc = ast.get_docstring(tree, clean=True)
+    if module_doc:
+        docs.append(DocComment("module", path.stem, 1, module_doc[:max_chars]))
 
-    Args:
-        repo: Repository root.
-        paths: Restrict the scan to these absolute paths (incremental mode).
-        excludes: Path components or glob patterns to skip.
-        max_files: Hard cap on emitted files.
-        max_bytes: Per-file size cap.
-        include_dot: Include dot-paths (hidden files/directories).
-        jobs: Worker threads (0 = CPU count, 1 = sequential).
+    def visit(node: ast.AST, prefix: str = "") -> None:
+        for child in getattr(node, "body", []):
+            if len(docs) >= max_docs:
+                return
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                doc = ast.get_docstring(child, clean=True)
+                if doc:
+                    kind = "method" if prefix else "function"
+                    docs.append(
+                        DocComment(
+                            kind,
+                            f"{prefix}{child.name}",
+                            child.lineno,
+                            doc[:max_chars],
+                        )
+                    )
+            elif isinstance(child, ast.ClassDef):
+                doc = ast.get_docstring(child, clean=True)
+                if doc:
+                    docs.append(
+                        DocComment(
+                            "class",
+                            f"{prefix}{child.name}",
+                            child.lineno,
+                            doc[:max_chars],
+                        )
+                    )
+                visit(child, prefix=f"{prefix}{child.name}.")
+            elif isinstance(child, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
+                visit(child, prefix=prefix)
 
-    Returns:
-        ``(source_files, skipped)``.
-    """
-    root = repo.resolve()
-    excludes = tuple(excludes)
-    candidates: list[Path]
-    if paths is not None:
-        candidates = [
-            p
-            for p in paths
-            if p.suffix != ".md" or p.name not in {"index.md", "log.md"}
-        ]
-    else:
-        candidates = []
-        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-            current = Path(dirpath)
-            dirnames[:] = [
-                d
-                for d in dirnames
-                if d not in excludes and (include_dot or not d.startswith("."))
-            ]
-            candidates.extend(current / name for name in filenames)
+    visit(tree)
+    return docs[:max_docs]
 
-    skipped: list[Path] = []
-    seen: set[PurePosixPath] = set()
-    unique: list[Path] = []
-    for candidate in sorted(candidates):
-        resolved = candidate.resolve()
-        try:
-            relative = PurePosixPath(resolved.relative_to(root).as_posix())
-        except ValueError:
-            skipped.append(candidate)
+
+@beartype
+def _go_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    docs: list[DocComment] = []
+    for index, line in enumerate(lines):
+        match = re.match(r"^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)", line)
+        kind = "function"
+        if not match:
+            match = re.match(r"^type\s+([A-Za-z_]\w*)", line)
+            kind = "type"
+        if not match:
             continue
-        if relative in seen:
-            continue
-        seen.add(relative)
-        if not include_dot and _is_hidden(relative):
-            continue
-        if _is_excluded(relative, excludes):
-            continue
-        if resolved.suffix.lower() in _BINARY_EXTENSIONS:
-            continue
-        unique.append(candidate)
-
-    def _process(candidate: Path) -> SourceFile | Path:
-        resolved = candidate.resolve()
-        try:
-            relative = PurePosixPath(resolved.relative_to(root).as_posix())
-            stat = resolved.stat()
-        except (OSError, ValueError):
-            return candidate
-        if not resolved.is_file() or stat.st_size > max_bytes:
-            return candidate
-        concept_type, language = classify(resolved)
-        try:
-            text = resolved.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            return candidate
-        return SourceFile(
-            path=resolved,
-            relative=relative,
-            concept_type=concept_type,
-            language=language,
-            size=stat.st_size,
-            lines=text.count("\n") + (1 if text and not text.endswith("\n") else 0),
-            content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
-        )
-
-    workers = max(1, jobs or (os.cpu_count() or 1))
-    if workers == 1:
-        results: list[SourceFile | Path] = [_process(c) for c in unique]
-    else:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            results = list(pool.map(_process, unique))
-
-    sources: list[SourceFile] = []
-    for result in results:
-        if isinstance(result, SourceFile):
-            sources.append(result)
+        block: list[str] = []
+        cursor = index - 1
+        while cursor >= 0 and lines[cursor].lstrip().startswith("//"):
+            text = lines[cursor].strip()[2:].strip()
+            if text.startswith(("go:", "+build", "line ")):
+                break
+            block.insert(0, text)
+            cursor -= 1
+        if block:
+            docs.append(
+                DocComment(
+                    kind, match.group(1), index + 1, "\n".join(block)[:max_chars]
+                )
+            )
 ```

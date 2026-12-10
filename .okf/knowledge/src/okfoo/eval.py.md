@@ -58,6 +58,94 @@ Auto-generated concept for `src/okfoo/eval.py`.
 | function | `_group_metrics` | 327 |
 | function | `evaluate_grouped` | 370 |
 
+## API Documentation
+
+````text
+[module] eval
+
+Retrieval evaluation against a golden query set.
+
+Scores lexical, semantic and hybrid retrieval with Recall@K, Precision@K, MRR
+and NDCG@K, mirroring okf's ``okf eval`` command.
+
+[class] EvalCase
+
+One golden query.
+
+[class] GoldenSet
+
+A golden query benchmark.
+
+[method] GoldenSet.load
+
+Load a golden set from JSON.
+
+[class] CaseResult
+
+Scored outcome for one case.
+
+[class] Aggregate
+
+Mean metrics over a set of cases.
+
+[class] EvalReport
+
+Full benchmark output for one strategy.
+
+[method] EvalReport.to_dict
+
+Return a JSON-serialisable report.
+
+[function] _unique_hits
+
+Keep the first (best-ranked) chunk hit per concept.
+
+[function] evaluate
+
+Evaluate one or more retrieval strategies against a golden set.
+
+Args:
+    concepts: Bundle concepts.
+    golden: Golden queries.
+    strategies: Strategies to score.
+    store: Optional persisted vector store for semantic/hybrid runs.
+    embedder: Embedder matching ``store``.
+
+Returns:
+    One :class:`EvalReport` per strategy.
+
+[class] GroupedCaseResult
+
+Scored outcome for one grouped case.
+
+[class] GroupedAggregate
+
+Mean grouped metrics over positive cases.
+
+[class] GroupedEvalReport
+
+Grouped-projection evaluation for one strategy.
+
+[method] GroupedEvalReport.to_dict
+
+Return a JSON-serialisable report.
+
+[function] evaluate_grouped
+
+Evaluate grouped projections with source recall, group NDCG, diversity.
+
+Args:
+    concepts: Bundle concepts.
+    golden: Golden queries.
+    group_by: Grouping dimension.
+    strategies: Strategies to score.
+    store: Optional persisted vector store.
+    embedder: Embedder matching ``store``.
+
+Returns:
+    One :class:`GroupedEvalReport` per strategy.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/eval.py` (captured at generation).

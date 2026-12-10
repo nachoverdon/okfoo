@@ -92,6 +92,54 @@ Auto-generated concept for `tests/upstream/test_vault.py`.
 | method | `TestCmdValidateVault.test_explicit_manifest_with_targets_and_vault` | 463 |
 | method | `TestCmdValidateVault.test_full_vault_json_output` | 480 |
 
+## API Documentation
+
+````text
+[module] test_vault
+
+Tests for okfoo.vault — load_vault, VaultConfig, BundleEntry.
+
+[function] _make_bundle
+
+Return a bundle directory containing a minimal okf-base.yaml.
+
+[function] _write_vault
+
+Write a vault JSON file and return its path.
+
+[function] _vault_data
+
+Build minimal vault JSON data with the given bundles.
+
+[method] TestLoadVaultPathResolution.test_relative_bundle_path_resolved_to_vault_parent
+
+A relative bundle path is resolved relative to the vault file's directory.
+
+[method] TestLoadVaultPathResolution.test_manifest_resolved_relative_to_bundle
+
+manifest field is resolved relative to the bundle path.
+
+[method] TestRunAuditVaultIndex._make_md_bundle
+
+Bundle with an index.md and a concept file containing a wikilink.
+
+[method] TestRunAuditVaultIndex.test_vault_index_resolves_wikilink
+
+When vault_index is provided, wikilinks are resolved from it.
+
+[method] TestRunAuditVaultIndex.test_vault_index_skips_index_build
+
+Empty vault_paths should not matter when vault_index is supplied.
+
+[method] TestRunAuditVaultIndex.test_none_vault_index_builds_from_vault_paths
+
+When vault_index is None, it is built from vault_paths as before.
+
+[function] _make_cli_bundle
+
+Bundle directory with a valid manifest, index.md, and log.md.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_vault.py` (captured at generation).

@@ -55,6 +55,76 @@ Auto-generated concept for `src/okfoo/capture.py`.
 | function | `_render_log` | 259 |
 | function | `append_log` | 289 |
 
+## API Documentation
+
+````text
+[module] capture
+
+Durable knowledge capture (ported from okf's MCP write tools).
+
+Writes explicit, well-bounded concepts into the bundle:
+
+* **note** — a durable ``Note`` in ``notes/`` (``memory_state: proposed``),
+* **feedback** — a ``Feedback`` concept in ``feedback/``,
+* **log** — a dated bullet appended to the bundle's ``log.md``.
+
+Every write requires an idempotency key, enforces size limits and sanitised
+slugs, and never accepts a caller-supplied path. This keeps agent-driven
+capture safe and Git-auditable.
+
+[class] CaptureError
+
+Raised for invalid or conflicting capture requests.
+
+[class] CaptureResult
+
+Outcome of one capture write.
+
+[function] slugify
+
+Turn arbitrary text into a safe lowercase slug.
+
+[class] _IdempotencyStore
+
+Small JSON map of idempotency key → written path.
+
+[function] capture_note
+
+Create a durable note, idempotently.
+
+Args:
+    bundle: Bundle root.
+    title: Note title.
+    body: Markdown body.
+    idempotency_key: Stable caller key; a replay returns the same file.
+    tags: Optional tags.
+
+Returns:
+    A :class:`CaptureResult`.
+
+Raises:
+    CaptureError: On invalid input or an idempotency conflict.
+
+[function] capture_feedback
+
+Create a feedback concept, idempotently.
+
+[function] append_log
+
+Append a dated entry to ``log.md`` (newest date first).
+
+Args:
+    bundle: Bundle root.
+    entry: Prose entry.
+    idempotency_key: Optional replay key.
+
+Returns:
+    A :class:`CaptureResult` pointing at ``log.md``.
+
+Raises:
+    CaptureError: On invalid input.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/capture.py` (captured at generation).

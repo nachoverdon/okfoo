@@ -42,6 +42,14 @@ Auto-generated concept for `tests/test_validate.py`.
 | function | `test_status_vocabulary_violation_is_profile_error` | 30 |
 | function | `test_dot_paths_skipped_on_v03` | 41 |
 
+## API Documentation
+
+````text
+[module] test_validate
+
+Integration tests for the vendored OKF v0.3 validator.
+````
+
 ## Content
 
 Excerpt of `tests/test_validate.py` (captured at generation).

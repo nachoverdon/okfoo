@@ -47,6 +47,14 @@ Auto-generated concept for `tests/test_mcp_write.py`.
 | function | `test_mcp_skill_resource` | 134 |
 | function | `test_mcp_prompts` | 173 |
 
+## API Documentation
+
+````text
+[module] test_mcp_write
+
+Tests for MCP durable-capture tools.
+````
+
 ## Content
 
 Excerpt of `tests/test_mcp_write.py` (captured at generation).

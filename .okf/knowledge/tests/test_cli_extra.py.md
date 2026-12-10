@@ -46,6 +46,14 @@ Auto-generated concept for `tests/test_cli_extra.py`.
 | function | `test_cli_watch_once` | 130 |
 | function | `test_cli_validate_strict` | 136 |
 
+## API Documentation
+
+````text
+[module] test_cli_extra
+
+CLI coverage for capture, vector, doctor, agent and tool commands.
+````
+
 ## Content
 
 Excerpt of `tests/test_cli_extra.py` (captured at generation).

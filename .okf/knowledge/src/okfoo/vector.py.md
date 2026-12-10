@@ -52,6 +52,98 @@ Auto-generated concept for `src/okfoo/vector.py`.
 | function | `search_hits` | 287 |
 | function | `status` | 333 |
 
+## API Documentation
+
+````text
+[module] vector
+
+Persistent vector index over concept chunks.
+
+A small JSON-backed store (no C extension required) that persists embeddings,
+metadata and the source text of each chunk. It is intentionally simple and
+reproducible: exact cosine scan, deterministic tie-breaks, and an explicit
+format version so a stale index fails loudly instead of ranking wrongly.
+
+[class] VectorIndexError
+
+Raised when an index is missing, corrupt or from another format.
+
+[class] VectorItem
+
+One embedded chunk.
+
+[class] VectorStore
+
+In-memory vector store with JSON persistence.
+
+[method] VectorStore.size
+
+Number of indexed chunks.
+
+[method] VectorStore.search_vector
+
+Exact cosine search over normalized vectors.
+
+[method] VectorStore.search_text
+
+Embed ``query`` and search the store.
+
+[method] VectorStore.save
+
+Persist the store atomically.
+
+[method] VectorStore.load
+
+Load a store, rejecting unknown formats.
+
+Raises:
+    VectorIndexError: If the file is missing, corrupt, or from an
+        incompatible format version.
+
+[function] build_store
+
+Embed concept chunks into a store, optionally reusing vectors.
+
+When ``previous`` is compatible (same embedder name), chunks whose content
+hash is unchanged keep their existing vector, so an incremental rebuild
+only embeds new or changed chunks.
+
+Args:
+    concepts: Concepts to index.
+    embedder: Embedding backend.
+    max_chars: Soft chunk size.
+    batch_size: Documents per embedder call.
+    previous: Optional prior store to reuse vectors from.
+
+Returns:
+    A populated :class:`VectorStore`.
+
+[function] build_and_save
+
+Build a store and persist it to ``path``.
+
+[function] search_hits
+
+Convert a persisted vector search into deduplicated :class:`SearchHit`s.
+
+Args:
+    store: Loaded vector store.
+    embedder: Embedder matching the store's model.
+    query: Free-text query.
+    concepts_by_id: Map from ``concept_id`` to the loaded concept.
+    top_k: Maximum hits.
+
+Returns:
+    One hit per concept, highest score first.
+
+[function] status
+
+Return index metadata without loading vectors into the caller.
+
+Raises:
+    VectorIndexError: If the index is missing or incompatible.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/vector.py` (captured at generation).

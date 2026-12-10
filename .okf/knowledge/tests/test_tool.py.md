@@ -44,6 +44,14 @@ Auto-generated concept for `tests/test_tool.py`.
 | function | `test_memory_check_finds_duplicates` | 90 |
 | function | `test_stale_refs` | 106 |
 
+## API Documentation
+
+````text
+[module] test_tool
+
+Tests for the agent-facing tool surface.
+````
+
 ## Content
 
 Excerpt of `tests/test_tool.py` (captured at generation).

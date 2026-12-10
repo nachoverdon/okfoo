@@ -63,6 +63,404 @@ Auto-generated concept for `src/okfoo/validate.py`.
 | function | `validate_file` | 1436 |
 | function | `run_validate` | 1603 |
 
+## API Documentation
+
+````text
+[module] validate
+
+Normative validation of OKF Markdown files — exit 0 if conformant, 1 otherwise.
+
+[function] _is_calendar_date
+
+Return True if a YYYY-MM-DD string is a real calendar day.
+
+Args:
+    val: String already matching ``_ISO_DATE_RE``.
+
+Returns:
+    False for impossible dates such as ``2026-02-30``.
+
+[function] _classify_timestamp
+
+Classify a frontmatter timestamp value as written.
+
+Args:
+    val: Timestamp string.
+
+Returns:
+    ``"datetime"`` for an ISO 8601 date-time with an explicit offset,
+    ``"naive"`` for one without offset, ``"date"`` for a bare calendar
+    date, ``"invalid"`` for anything else (including impossible dates).
+
+[function] _to_utc_instant
+
+Convert a bare date or offset date-time to a UTC instant.
+
+Args:
+    val: Timestamp string.
+
+Returns:
+    The instant in UTC (a bare date is the start of that day), or None
+    for any other form.
+
+[class] Diagnostic
+
+OKF validation error or warning.
+
+[function] undecodable_diagnostic
+
+Build the F001 diagnostic for a file that is not valid UTF-8.
+
+Args:
+    path: Relative file path (for messages).
+
+Returns:
+    F001 Diagnostic.
+
+[function] _has_type
+
+Return True if a frontmatter carries a non-empty `type`.
+
+Args:
+    frontmatter: Parsed frontmatter.
+
+Returns:
+    False when `type` is absent, null or blank.
+
+[function] check_core_concept
+
+Check OKF core rules on a concept file.
+
+Args:
+    path: Relative file path (for messages).
+    frontmatter: Parsed frontmatter, or None if absent/invalid.
+    okf_version: Resolved OKF version driving the base (see
+        ``Manifest.resolved_okf_version``). Defaults to ``"0.2"``,
+        matching the engine's default when no manifest is loaded
+        (SPEC-002 §1). F003/F004/F005 fire from ``"0.2"`` on: a base
+        declaring ``"0.1"`` must be validated exactly as before
+        v0.2 support was added.
+    frontmatter_present: Whether the file opens with a delimited
+        frontmatter block (see ``scanner.has_frontmatter_block``). Only
+        read from OKF 0.3 on, when ``frontmatter`` is None, to tell a
+        file without frontmatter from one whose frontmatter does not
+        parse. None (unknown) is read as present, so a caller that does
+        not say gets the stricter verdict.
+    untyped_level: From OKF 0.3 on, the level (``hygiene.untyped_markdown``)
+        for a file
+
+[function] check_core_reserved_index
+
+Check R001 rule on an index.md file.
+
+Before OKF 0.3, only a root index may carry frontmatter, and only the
+`okf_version` key. From 0.3 on (§8.1), a root index may carry any keys
+(`okf_version`, `title`, `description`, `license`, extension keys), but
+its frontmatter must parse as a YAML mapping; a subfolder index still
+has no frontmatter.
+
+Args:
+    path: Relative file path.
+    content: Raw file content.
+    is_root_index: True if the file is at a root's directory level.
+    okf_version: Resolved OKF version driving the base. Defaults to
+        ``"0.2"``.
+
+Returns:
+    List of Diagnostic (R001).
+
+[function] check_core_reserved_log
+
+Check R002 rule on a log.md file.
+
+Args:
+    path: Relative file path.
+    content: Raw file content.
+    okf_version: Resolved OKF version driving the base. Defaults to
+        ``"0.2"``. From ``"0.3"`` on, frontmatter in log.md is also an
+        error (OKF v0.3 §9: `log.md` has no frontmatter).
+
+Returns:
+    List of Diagnostic (R002).
+
+[function] dispatch_reserved_file
+
+Route a file to its reserved-file check, or signal it is a concept file.
+
+Single source of truth for "is this file reserved, and if so which rule
+applies": both the manifest-driven path (``validate_file``) and the
+manifest-less path (``run_audit``) must go through this instead of each
+deciding independently which names are reserved — that duplication is
+what let F001 fire on reserved files in the manifest-less audit path.
+
+Args:
+    path: Relative file path (for diagnostic messages).
+    file_path: Absolute path of the file; its basename is matched
+        against ``reserved_files``.
+    content: Raw file content.
+    reserved_files: Mapping with "index"/"log" keys to their configured
+        filename. Pass ``manifest.base.reserved_files`` when a manifest
+        is loaded, ``DEFAULT_RESERVED_FILES`` otherwise.
+    is_root: True if the file sits directly under the applicable root
+        (manifest root, or bundle root when there is no manifest). Only
+        affects R001's root exempti
+
+[function] _resolve_type
+
+Resolve a declared type to a canonical profile key.
+
+Priority: exact match → case-insensitive → aliases (case-insensitive).
+
+Args:
+    val_type: Value of the type field in the frontmatter.
+    profile: Profile configuration.
+
+Returns:
+    Tuple (type_key, f106_message) where type_key is None if not found.
+
+[function] _check_date_fields
+
+Check the ISO calendar format of `profile.date_fields` (S102).
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter (not None).
+    profile: Profile configuration.
+
+Returns:
+    List of Diagnostic (S102).
+
+[function] check_profile
+
+Check profile rules on a concept file.
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter (not None).
+    profile: Profile configuration.
+
+Returns:
+    List of Diagnostic (F101, F102, F105, F106, S102).
+
+[function] check_hygiene_unknown_fields
+
+Check for unknown frontmatter fields (F201).
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter.
+    type_cfg: Configuration of the resolved type.
+    level: Control level (off | warn | error).
+
+Returns:
+    List of Diagnostic (F201).
+
+[function] _verified_entries
+
+Normalise `verified` for iteration, without flagging its own shape.
+
+SPEC-002 §5: `verified` is either a list of `{by, at}` events, or a bare
+mapping (single verifier, no list dash) that MUST be treated as a
+one-element list and MUST NOT be flagged for taking that shorthand form.
+
+Args:
+    raw: Raw value of the `verified` field, or None if absent.
+
+Returns:
+    List of verifier mappings to inspect (empty if absent or malformed).
+
+[function] _timestamp_keys
+
+List the timestamp keys other than ``generated.at``/``verified[].at``.
+
+Args:
+    frontmatter: Parsed frontmatter.
+
+Returns:
+    ``(label, raw value)`` pairs for ``stale_after``,
+    ``sources[].last_modified`` and ``usage_window.from``/``to`` that are
+    present.
+
+[function] _check_s207_attested_computation
+
+Check the `Attested Computation` contract shape (S207).
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter of an `Attested Computation` concept.
+    safe_body: Markdown body with code spans/fences blanked.
+    severity: Severity to attach to each diagnostic (warning | error).
+    required_optional: True from OKF v0.3 on, where a `parameters`
+        entry needs only `name` and `type` (`required` defaults to
+        `false`, §10.2).
+
+Returns:
+    List of Diagnostic (S207).
+
+[function] check_hygiene_okf_v02_shapes
+
+Check OKF v0.2 shape hygiene rules (S203-S207, S210).
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter (not None).
+    safe_body: Markdown body with code spans/fences blanked.
+    level: Control level (off | warn | error), from
+        `hygiene.okf_v02_shapes`.
+    type_cfg: Resolved profile type configuration, if any. Used to
+        neutralise S203 when the type declares a `status_values`
+        controlled vocabulary (the producer's profile overrides the
+        spec's default `status` vocabulary).
+    date_fields: `profile.date_fields`, if a profile is declared. Used
+        to avoid double-reporting `stale_after` when it is already
+        covered by S102.
+    okf_version: Resolved OKF version driving the base. Defaults to
+        `"0.2"`. S203-S207 fire from `"0.2"` on: a base declaring
+        `"0.1"` must be validated exactly as before v0.2 support was
+        added. From `"0.3"` on, S206 accepts any `<scheme>:<id>` actor
+        and S207 no longer requi
+
+[function] check_hygiene_legacy_forms
+
+Check for residual OKF v0.1 forms in a v0.2+ base (S208).
+
+From OKF 0.3 on, a bare date is a valid timestamp (§5) and is no longer
+reported; `timestamp` and `# Citations` still are.
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter (not None).
+    safe_body: Markdown body with code spans/fences blanked.
+    level: Control level (off | warn | error), from
+        `hygiene.legacy_forms`.
+    declared_okf_version: `manifest.okf_version` (the raw declared
+        value, not the resolved one). S208 must stay silent on a base
+        with no manifest or no declared version — resolving to "0.2"
+        there would flag `timestamp` fields that predate v0.2 support
+        entirely, exactly what this rule must avoid.
+    type_cfg: Resolved profile type configuration, if any. Neutralises
+        the `timestamp` sub-check when the field is declared in the
+        type's `required` or `optional` list.
+
+Returns:
+    List of Diagnostic (S208).
+
+[function] check_hygiene_stale_content
+
+Check whether `stale_after` has been reached or passed (S209).
+
+Instants are compared in UTC: a bare date is the start of that day.
+
+Args:
+    path: Relative file path.
+    frontmatter: Parsed frontmatter (not None).
+    level: Control level (off | warn | error), from
+        `hygiene.stale_content`.
+    okf_version: Resolved OKF version driving the base. Defaults to
+        `"0.2"`. S209 fires from `"0.2"` on, consistent with the rest
+        of the OKF v0.2 shape family.
+    evaluation_date: Date or date-time to evaluate staleness against
+        (a date is the start of that day in UTC, a naive date-time is
+        read as UTC). Defaults to the current instant in UTC when
+        omitted; injectable so callers (and tests) can obtain
+        reproducible verdicts.
+
+Returns:
+    List of Diagnostic (S209).
+
+[function] check_hygiene_links
+
+Check for broken or ambiguous links (L001, L002, L003).
+
+Args:
+    path: Relative file path.
+    wikilinks: List of extracted WikiLinks.
+    md_links: List of extracted MarkdownLinks.
+    external_refs: Allowed out-of-base file names (lowercased).
+    level: Control level (off | warn | error).
+
+Returns:
+    List of Diagnostic (L001, L002, L003).
+
+[function] _net_content_lines
+
+Count non-blank body lines after stripping the frontmatter block.
+
+Args:
+    content: Full raw file content, frontmatter included.
+
+Returns:
+    Number of body lines that are not blank/whitespace-only.
+
+[function] check_hygiene_structure
+
+Check whether the file is a semantic-cohesion split candidate (S202).
+
+Gates (all must pass for the check to fire):
+- length: net content lines > split_config.min_lines
+- type: declared `type` not in split_config.exempt_types
+- path: not matched by split_config.exempt_paths
+- cohesion: more than one connected component at split_config.tau
+
+Args:
+    path: Relative file path.
+    file_path: Absolute path of the file (for path-exemption matching).
+    applicable_root: Manifest root the file belongs to.
+    content: Full raw file content, frontmatter included.
+    frontmatter: Parsed frontmatter or None.
+    split_config: S202 gate configuration (min_lines, exemptions, tau).
+    level: Control level (off | warn | error).
+
+Returns:
+    List of Diagnostic (S202).
+
+[function] check_hygiene_reserved
+
+Check for the presence of reserved files in each root (R201).
+
+Args:
+    roots: List of base roots.
+    reserved_config: Mapping logical_name → filename.
+    level: Control level (off | warn | error).
+
+Returns:
+    List of Diagnostic (R201).
+
+[function] validate_file
+
+Orchestrate the full validation of a markdown file.
+
+Args:
+    file_path: Absolute path of the file to validate.
+    manifest: Loaded and validated OKF manifest.
+    base_index: Base file index (name → paths).
+
+Returns:
+    List of Diagnostic (empty if conformant).
+
+[function] run_validate
+
+Orchestrate OKF validation over a list of targets.
+
+When ``vault_index`` is provided it is used as the wikilink resolution
+index instead of rebuilding one from the manifest roots, allowing the
+caller to pass a vault-wide union index built once for all bundles.
+
+Args:
+    manifest_path: Path to the OKF YAML manifest.
+    targets: Files or directories to validate. May be relative (e.g. to
+        the process CWD); resolved to absolute internally to match the
+        manifest's own resolved roots.
+    vault_index: Pre-built file index (stem → list of relative paths).
+        When provided, the per-manifest index build is skipped.
+
+Returns:
+    Tuple (list of diagnostics, exit code 0 or 1).
+
+Raises:
+    ManifestError: If the manifest is invalid or unreadable.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/validate.py` (captured at generation).

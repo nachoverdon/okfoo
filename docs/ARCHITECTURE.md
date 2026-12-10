@@ -27,7 +27,7 @@ and index engine of `okflint` (Python).
 | `manifest.py` | `okf-base.yaml` loading and self-validation (from okflint). |
 | `validate.py` | Three-stage conformance: core, profile, hygiene (from okflint). |
 | `audit.py`, `cohesion.py`, `index.py`, `vault.py` | Inventory, cohesion analysis, `index.md` generation, multi-bundle vault (from okflint). |
-| `generate.py` | Git scan → concepts, symbols/excerpts, incremental state, prune, hooks. |
+| `generate.py` | Git scan → concepts, symbols/docs/excerpts, incremental state, prune, hooks. |
 | `watch.py` | Polling working-tree watcher. |
 | `importer.py` | PDF/DOCX/XLSX/PPTX/HTML/CSV/TXT/MD → Markdown, heading-aware chunks. |
 | `capture.py` | Idempotent note/feedback/log writes. |

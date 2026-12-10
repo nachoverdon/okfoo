@@ -8,6 +8,7 @@ from pathlib import Path
 from okfoo.generate import (
     DEFAULT_EXCLUDES,
     classify,
+    extract_documentation,
     extract_symbols,
     generate,
     git_head,
@@ -60,6 +61,92 @@ def test_extract_symbols_go(tmp_path: Path) -> None:
     symbols = extract_symbols(path)
     assert ("function", "Run", 3) in symbols
     assert ("struct", "Config", 5) in symbols
+
+
+def test_extract_documentation_python(tmp_path: Path) -> None:
+    path = tmp_path / "a.py"
+    path.write_text(
+        '"""Module docs."""\n\n'
+        "def f():\n"
+        '    """Function docs."""\n'
+        "    pass\n\n"
+        "class C:\n"
+        '    """Class docs."""\n\n'
+        "    def m(self):\n"
+        '        """Method docs."""\n',
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    by_name = {(doc.kind, doc.name): doc.text for doc in docs}
+    assert by_name[("module", "a")] == "Module docs."
+    assert by_name[("function", "f")] == "Function docs."
+    assert by_name[("class", "C")] == "Class docs."
+    assert by_name[("method", "C.m")] == "Method docs."
+
+
+def test_extract_documentation_go(tmp_path: Path) -> None:
+    path = tmp_path / "a.go"
+    path.write_text(
+        "package a\n\n// Run does the work.\n// It is exported.\nfunc Run() {}\n",
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    assert len(docs) == 1
+    assert docs[0].kind == "function"
+    assert docs[0].name == "Run"
+    assert "does the work" in docs[0].text
+
+
+def test_extract_documentation_jsdoc(tmp_path: Path) -> None:
+    path = tmp_path / "a.ts"
+    path.write_text(
+        "/** Adds two numbers. */\nexport function add(a: number, b: number) {}\n",
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    assert len(docs) == 1
+    assert docs[0].name == "add"
+    assert "Adds two numbers" in docs[0].text
+
+
+def test_extract_documentation_javadoc(tmp_path: Path) -> None:
+    path = tmp_path / "Widget.java"
+    path.write_text(
+        "/** A widget. */\npublic class Widget {\n    /** Runs it. */\n    public void run() {}\n}\n",
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    names = {doc.name for doc in docs}
+    assert "Widget" in names
+    assert "run" in names
+
+
+def test_extract_documentation_rust(tmp_path: Path) -> None:
+    path = tmp_path / "a.rs"
+    path.write_text(
+        "/// Runs the work.\n/// Returns nothing.\npub fn run() {}\n", encoding="utf-8"
+    )
+    docs = extract_documentation(path)
+    assert len(docs) == 1
+    assert docs[0].kind == "fn"
+    assert docs[0].name == "run"
+    assert "Runs the work" in docs[0].text
+
+
+def test_generated_concept_includes_documentation(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text(
+        '"""Application module."""\n\n'
+        "def retry():\n"
+        '    """Retry with exponential backoff."""\n',
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(tmp_path, output=Path(".okf/knowledge"))
+    concept = load_bundle(tmp_path / ".okf" / "knowledge")[0]
+    assert "## API Documentation" in concept.body
+    assert "Retry with exponential backoff." in concept.body
 
 
 def test_generated_concept_includes_symbols(tmp_path: Path) -> None:

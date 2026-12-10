@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:19+00:00'
+  at: '2026-12-10T09:07:25+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T08:14:19+00:00'
-x-okfoo-source-hash: 5afdca2d73952e9e333918d268bdfee7de6ffcd041771f033fb5307d464dc62a
+  last_modified: '2026-12-10T09:07:25+00:00'
+x-okfoo-source-hash: d6a56be2abcaa4ad47b48b75e200ea216661997c637caac3d4fee3a9e10b4e60
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 6093 |
-| Lines | 124 |
+| Bytes | 6359 |
+| Lines | 133 |
 
 ## Content
 
@@ -42,6 +42,15 @@ Excerpt of `CHANGELOG.md` (captured at generation).
 All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
+
+## [Unreleased]
+
+### Added
+
+- **Documentation-aware extraction** — Python docstrings, GoDoc, JSDoc,
+  Javadoc/KDoc and Rustdoc comments are embedded in generated concepts under
+  `## API Documentation` (fenced so example links are not validated as real
+  links).
 
 ## [0.3.0] — 2026-12-10
 

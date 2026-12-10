@@ -45,6 +45,115 @@ Auto-generated concept for `src/okfoo/parser.py`.
 | function | `write_concept` | 173 |
 | function | `new_concept` | 198 |
 
+## API Documentation
+
+````text
+[module] parser
+
+Parse and write OKF concept files (v0.3).
+
+Thin layer over :mod:`okfoo.scanner` that turns frontmatter + body into a
+:class:`okfoo.spec.Concept` and back, preserving unknown keys and key order so
+a producer never rewrites values it did not change (OKF v0.3 §4).
+
+[class] ConceptParseError
+
+Raised when a file cannot be parsed as a concept.
+
+[function] parse_concept
+
+Parse one Markdown file into a :class:`Concept`.
+
+Args:
+    path: File to parse.
+    root: Bundle root used for concept IDs and path resolution.
+    strict: When True, raise :class:`ConceptParseError` for unreadable
+        files or malformed frontmatter instead of returning ``None``.
+
+Returns:
+    The parsed concept, or ``None`` when the file has no frontmatter, an
+    unparsable mapping, or no non-empty ``type`` (v0.3 §3.2). Reserved
+    files (``index.md``/``log.md``) are never concepts.
+
+[function] iter_concept_files
+
+List concept-candidate Markdown files under ``root``.
+
+Args:
+    root: Bundle root.
+    include_dot: Include files below dot-directories (off by default, per
+        v0.3 §3.2 rule 4).
+    follow_symlinks: Follow symlinked directories. Off by default so a
+        bundle cannot escape its root.
+
+Returns:
+    Sorted absolute paths of ``.md`` files, excluding ``index.md`` and
+    ``log.md`` at any level.
+
+[function] load_bundle
+
+Load every concept under ``root``.
+
+Args:
+    root: Bundle root.
+    include_dot: Include dot-path Markdown files.
+    follow_symlinks: Follow symlinked directories.
+
+Returns:
+    Parsed concepts in path order. Files that are not concepts are skipped.
+
+[function] dump_frontmatter
+
+Serialize a frontmatter mapping as YAML without reordering keys.
+
+Args:
+    frontmatter: Mapping to serialize.
+
+Returns:
+    YAML text (no surrounding ``---`` delimiters).
+
+[function] serialize_concept
+
+Render a concept back to Markdown with its frontmatter block.
+
+Args:
+    concept: Concept to render.
+    body: Body override; defaults to ``concept.body``.
+
+Returns:
+    Full file content ending with a newline.
+
+[function] write_concept
+
+Write a concept to disk atomically.
+
+Args:
+    concept: Concept to write.
+    path: Destination; defaults to ``concept.path``.
+
+Returns:
+    The path written.
+
+Raises:
+    ValueError: If neither argument provides a destination.
+
+[function] new_concept
+
+Create a minimal concept with frontmatter in canonical key order.
+
+Args:
+    concept_type: Required ``type`` value.
+    title: Optional display name.
+    description: Optional one-line summary.
+    resource: Optional canonical URI of the underlying asset.
+    tags: Optional tags.
+    status: Optional lifecycle status (omitted when None).
+    body: Markdown body.
+
+Returns:
+    A new :class:`Concept` with a populated ``frontmatter`` mapping.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/parser.py` (captured at generation).

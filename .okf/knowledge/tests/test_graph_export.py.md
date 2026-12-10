@@ -42,6 +42,14 @@ Auto-generated concept for `tests/test_graph_export.py`.
 | function | `test_export_jsonl` | 37 |
 | function | `test_export_to_file` | 46 |
 
+## API Documentation
+
+````text
+[module] test_graph_export
+
+Tests for graph and export commands.
+````
+
 ## Content
 
 Excerpt of `tests/test_graph_export.py` (captured at generation).

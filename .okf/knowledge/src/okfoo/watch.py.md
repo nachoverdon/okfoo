@@ -40,6 +40,36 @@ Auto-generated concept for `src/okfoo/watch.py`.
 | function | `_walk` | 99 |
 | function | `watch` | 114 |
 
+## API Documentation
+
+````text
+[module] watch
+
+Polling watcher that refreshes the bundle when the working tree changes.
+
+A dependency-free alternative to okf's ``fsnotify``-based watch daemon: it
+fingerprints the scanned files and runs an incremental sync when the
+fingerprint changes. ``--once`` performs a single cycle (useful in tests and
+CI); the default loops until interrupted.
+
+[function] fingerprint
+
+Hash the scanned working tree's relative paths, sizes and mtimes.
+
+[function] watch
+
+Poll ``repo`` and sync on change.
+
+Args:
+    repo: Repository root.
+    output: Bundle output directory.
+    interval: Seconds between fingerprints.
+    once: Run a single fingerprint/sync cycle and return.
+    quiet: Suppress per-cycle output.
+    jobs: Worker threads for generation (0 = CPU count).
+    on_change: Optional callback invoked with each generate report.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/watch.py` (captured at generation).

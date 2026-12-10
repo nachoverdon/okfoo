@@ -56,6 +56,68 @@ Auto-generated concept for `src/okfoo/mcp.py`.
 | function | `handle_request` | 463 |
 | function | `serve` | 764 |
 
+## API Documentation
+
+````text
+[module] mcp
+
+Model Context Protocol server for an OKF bundle.
+
+A dependency-free stdio JSON-RPC server exposing the tools an agent needs to
+consume a bundle (status, search, context, manifest, validate) plus explicit,
+bounded durable-capture tools (note, feedback, log).
+
+Supports dual protocol eras:
+
+* **legacy ``2024-11-05``** — ``initialize`` then ``tools/*``, ``resources/*``,
+  ``prompts/*`` and ``ping``.
+* **modern ``2026-07-28``** — stateless requests carrying a per-request
+  ``_meta`` object, ``server/discover``, a modern tool subset, the static
+  Skill resource, and ``skills/list`` / ``skills/get`` behind the Skills
+  extension capability.
+
+Messages are newline-delimited JSON-RPC 2.0, matching the MCP stdio transport.
+Capture writes never accept a caller-supplied path, require an idempotency key,
+and are size-limited (see :mod:`okfoo.capture`).
+
+[class] ServerState
+
+Per-process era selection for dual-era MCP.
+
+[class] Tool
+
+An MCP tool definition.
+
+[class] Prompt
+
+An MCP prompt definition.
+
+[function] handle_request
+
+Handle one JSON-RPC request, returning a response or None for notifications.
+
+Args:
+    bundle: Bundle root exposed to the agent.
+    request: Parsed JSON-RPC request.
+    state: Optional process-lifetime era state. When omitted, each request
+        is handled independently (legacy unless modern ``_meta`` is
+        present), which keeps direct library calls convenient. ``serve``
+        passes a shared state and enforces strict era selection.
+
+Returns:
+    A JSON-RPC response, or None for notifications.
+
+[function] serve
+
+Serve MCP over stdio until EOF.
+
+The first request selects the era: a modern request carrying ``_meta``
+selects ``2026-07-28``; ``initialize`` selects legacy ``2024-11-05``.
+
+Args:
+    bundle: Bundle root exposed to the agent.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/mcp.py` (captured at generation).

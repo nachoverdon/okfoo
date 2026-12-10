@@ -41,6 +41,44 @@ Auto-generated concept for `src/okfoo/vault.py`.
 | class | `VaultConfig` | 32 |
 | function | `load_vault` | 41 |
 
+## API Documentation
+
+````text
+[module] vault
+
+OKF vault manifest loading and validation.
+
+[class] VaultError
+
+Invalid or unreadable okf-vault.json.
+
+[class] BundleEntry
+
+A bundle entry resolved from the vault manifest.
+
+[class] VaultConfig
+
+Loaded and validated vault configuration.
+
+[function] load_vault
+
+Load and validate an okf-vault.json file.
+
+Resolution rules:
+- ``path`` is absolute or resolved relative to the vault JSON file's parent.
+- ``manifest`` is resolved relative to the bundle ``path`` (not the vault file).
+- If ``manifest`` is absent in an entry, ``okf-base.yaml`` is used as default.
+
+Args:
+    path: Path to the okf-vault.json file.
+
+Returns:
+    Validated VaultConfig.
+
+Raises:
+    VaultError: If the file is unreadable, invalid JSON, or violates constraints.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/vault.py` (captured at generation).

@@ -41,6 +41,73 @@ Auto-generated concept for `src/okfoo/index.py`.
 | function | `generate_indexes` | 71 |
 | function | `_existing_root_header` | 152 |
 
+## API Documentation
+
+````text
+[module] index
+
+OKF §6 index.md generation.
+
+Pure computation only: no file is written here. ``cli.py`` owns the
+dry-run/diff/write orchestration (see ``okfoo index``).
+
+[class] IndexEntry
+
+A single concept file to list in an index.md.
+
+[function] build_index_content
+
+Build the OKF §6 markdown body of an index.md for one directory.
+
+No frontmatter is emitted (safe default with respect to R001).
+Sub-directories are listed before files, both in case-insensitive
+alphabetical order.
+
+Args:
+    dir_path: Directory this index.md belongs to (kept for signature
+        symmetry with ``generate_indexes``; the content only depends
+        on ``entries``/``subdirs``).
+    entries: Concept files to list.
+    subdirs: Names of sub-directories that own their own index.md.
+
+Returns:
+    The markdown body (no frontmatter).
+
+[function] generate_indexes
+
+Compute the expected index.md content for every directory in the base.
+
+Walks every manifest root, respecting ``exclude_patterns`` and skipping
+the reserved index/log files. One entry is produced per directory that
+contains at least one (non-excluded) ``.md`` file, directly or in a
+sub-directory. Performs no write.
+
+The frontmatter of an existing ``index.md`` at a root (bundle metadata,
+OKF v0.3 §8.1, or `okf_version`) is kept byte for byte at the top of the
+regenerated file: producers that regenerate it MUST keep it. A
+sub-directory index gets no frontmatter. From OKF v0.3 on, files and
+directories whose names start with ``.`` are not part of the bundle
+(§3.2) and are neither listed nor given an index.
+
+Args:
+    manifest: Loaded and validated OKF manifest.
+
+Returns:
+    Mapping from each directory's expected index.md path to its
+    expected content.
+
+[function] _existing_root_header
+
+Return the frontmatter block of an existing root index.md, as written.
+
+Args:
+    index_path: Path of the root index.md.
+
+Returns:
+    The raw block, ending with a line break, or None if the file does
+    not exist or has no frontmatter block.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/index.py` (captured at generation).

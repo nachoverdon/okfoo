@@ -42,6 +42,14 @@ Auto-generated concept for `tests/test_importer.py`.
 | function | `test_import_creates_concept_and_chunks` | 37 |
 | function | `test_imported_concepts_are_pruned_with_source` | 53 |
 
+## API Documentation
+
+````text
+[module] test_importer
+
+Tests for document import and chunking.
+````
+
 ## Content
 
 Excerpt of `tests/test_importer.py` (captured at generation).

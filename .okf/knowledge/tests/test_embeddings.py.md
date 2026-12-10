@@ -46,6 +46,14 @@ Auto-generated concept for `tests/test_embeddings.py`.
 | function | `test_get_embedder_minilm_missing_raises` | 57 |
 | function | `test_get_embedder_unknown` | 63 |
 
+## API Documentation
+
+````text
+[module] test_embeddings
+
+Tests for embedder selection and the sentence-transformers adapter.
+````
+
 ## Content
 
 Excerpt of `tests/test_embeddings.py` (captured at generation).

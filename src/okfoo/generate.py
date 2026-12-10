@@ -397,6 +397,214 @@ def extract_symbols(
     return symbols[:max_symbols]
 
 
+@dataclass(frozen=True)
+class DocComment:
+    """A documentation comment extracted from a source file."""
+
+    kind: str
+    name: str
+    line: int
+    text: str
+
+
+_DOC_BLOCK_RE = re.compile(r"/\*\*(.*?)\*/", re.DOTALL)
+_DECL_RE = re.compile(
+    r"^\s*(?:export\s+)?(?:default\s+)?"
+    r"(?:(?:public|private|protected|static|final|abstract|synchronized|"
+    r"async|readonly|open|internal|data|sealed|suspend|override)\s+)*"
+    r"(?P<kind>class|interface|enum|record|function|def|const|let|var|fn|"
+    r"struct|trait|type)\s+"
+    r"(?P<name>[A-Za-z_$][\w$]*)"
+)
+_METHOD_RE = re.compile(
+    r"^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|"
+    r"native|default|async|override|open|suspend)\s+)*"
+    r"[\w<>\[\], ?.]+\s+(?P<name>[A-Za-z_]\w*)\s*\("
+)
+
+
+@beartype
+def _python_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return []
+    docs: list[DocComment] = []
+    module_doc = ast.get_docstring(tree, clean=True)
+    if module_doc:
+        docs.append(DocComment("module", path.stem, 1, module_doc[:max_chars]))
+
+    def visit(node: ast.AST, prefix: str = "") -> None:
+        for child in getattr(node, "body", []):
+            if len(docs) >= max_docs:
+                return
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                doc = ast.get_docstring(child, clean=True)
+                if doc:
+                    kind = "method" if prefix else "function"
+                    docs.append(
+                        DocComment(
+                            kind,
+                            f"{prefix}{child.name}",
+                            child.lineno,
+                            doc[:max_chars],
+                        )
+                    )
+            elif isinstance(child, ast.ClassDef):
+                doc = ast.get_docstring(child, clean=True)
+                if doc:
+                    docs.append(
+                        DocComment(
+                            "class",
+                            f"{prefix}{child.name}",
+                            child.lineno,
+                            doc[:max_chars],
+                        )
+                    )
+                visit(child, prefix=f"{prefix}{child.name}.")
+            elif isinstance(child, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
+                visit(child, prefix=prefix)
+
+    visit(tree)
+    return docs[:max_docs]
+
+
+@beartype
+def _go_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    docs: list[DocComment] = []
+    for index, line in enumerate(lines):
+        match = re.match(r"^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)", line)
+        kind = "function"
+        if not match:
+            match = re.match(r"^type\s+([A-Za-z_]\w*)", line)
+            kind = "type"
+        if not match:
+            continue
+        block: list[str] = []
+        cursor = index - 1
+        while cursor >= 0 and lines[cursor].lstrip().startswith("//"):
+            text = lines[cursor].strip()[2:].strip()
+            if text.startswith(("go:", "+build", "line ")):
+                break
+            block.insert(0, text)
+            cursor -= 1
+        if block:
+            docs.append(
+                DocComment(
+                    kind, match.group(1), index + 1, "\n".join(block)[:max_chars]
+                )
+            )
+            if len(docs) >= max_docs:
+                break
+    return docs
+
+
+@beartype
+def _block_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    docs: list[DocComment] = []
+    for match in _DOC_BLOCK_RE.finditer(text):
+        body = "\n".join(
+            re.sub(r"^\s*\* ?", "", line)
+            for line in match.group(1).strip().splitlines()
+        ).strip()
+        if not body:
+            continue
+        line = text[: match.start()].count("\n") + 1
+        tail = text[match.end() :]
+        kind = ""
+        name = ""
+        for candidate in tail.splitlines()[:8]:
+            if not candidate.strip():
+                continue
+            decl = _DECL_RE.search(candidate)
+            if decl:
+                kind = decl.group("kind")
+                name = decl.group("name")
+                break
+            method = _METHOD_RE.search(candidate)
+            if method:
+                kind = "method"
+                name = method.group("name")
+                break
+        if kind and name:
+            docs.append(DocComment(kind, name, line, body[:max_chars]))
+            if len(docs) >= max_docs:
+                break
+    return docs
+
+
+@beartype
+def _rust_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    docs: list[DocComment] = []
+    for index, line in enumerate(lines):
+        match = re.match(
+            r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?"
+            r"(fn|struct|enum|trait|impl)\s+([A-Za-z_]\w*)",
+            line,
+        )
+        if not match:
+            continue
+        block: list[str] = []
+        cursor = index - 1
+        while cursor >= 0 and lines[cursor].lstrip().startswith("///"):
+            block.insert(0, lines[cursor].lstrip()[3:].strip())
+            cursor -= 1
+        if block:
+            docs.append(
+                DocComment(
+                    match.group(1),
+                    match.group(2),
+                    index + 1,
+                    "\n".join(block)[:max_chars],
+                )
+            )
+            if len(docs) >= max_docs:
+                break
+    return docs
+
+
+@beartype
+def extract_documentation(
+    path: Path, *, max_docs: int = 100, max_chars: int = 1000
+) -> list[DocComment]:
+    """Extract doc comments from a source file (best effort).
+
+    Python uses docstrings (module/class/function/method). Go reads adjacent
+    ``//`` blocks, JSDoc/Javadoc/KDoc read ``/** ... */`` blocks, and Rust
+    reads adjacent ``///`` lines.
+
+    Args:
+        path: Source file.
+        max_docs: Cap on returned documentation entries.
+        max_chars: Per-entry character cap.
+
+    Returns:
+        Documentation entries in file order.
+    """
+    suffix = path.suffix.lower()
+    if suffix == ".py":
+        return _python_docs(path, max_docs=max_docs, max_chars=max_chars)
+    if suffix == ".go":
+        return _go_docs(path, max_docs=max_docs, max_chars=max_chars)
+    if suffix in {".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".scala"}:
+        return _block_docs(path, max_docs=max_docs, max_chars=max_chars)
+    if suffix == ".rs":
+        return _rust_docs(path, max_docs=max_docs, max_chars=max_chars)
+    return []
+
+
 @beartype
 def scan_files(
     repo: Path,
@@ -554,6 +762,27 @@ def render_source_concept(
         body += "\n## Symbols\n\n| Kind | Name | Line |\n| --- | --- | --- |\n"
         for kind, name, line in symbols:
             body += f"| {kind} | `{name}` | {line} |\n"
+    documentation = extract_documentation(source.path)
+    if documentation:
+        doc_block = ""
+        total_docs = 0
+        for doc in documentation:
+            text = doc.text.strip()
+            if not text:
+                continue
+            doc_block += f"[{doc.kind}] {doc.name}\n\n{text}\n\n"
+            total_docs += len(text)
+            if total_docs >= 12000:
+                break
+        if doc_block:
+            longest = max(
+                (len(match) for match in re.findall(r"`+", doc_block)), default=0
+            )
+            fence = "`" * max(4, longest + 1)
+            body += (
+                f"\n## API Documentation\n\n"
+                f"{fence}text\n{doc_block.rstrip()}\n{fence}\n"
+            )
     if excerpt:
         fence = "```"
         body += (
@@ -871,10 +1100,12 @@ def uninstall_hook(repo: Path, *, hook_type: str = "post-commit") -> bool:
 __all__ = [
     "DEFAULT_OUTPUT",
     "DEFAULT_STATE",
+    "DocComment",
     "GenerateReport",
     "SourceFile",
     "classify",
     "concept_path_for",
+    "extract_documentation",
     "extract_symbols",
     "generate",
     "git_changed_files",

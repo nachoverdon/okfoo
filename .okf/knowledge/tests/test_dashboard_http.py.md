@@ -39,6 +39,14 @@ Auto-generated concept for `tests/test_dashboard_http.py`.
 | function | `_get` | 14 |
 | function | `test_dashboard_endpoints` | 27 |
 
+## API Documentation
+
+````text
+[module] test_dashboard_http
+
+HTTP-level tests for the read-only dashboard.
+````
+
 ## Content
 
 Excerpt of `tests/test_dashboard_http.py` (captured at generation).

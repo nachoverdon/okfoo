@@ -32,6 +32,14 @@ Auto-generated concept for `src/okfoo/__main__.py`.
 | Bytes | 101 |
 | Lines | 6 |
 
+## API Documentation
+
+````text
+[module] __main__
+
+Enable ``python -m okfoo``.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/__main__.py` (captured at generation).

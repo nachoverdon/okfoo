@@ -72,6 +72,14 @@ Auto-generated concept for `tests/upstream/test_index.py`.
 | method | `TestIndexDotPaths.test_dot_paths_not_indexed_on_03` | 450 |
 | method | `TestIndexDotPaths.test_dot_paths_indexed_on_02` | 456 |
 
+## API Documentation
+
+````text
+[module] test_index
+
+Tests for OKF §6 index.md generation.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_index.py` (captured at generation).

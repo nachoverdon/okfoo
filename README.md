@@ -169,7 +169,7 @@ src/okfoo/
 ├── cohesion.py   # split/cohesion analysis (from okflint)
 ├── index.py      # index.md generation (from okflint)
 ├── vault.py      # multi-bundle vault (from okflint)
-├── generate.py   # Git scan → concepts (symbols, excerpts), incremental sync, hook
+├── generate.py   # Git scan → concepts (symbols, docs, excerpts), sync, hook
 ├── watch.py      # polling watcher
 ├── importer.py   # document → Markdown, heading-aware chunks
 ├── capture.py    # idempotent note/feedback/log writes

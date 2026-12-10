@@ -39,6 +39,14 @@ Auto-generated concept for `tests/test_cache.py`.
 | function | `test_validation_cache_bypass` | 41 |
 | function | `test_cache_key_changes_with_manifest` | 56 |
 
+## API Documentation
+
+````text
+[module] test_cache
+
+Tests for the validation result cache.
+````
+
 ## Content
 
 Excerpt of `tests/test_cache.py` (captured at generation).

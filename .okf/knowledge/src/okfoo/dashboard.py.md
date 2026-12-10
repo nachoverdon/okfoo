@@ -48,6 +48,47 @@ Auto-generated concept for `src/okfoo/dashboard.py`.
 | function | `make_server` | 269 |
 | function | `serve` | 288 |
 
+## API Documentation
+
+````text
+[module] dashboard
+
+Read-only web dashboard for an OKF bundle.
+
+A dependency-free ``http.server`` app with a tiny JSON API and a single-page
+HTML view: status, concept list, bundle graph and lexical search. It is meant
+for local inspection only (bind to localhost by default).
+
+[function] build_graph
+
+Build the bundle graph from links and path fields (v0.3 §6.4).
+
+[function] build_status
+
+Return dashboard status data.
+
+[function] make_server
+
+Create the dashboard server without starting it.
+
+Args:
+    bundle: Bundle root.
+    host: Bind address.
+    port: TCP port (0 selects a free port).
+
+Returns:
+    A configured :class:`ThreadingHTTPServer`.
+
+[function] serve
+
+Serve the dashboard until interrupted.
+
+Args:
+    bundle: Bundle root.
+    host: Bind address (localhost by default).
+    port: TCP port.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/dashboard.py` (captured at generation).

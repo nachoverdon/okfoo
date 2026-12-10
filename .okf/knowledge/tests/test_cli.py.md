@@ -43,6 +43,14 @@ Auto-generated concept for `tests/test_cli.py`.
 | function | `test_status_and_search_cli` | 30 |
 | function | `test_audit_cli` | 40 |
 
+## API Documentation
+
+````text
+[module] test_cli
+
+Smoke tests for the unified CLI handlers.
+````
+
 ## Content
 
 Excerpt of `tests/test_cli.py` (captured at generation).

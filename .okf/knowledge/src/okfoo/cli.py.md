@@ -75,6 +75,25 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | function | `build_parser` | 1310 |
 | function | `main` | 1662 |
 
+## API Documentation
+
+````text
+[module] cli
+
+Unified ``okfoo`` command-line interface.
+
+Merges the okflint validator/audit/index commands with okf's generate, import,
+search, MCP, identity, memory and Git-hook commands into one entry point.
+
+[function] build_parser
+
+Build the ``okfoo`` argparse parser.
+
+[function] main
+
+Console-script entry point: ``okfoo <command>``.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/cli.py` (captured at generation).

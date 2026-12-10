@@ -42,6 +42,14 @@ Auto-generated concept for `tests/test_agent_dashboard.py`.
 | function | `test_agent_agents_md_block_preserved` | 57 |
 | function | `test_dashboard_graph_and_status` | 69 |
 
+## API Documentation
+
+````text
+[module] test_agent_dashboard
+
+Tests for agent configuration and the dashboard data layer.
+````
+
 ## Content
 
 Excerpt of `tests/test_agent_dashboard.py` (captured at generation).

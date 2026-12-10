@@ -32,6 +32,21 @@ Auto-generated concept for `src/okfoo/__init__.py`.
 | Bytes | 469 |
 | Lines | 17 |
 
+## API Documentation
+
+````text
+[module] __init__
+
+okfoo — OKF v0.3 knowledge base generator, validator and search.
+
+Merges two upstream projects:
+
+* ``superops-team/okf`` (Apache-2.0) — generation, search, MCP, memory.
+* ``okflint`` (MIT, bramtenhove fork of mattdav) — v0.3 validator, audit, index.
+
+See ``ATTRIBUTION.md`` for the detailed lineage.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/__init__.py` (captured at generation).

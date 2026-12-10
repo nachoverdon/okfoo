@@ -56,6 +56,58 @@ Auto-generated concept for `src/okfoo/agent.py`.
 | function | `_remove_block` | 316 |
 | function | `status` | 333 |
 
+## API Documentation
+
+````text
+[module] agent
+
+Project-scoped agent integration (ported from okf ``agent``).
+
+Installs deterministic, project-local configuration for Cursor, Claude Code and
+Codex so their MCP clients can talk to ``okfoo mcp``. Ownership is explicit:
+every managed file or block carries a non-secret marker, unknown keys and
+comments are preserved, and an unowned conflict is reported instead of being
+overwritten (there is no ``--force``).
+
+[class] Action
+
+A planned file action.
+
+[function] _plan_block
+
+Plan a marker-delimited block inside a possibly shared text file.
+
+[function] plan
+
+Build a read-only plan for the requested clients.
+
+Args:
+    repo: Repository root.
+    clients: Clients to configure.
+
+Returns:
+    Planned actions, including conflicts. Nothing is written.
+
+[function] apply
+
+Apply non-conflicting actions. Idempotent: a second run is all no-ops.
+
+Args:
+    repo: Repository root.
+    clients: Clients to configure.
+
+Returns:
+    The applied plan; conflicting actions are left byte-identical.
+
+[function] remove
+
+Remove managed configuration, leaving unowned files untouched.
+
+[function] status
+
+Return the current plan, labelled by action.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/agent.py` (captured at generation).

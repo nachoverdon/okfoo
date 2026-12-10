@@ -114,6 +114,14 @@ Auto-generated concept for `tests/upstream/test_manifest.py`.
 | method | `TestUntypedMarkdownLevel.test_error_level_parsed` | 569 |
 | method | `TestUntypedMarkdownLevel.test_invalid_value_raises` | 576 |
 
+## API Documentation
+
+````text
+[module] test_manifest
+
+Tests for OKF manifest loading and validation.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_manifest.py` (captured at generation).

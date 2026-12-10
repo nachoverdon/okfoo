@@ -43,6 +43,14 @@ Auto-generated concept for `tests/test_identity_memory_mcp.py`.
 | function | `test_memory_compare_and_set_conflict` | 60 |
 | function | `test_mcp_initialize_and_tools` | 73 |
 
+## API Documentation
+
+````text
+[module] test_identity_memory_mcp
+
+Tests for identity, temporal memory and MCP dispatch.
+````
+
 ## Content
 
 Excerpt of `tests/test_identity_memory_mcp.py` (captured at generation).

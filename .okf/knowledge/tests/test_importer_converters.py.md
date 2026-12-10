@@ -47,6 +47,14 @@ Auto-generated concept for `tests/test_importer_converters.py`.
 | function | `test_unsupported_format` | 127 |
 | function | `test_import_documents_partial_failure` | 134 |
 
+## API Documentation
+
+````text
+[module] test_importer_converters
+
+Tests for optional document converters using fake third-party modules.
+````
+
 ## Content
 
 Excerpt of `tests/test_importer_converters.py` (captured at generation).

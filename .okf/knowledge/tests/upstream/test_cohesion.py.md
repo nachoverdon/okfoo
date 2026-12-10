@@ -64,6 +64,14 @@ Auto-generated concept for `tests/upstream/test_cohesion.py`.
 | method | `TestAnalyzeCohesion.test_frontmatter_is_stripped_before_analysis` | 221 |
 | method | `TestAnalyzeCohesion.test_heading_inside_code_fence_is_not_a_section_boundary` | 226 |
 
+## API Documentation
+
+````text
+[module] test_cohesion
+
+Tests for the S202 semantic cohesion scoring pipeline.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_cohesion.py` (captured at generation).

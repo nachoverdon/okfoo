@@ -38,6 +38,18 @@ Auto-generated concept for `tests/conftest.py`.
 | --- | --- | --- |
 | function | `bundle` | 46 |
 
+## API Documentation
+
+````text
+[module] conftest
+
+Shared fixtures for the okfoo test suite.
+
+[function] bundle
+
+A minimal conformant v0.3 bundle with a manifest.
+````
+
 ## Content
 
 Excerpt of `tests/conftest.py` (captured at generation).

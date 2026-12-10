@@ -57,6 +57,66 @@ Auto-generated concept for `src/okfoo/embeddings.py`.
 | method | `SentenceTransformerEmbedder.embed_documents` | 128 |
 | function | `get_embedder` | 134 |
 
+## API Documentation
+
+````text
+[module] embeddings
+
+Pluggable text embedders.
+
+Two implementations ship with okfoo:
+
+* :class:`HashingEmbedder` — deterministic, dependency-free feature hashing.
+  It is not *semantic*; it is an offline fallback that makes the vector
+  pipeline testable and usable without a model download.
+* :class:`SentenceTransformerEmbedder` — real MiniLM-style embeddings when the
+  optional ``sentence-transformers`` extra is installed.
+
+[class] Embedder
+
+Minimal embedding interface used by the vector store.
+
+[method] Embedder.name
+
+Stable identifier recorded in the index metadata.
+
+[method] Embedder.dimension
+
+Vector dimension.
+
+[method] Embedder.embed_query
+
+Embed a single query.
+
+[method] Embedder.embed_documents
+
+Embed a batch of documents.
+
+[class] HashingEmbedder
+
+Deterministic feature-hashing embedder (offline fallback).
+
+Tokens (including identifier sub-words) are hashed into a fixed number of
+buckets and L2-normalized. This captures lexical overlap, not meaning; it
+exists so the vector pipeline works with no model and in CI.
+
+[class] SentenceTransformerEmbedder
+
+Embedder backed by ``sentence-transformers`` (optional).
+
+[function] get_embedder
+
+Resolve an embedder by name.
+
+Args:
+    kind: ``auto`` (MiniLM when available, else hashing), ``minilm``
+        (sentence-transformers), or ``hash`` (offline fallback).
+    model_name: Sentence-transformers model identifier.
+
+Returns:
+    An :class:`Embedder`.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/embeddings.py` (captured at generation).

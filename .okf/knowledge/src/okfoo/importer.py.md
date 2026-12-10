@@ -61,6 +61,88 @@ Auto-generated concept for `src/okfoo/importer.py`.
 | function | `import_document` | 371 |
 | function | `import_documents` | 458 |
 
+## API Documentation
+
+````text
+[module] importer
+
+Import real documents into an OKF bundle.
+
+Ported from ``superops-team/okf``'s ``okf add`` pipeline. Conversion is
+best-effort and dependency-optional: PDF, DOCX, XLSX, PPTX and HTML support is
+enabled when the corresponding library is installed, while Markdown, text and
+CSV work with the standard library alone.
+
+Long documents are additionally split into heading-aware ``__cN`` concepts so
+semantic search can retrieve inside a large file, mirroring okf's lifecycle.
+
+[class] ImportError_
+
+Raised when a document cannot be converted.
+
+[class] ImportResult
+
+Outcome of importing one document.
+
+[class] _HTMLTextExtractor
+
+Minimal HTML-to-text fallback when ``markdownify`` is unavailable.
+
+[function] convert
+
+Convert a document to Markdown.
+
+Args:
+    path: Document to convert.
+
+Returns:
+    ``(markdown, title, warnings)``.
+
+Raises:
+    ImportError_: If the format is unsupported or an optional dependency
+        is missing.
+
+[function] chunk_markdown
+
+Split Markdown on ATX headings into bounded chunks.
+
+Code fences and tables are kept intact: a chunk boundary is only inserted
+before a heading, never inside a fenced block or a table.
+
+Args:
+    content: Markdown body.
+    max_chars: Soft maximum size of a chunk.
+
+Returns:
+    Non-empty chunks, each starting with its own heading when available.
+
+[function] import_document
+
+Import one document, optionally emitting derived chunk concepts.
+
+Args:
+    source: Document to import.
+    output: Bundle output directory.
+    repo_root: Repository root used for bundle-relative paths.
+    chunk_words: Word count above which derived ``__cN`` concepts are
+        written.
+    dry_run: Compute the plan without writing.
+
+Returns:
+    An :class:`ImportResult`.
+
+Raises:
+    ImportError_: If conversion fails or a dependency is missing.
+
+[function] import_documents
+
+Import several documents, continuing past per-file failures.
+
+Returns:
+    One result per successful import; failures are reported via
+    :class:`ImportError_` propagation when ``len(sources) == 1``.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/importer.py` (captured at generation).

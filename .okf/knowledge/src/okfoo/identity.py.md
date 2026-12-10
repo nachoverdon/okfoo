@@ -43,6 +43,70 @@ Auto-generated concept for `src/okfoo/identity.py`.
 | function | `ensure_ids` | 63 |
 | function | `resolve_ref` | 119 |
 
+## API Documentation
+
+````text
+[module] identity
+
+Stable concept identity (ported from okf).
+
+Concepts may carry an optional ``okf_id`` matching ``okf_[0-9a-f]{32}``.
+Legacy concepts without one remain valid; IDs are only added by an explicit,
+deterministic migration (never silently).
+
+[class] IdentityError
+
+Raised for duplicate or invalid concept IDs.
+
+[function] is_valid_id
+
+Return True when ``value`` is a canonical OKF concept ID.
+
+[function] derive_id
+
+Derive a deterministic, path-independent ID for a concept.
+
+The ID is the first 128 bits of ``SHA-256(type \0 concept_id)``. It is
+stable across renames because it keys on the authored identity when one is
+present, and on the concept ID otherwise.
+
+Args:
+    concept: Concept to derive an ID for.
+
+Returns:
+    An ``okf_``-prefixed 32-hex-character ID.
+
+[class] EnsureReport
+
+Outcome of an ``ensure_ids`` run.
+
+[function] ensure_ids
+
+Assign deterministic ``okf_id`` values to concepts that lack one.
+
+Args:
+    bundle: Bundle root.
+    apply: Write changes to disk. When False this is a dry run.
+    dry_run: Deprecated alias; ``True`` forces a dry run.
+
+Returns:
+    An :class:`EnsureReport` listing planned, applied, and conflicting IDs.
+
+Raises:
+    IdentityError: If two concepts share an ID or an existing ID is invalid.
+
+[function] resolve_ref
+
+Resolve ``okf://concept/<id>`` or a bare ID to a concept path.
+
+Args:
+    bundle: Bundle root.
+    ref: Stable reference.
+
+Returns:
+    The matching file path, or None when no concept carries the ID.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/identity.py` (captured at generation).

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:08+00:00'
+  at: '2026-12-10T09:07:25+00:00'
 sources:
 - id: source
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
-  last_modified: '2026-12-10T08:14:08+00:00'
-x-okfoo-source-hash: 15c6b03de54c71aa80696682a5111f6379e8a82cb6071ca7eccaaf9742f1fa71
+  last_modified: '2026-12-10T09:07:25+00:00'
+x-okfoo-source-hash: 3d60815a9bad9741e9ffa2a96ce7efa81c416e9f428df1b57e4e64284b43f01d
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `docs/ARCHITECTURE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ARCHITECTURE.md` |
-| Bytes | 6481 |
+| Bytes | 6486 |
 | Lines | 128 |
 
 ## Content
@@ -66,7 +66,7 @@ and index engine of `okflint` (Python).
 | `manifest.py` | `okf-base.yaml` loading and self-validation (from okflint). |
 | `validate.py` | Three-stage conformance: core, profile, hygiene (from okflint). |
 | `audit.py`, `cohesion.py`, `index.py`, `vault.py` | Inventory, cohesion analysis, `index.md` generation, multi-bundle vault (from okflint). |
-| `generate.py` | Git scan → concepts, symbols/excerpts, incremental state, prune, hooks. |
+| `generate.py` | Git scan → concepts, symbols/docs/excerpts, incremental state, prune, hooks. |
 | `watch.py` | Polling working-tree watcher. |
 | `importer.py` | PDF/DOCX/XLSX/PPTX/HTML/CSV/TXT/MD → Markdown, heading-aware chunks. |
 | `capture.py` | Idempotent note/feedback/log writes. |

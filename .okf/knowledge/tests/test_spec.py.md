@@ -47,6 +47,14 @@ Auto-generated concept for `tests/test_spec.py`.
 | function | `test_resolve_target_relative_and_root` | 106 |
 | function | `test_concept_id_bundle_relative` | 127 |
 
+## API Documentation
+
+````text
+[module] test_spec
+
+Tests for the OKF v0.3 spec model.
+````
+
 ## Content
 
 Excerpt of `tests/test_spec.py` (captured at generation).

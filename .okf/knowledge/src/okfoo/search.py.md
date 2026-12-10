@@ -66,6 +66,154 @@ Auto-generated concept for `src/okfoo/search.py`.
 | function | `fuse_hits` | 597 |
 | function | `group_hits` | 620 |
 
+## API Documentation
+
+````text
+[module] search
+
+Search an OKF bundle.
+
+Implements the retrieval side of ``superops-team/okf`` in Python:
+
+* BM25 lexical search with identifier sub-word and CJK-bigram tokenization,
+* heading-aware chunking for long bodies,
+* optional semantic search when ``sentence-transformers``/``numpy`` are
+  installed, and
+* weighted Reciprocal Rank Fusion (RRF) of the two channels.
+
+The lexical channel is always available; the semantic channel degrades to a
+warning when its optional dependencies are missing.
+
+[function] tokenize
+
+Tokenize text for BM25.
+
+Splits identifiers into sub-words (``okf_semantic_search`` →
+``okf``/``semantic``/``search``) and CJK runs into overlapping bigrams,
+with no dictionary dependency.
+
+Args:
+    text: Raw text.
+
+Returns:
+    Lower-cased tokens.
+
+[class] SearchHit
+
+One search result.
+
+[method] SearchHit.path
+
+Bundle-relative concept path.
+
+[function] _concept_key
+
+Hash the concept identities and text used to build a BM25 index.
+
+[class] BM25Index
+
+In-memory BM25 index over concept chunks.
+
+[method] BM25Index.add
+
+Index one concept, splitting long bodies on headings.
+
+[method] BM25Index.build
+
+Build an index from concepts.
+
+[method] BM25Index.size
+
+Number of indexed chunks.
+
+[method] BM25Index.to_dict
+
+Serialise the index (without its cache key).
+
+[method] BM25Index.save
+
+Persist the index atomically with its cache key.
+
+[method] BM25Index.load_or_build
+
+Load a cached index when the concept set is unchanged, else rebuild.
+
+Args:
+    concepts: Concepts to index.
+    path: Cache file.
+    max_chars: Soft chunk size used when rebuilding.
+
+Returns:
+    A loaded or freshly built :class:`BM25Index`.
+
+[method] BM25Index.search
+
+Rank chunks against a query.
+
+Args:
+    query: Free-text query.
+    top_k: Maximum number of hits.
+
+Returns:
+    Hits sorted by descending BM25 score.
+
+[class] SemanticUnavailable
+
+Raised when semantic search dependencies or a model are unavailable.
+
+[class] SemanticIndex
+
+Optional embedding index backed by ``sentence-transformers``.
+
+[method] SemanticIndex.add
+
+Embed and index one concept.
+
+[method] SemanticIndex.build
+
+Build a semantic index from concepts.
+
+[method] SemanticIndex.search
+
+Rank chunks by cosine similarity.
+
+[function] search
+
+Search concepts with lexical and optional semantic retrieval.
+
+Args:
+    concepts: Concepts to search.
+    query: Free-text query.
+    top_k: Maximum number of hits.
+    semantic: Enable the semantic channel.
+    lexical_weight: RRF weight for the lexical channel.
+    semantic_weight: RRF weight for the semantic channel.
+    model_name: Sentence-transformers model identifier.
+    cache_path: Optional persistent BM25 cache file.
+
+Returns:
+    Fused, deduplicated hits (one per concept), sorted by score.
+
+Raises:
+    SemanticUnavailable: If ``semantic`` is requested but the optional
+        dependencies are missing.
+
+[function] fuse_hits
+
+Fuse lexical and semantic hits with weighted RRF and dedupe by concept.
+
+[function] group_hits
+
+Project scored hits into groups before final shaping.
+
+Args:
+    hits: Fused hits.
+    group_by: Grouping dimension.
+
+Returns:
+    Ordered mapping group key → member hits (representative first).
+````
+
 ## Content
 
 Excerpt of `src/okfoo/search.py` (captured at generation).

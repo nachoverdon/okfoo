@@ -63,6 +63,171 @@ Auto-generated concept for `src/okfoo/spec.py`.
 | function | `resolve_target` | 508 |
 | function | `concept_relative_path` | 546 |
 
+## API Documentation
+
+````text
+[module] spec
+
+OKF v0.3 specification model.
+
+Canonical, dependency-light representation of the v0.3 concept families:
+provenance (``sources``), trust (``generated``/``verified``), lifecycle
+(``status``/``superseded_by``/``stale_after``) and attested computations.
+
+This module is the single source of truth for spec-level semantics shared by
+the parser, the generator, the search engine and the validator. It deliberately
+does **not** perform conformance checks (that is :mod:`okfoo.validate`); it only
+models values and the consumer-side rules from OKF v0.3 §5-§7.
+
+[class] TrustTier
+
+Trust tier computed from current verification events (v0.3 §5.3).
+
+[class] Source
+
+One material a concept derives from (v0.3 §5.1).
+
+[class] UsageWindow
+
+Date range framing every ``usage_count`` (v0.3 §5.1).
+
+[class] Generated
+
+How the current content was produced (v0.3 §5.2).
+
+[class] Verified
+
+One verification event (v0.3 §5.2).
+
+[class] Parameter
+
+A typed, named hole of an Attested Computation (v0.3 §10.2).
+
+[class] ExecutorRef
+
+How a computation is run (v0.3 §10.2).
+
+[class] AttesterRef
+
+Deterministic check for a computation receipt (v0.3 §10.2).
+
+[function] parse_actor
+
+Split an actor into ``(scheme, id)`` or ``(producer, version)``.
+
+Args:
+    actor: Actor string written in frontmatter.
+
+Returns:
+    ``(scheme, id)`` for ``<scheme>:<id>`` forms, ``(producer, version)``
+    for ``<producer>/<version>`` forms, or ``None`` when the value does
+    not follow either convention.
+
+[function] is_human_actor
+
+Return True when ``actor`` uses the ``human:`` scheme (v0.3 §7).
+
+[function] is_valid_actor
+
+Return True when ``actor`` follows one of the two v0.3 actor forms.
+
+[function] parse_timestamp
+
+Parse a v0.3 timestamp into an aware UTC datetime.
+
+Accepts a date-time with an explicit offset, or a bare date (interpreted
+as the start of that day in UTC). YAML-native ``date``/``datetime`` values
+are accepted too.
+
+Args:
+    value: Raw frontmatter value.
+
+Returns:
+    An aware datetime in UTC, or ``None`` if the value is not a valid
+    v0.3 timestamp.
+
+[class] Concept
+
+A parsed OKF v0.3 concept.
+
+Attributes mirror the optional frontmatter families. ``frontmatter`` keeps
+the complete mapping (including extension keys) so callers can round-trip
+without dropping unknown data.
+
+[method] Concept.is_attested_computation
+
+Return True when the concept is an ``Attested Computation``.
+
+[method] Concept.concept_id
+
+Return the bundle-relative concept ID (path without ``.md``).
+
+[method] Concept.is_stale
+
+Return staleness at the current instant, or None when unset.
+
+[method] Concept.is_stale_at
+
+Return staleness at ``now`` (v0.3 §5.5).
+
+Args:
+    now: Instant used for the comparison.
+
+Returns:
+    True when stale, False when fresh, None when ``stale_after`` is
+    absent or malformed (malformed is never treated as fresh).
+
+[method] Concept.trust_tier
+
+Compute the trust tier from current verification events (§5.3).
+
+Args:
+    now: Unused; accepted for API symmetry with staleness helpers.
+
+Returns:
+    The highest trust tier granted by a current verification event.
+
+[function] _as_str_list
+
+Coerce a scalar-or-list frontmatter value into a tuple of strings.
+
+[function] _parse_verified
+
+Parse ``verified`` accepting a bare mapping as a one-item list.
+
+[function] concept_from_frontmatter
+
+Build a :class:`Concept` from a parsed frontmatter mapping.
+
+Args:
+    frontmatter: Parsed YAML mapping.
+    body: Markdown body after the frontmatter block.
+    path: Absolute path of the file, if known.
+    root: Bundle root, if known.
+
+Returns:
+    A :class:`Concept`, or ``None`` when the required ``type`` key is
+    absent or empty (such a file is not a concept, v0.3 §3.2).
+
+[function] resolve_target
+
+Resolve a link or path-field value per OKF v0.3 §6.
+
+Args:
+    value: Raw link target or path-field value.
+    source_file: File containing the value, if known.
+    bundle_root: Bundle root, if known.
+
+Returns:
+    ``(kind, absolute_path)`` where ``kind`` is ``"url"``, ``"in-bundle"``
+    or ``"external"``; ``absolute_path`` is None for URLs. Returns None when
+    the value cannot be interpreted.
+
+[function] concept_relative_path
+
+Return the bundle-relative POSIX path of ``path`` under ``root``.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/spec.py` (captured at generation).

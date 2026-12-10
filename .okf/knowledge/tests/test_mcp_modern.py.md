@@ -47,6 +47,14 @@ Auto-generated concept for `tests/test_mcp_modern.py`.
 | function | `test_dual_era_rejection` | 144 |
 | function | `test_modern_notification_returns_none` | 165 |
 
+## API Documentation
+
+````text
+[module] test_mcp_modern
+
+Tests for the modern (2026-07-28) MCP era and dual-era dispatch.
+````
+
 ## Content
 
 Excerpt of `tests/test_mcp_modern.py` (captured at generation).

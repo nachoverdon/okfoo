@@ -105,6 +105,14 @@ Auto-generated concept for `tests/upstream/test_scanner.py`.
 | method | `TestIsDotPath.test_root_under_dot_directory_does_not_count` | 507 |
 | method | `TestIsDotPath.test_path_outside_root` | 511 |
 
+## API Documentation
+
+````text
+[module] test_scanner
+
+Tests for Markdown file scanning primitives.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_scanner.py` (captured at generation).

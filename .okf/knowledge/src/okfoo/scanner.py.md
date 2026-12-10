@@ -53,6 +53,194 @@ Auto-generated concept for `src/okfoo/scanner.py`.
 | function | `extract_markdown_links` | 320 |
 | function | `extract_headers` | 375 |
 
+## API Documentation
+
+````text
+[module] scanner
+
+Shared Markdown file scanning primitives for OKF.
+
+[class] Header
+
+Represents an H1 or H2 heading in a file.
+
+[class] WikiLink
+
+Represents an Obsidian wikilink [[...]] in a file.
+
+[class] MarkdownLink
+
+Represents a markdown link [text](url) in a file.
+
+[function] blank_code_spans
+
+Blank out fenced code blocks and inline code spans.
+
+Allows link extraction without false positives inside code zones.
+Replaces code zone content with spaces while preserving character
+positions (line numbers unchanged). An unclosed fence at end of file
+is treated as open until EOF.
+
+Args:
+    content: Raw file body (after frontmatter).
+
+Returns:
+    Content with code blocks masked by spaces.
+
+[class] _AsWrittenLoader
+
+SafeLoader keeping dates and timestamps as the strings written.
+
+[function] _to_json_safe
+
+Convert non-JSON-serialisable types from YAML parsing.
+
+Args:
+    obj: Arbitrary value returned by the frontmatter loader.
+
+Returns:
+    Equivalent JSON-serialisable value.
+
+[function] read_markdown
+
+Read a markdown file as UTF-8, dropping a leading byte-order mark.
+
+Args:
+    path: Path of the file to read.
+    errors: Codec error handler (``"strict"`` or ``"replace"``).
+
+Returns:
+    File content without a leading BOM.
+
+Raises:
+    UnicodeDecodeError: If the file is not valid UTF-8 and ``errors``
+        is ``"strict"``.
+
+[function] parse_frontmatter
+
+Extract the YAML frontmatter from a markdown file.
+
+Args:
+    content: Full file content.
+
+Returns:
+    Tuple (frontmatter_dict, body) or (None, content) if absent or invalid.
+
+[function] frontmatter_block
+
+Return the raw frontmatter block, delimiters included, as written.
+
+Unlike ``parse_frontmatter``, this does not parse the block, so a
+producer can copy it unchanged (OKF v0.3 §4: do not re-serialize
+values you did not change).
+
+Args:
+    content: Full file content.
+
+Returns:
+    The block from the opening ``---`` line through the closing ``---``
+    line (with its line ending, if any), or None if the file does not
+    open with a delimited block.
+
+[function] has_frontmatter_block
+
+Return True if the file opens with a `---`-delimited frontmatter block.
+
+Unlike ``parse_frontmatter``, this does not parse the block: it tells a
+file with no frontmatter apart from one whose frontmatter is present but
+does not parse as a YAML mapping (OKF v0.3 §3.2 vs §11.1).
+
+Args:
+    content: Full file content.
+
+Returns:
+    True if a delimited block is present, whatever it contains.
+
+[function] is_dot_path
+
+Return True if a path below root has a component starting with `.`.
+
+OKF v0.3 §3.2 rule 4: files and directories whose names start with
+``.`` are not part of the bundle. Only the part of the path below
+``root`` counts, so a root that itself sits under a dot-directory is
+not affected.
+
+Args:
+    file: Absolute path of the file or directory to test.
+    root: Bundle root the path belongs to.
+
+Returns:
+    True if any component of ``file`` relative to ``root`` starts with
+    ``.``; False if ``file`` is not under ``root``.
+
+[function] _is_excluded
+
+Return True if the file matches any exclusion pattern relative to root.
+
+Args:
+    file: Absolute path of the file to test.
+    root: Root from which the relative path is computed.
+    patterns: Glob patterns (fnmatch-style, supports **).
+
+Returns:
+    True if the file should be excluded.
+
+[function] build_file_index
+
+Index all .md files under a list of roots for wikilink resolution.
+
+Args:
+    roots: List of roots to index.
+    exclude_patterns: Optional per-root exclusion globs. Files matching any
+        pattern for their root are omitted from the index.
+
+Returns:
+    Dictionary stem → list of paths relative to the first root.
+
+[function] extract_wikilinks
+
+Extract and resolve [[...]] wikilinks in the content.
+
+Args:
+    content: Markdown file body.
+    vault_index: Vault index (stem → relative paths).
+
+Returns:
+    List of WikiLink with broken/ambiguous status.
+
+[function] extract_markdown_links
+
+Extract [text](target) markdown links and verify internal links.
+
+Targets carrying a URI scheme (RFC 3986), e.g. http://, mailto:, tel:,
+obsidian://, are absolute URIs and are not checked.
+
+Args:
+    content: Markdown file body.
+    file_path: Absolute path of the current file.
+    bundle_path: Root owning the current file (tried first for absolute
+        paths).
+    other_roots: Remaining roots of a multi-root base. An absolute path
+        not found under ``bundle_path`` is tried against each of these,
+        in order, before being reported broken.
+
+Returns:
+    List of MarkdownLink.
+
+[function] extract_headers
+
+Extract H1 and H2 headings with their line number in the body.
+
+Must receive content pre-blanked via blank_code_spans to ignore
+`#` characters inside code blocks.
+
+Args:
+    content: File body with code blocks masked.
+
+Returns:
+    List of Header (levels 1 and 2 only).
+````
+
 ## Content
 
 Excerpt of `src/okfoo/scanner.py` (captured at generation).

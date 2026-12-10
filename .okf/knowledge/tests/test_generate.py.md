@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:19:12+00:00'
+  at: '2026-12-10T09:06:00+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-10T00:19:12+00:00'
-x-okfoo-source-hash: b644ca03d92698405ec8520402a2357dc2af8085eee61211b499d638233dcd63
+  last_modified: '2026-12-10T09:06:00+00:00'
+x-okfoo-source-hash: 1e1950988765d4afba212650a32875b3a0cf20f15e0c29ee7bc0551b0bd7a6b6
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,32 +29,50 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 9831 |
-| Lines | 278 |
+| Bytes | 12712 |
+| Lines | 365 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_git` | 22 |
-| function | `_init_repo` | 31 |
-| function | `test_classify` | 37 |
-| function | `test_extract_symbols_python` | 43 |
-| function | `test_extract_symbols_go` | 55 |
-| function | `test_generated_concept_includes_symbols` | 65 |
-| function | `test_scan_files_respects_excludes` | 76 |
-| function | `test_scan_files_skips_hidden_paths` | 88 |
-| function | `test_scan_files_parallel_matches_sequential` | 97 |
-| function | `test_generate_parallel_matches_sequential` | 109 |
-| function | `test_generate_creates_concepts` | 156 |
-| function | `test_generate_is_incremental_and_prunes` | 170 |
-| function | `test_generate_is_idempotent` | 191 |
-| function | `test_generate_is_idempotent_without_state` | 202 |
-| function | `test_generate_preserves_okf_id` | 216 |
-| function | `test_prune_orphans_only_touches_generated` | 239 |
-| function | `test_git_hook_install_uninstall` | 255 |
-| function | `test_pre_commit_hook_validates` | 264 |
-| function | `test_git_head` | 272 |
+| function | `_git` | 23 |
+| function | `_init_repo` | 32 |
+| function | `test_classify` | 38 |
+| function | `test_extract_symbols_python` | 44 |
+| function | `test_extract_symbols_go` | 56 |
+| function | `test_extract_documentation_python` | 66 |
+| function | `test_extract_documentation_go` | 87 |
+| function | `test_extract_documentation_jsdoc` | 100 |
+| function | `test_extract_documentation_javadoc` | 112 |
+| function | `test_extract_documentation_rust` | 124 |
+| function | `test_generated_concept_includes_documentation` | 136 |
+| function | `test_generated_concept_includes_symbols` | 152 |
+| function | `test_scan_files_respects_excludes` | 163 |
+| function | `test_scan_files_skips_hidden_paths` | 175 |
+| function | `test_scan_files_parallel_matches_sequential` | 184 |
+| function | `test_generate_parallel_matches_sequential` | 196 |
+| function | `test_generate_creates_concepts` | 243 |
+| function | `test_generate_is_incremental_and_prunes` | 257 |
+| function | `test_generate_is_idempotent` | 278 |
+| function | `test_generate_is_idempotent_without_state` | 289 |
+| function | `test_generate_preserves_okf_id` | 303 |
+| function | `test_prune_orphans_only_touches_generated` | 326 |
+| function | `test_git_hook_install_uninstall` | 342 |
+| function | `test_pre_commit_hook_validates` | 351 |
+| function | `test_git_head` | 359 |
+
+## API Documentation
+
+````text
+[module] test_generate
+
+Tests for Git-driven generation.
+
+[function] test_generate_is_idempotent_without_state
+
+A fresh clone has no state.json but still has the committed concepts.
+````
 
 ## Content
 
@@ -71,6 +89,7 @@ from pathlib import Path
 from okfoo.generate import (
     DEFAULT_EXCLUDES,
     classify,
+    extract_documentation,
     extract_symbols,
     generate,
     git_head,
@@ -123,6 +142,92 @@ def test_extract_symbols_go(tmp_path: Path) -> None:
     symbols = extract_symbols(path)
     assert ("function", "Run", 3) in symbols
     assert ("struct", "Config", 5) in symbols
+
+
+def test_extract_documentation_python(tmp_path: Path) -> None:
+    path = tmp_path / "a.py"
+    path.write_text(
+        '"""Module docs."""\n\n'
+        "def f():\n"
+        '    """Function docs."""\n'
+        "    pass\n\n"
+        "class C:\n"
+        '    """Class docs."""\n\n'
+        "    def m(self):\n"
+        '        """Method docs."""\n',
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    by_name = {(doc.kind, doc.name): doc.text for doc in docs}
+    assert by_name[("module", "a")] == "Module docs."
+    assert by_name[("function", "f")] == "Function docs."
+    assert by_name[("class", "C")] == "Class docs."
+    assert by_name[("method", "C.m")] == "Method docs."
+
+
+def test_extract_documentation_go(tmp_path: Path) -> None:
+    path = tmp_path / "a.go"
+    path.write_text(
+        "package a\n\n// Run does the work.\n// It is exported.\nfunc Run() {}\n",
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    assert len(docs) == 1
+    assert docs[0].kind == "function"
+    assert docs[0].name == "Run"
+    assert "does the work" in docs[0].text
+
+
+def test_extract_documentation_jsdoc(tmp_path: Path) -> None:
+    path = tmp_path / "a.ts"
+    path.write_text(
+        "/** Adds two numbers. */\nexport function add(a: number, b: number) {}\n",
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    assert len(docs) == 1
+    assert docs[0].name == "add"
+    assert "Adds two numbers" in docs[0].text
+
+
+def test_extract_documentation_javadoc(tmp_path: Path) -> None:
+    path = tmp_path / "Widget.java"
+    path.write_text(
+        "/** A widget. */\npublic class Widget {\n    /** Runs it. */\n    public void run() {}\n}\n",
+        encoding="utf-8",
+    )
+    docs = extract_documentation(path)
+    names = {doc.name for doc in docs}
+    assert "Widget" in names
+    assert "run" in names
+
+
+def test_extract_documentation_rust(tmp_path: Path) -> None:
+    path = tmp_path / "a.rs"
+    path.write_text(
+        "/// Runs the work.\n/// Returns nothing.\npub fn run() {}\n", encoding="utf-8"
+    )
+    docs = extract_documentation(path)
+    assert len(docs) == 1
+    assert docs[0].kind == "fn"
+    assert docs[0].name == "run"
+    assert "Runs the work" in docs[0].text
+
+
+def test_generated_concept_includes_documentation(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text(
+        '"""Application module."""\n\n'
+        "def retry():\n"
+        '    """Retry with exponential backoff."""\n',
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(tmp_path, output=Path(".okf/knowledge"))
+    concept = load_bundle(tmp_path / ".okf" / "knowledge")[0]
+    assert "## API Documentation" in concept.body
+    assert "Retry with exponential backoff." in concept.body
 
 
 def test_generated_concept_includes_symbols(tmp_path: Path) -> None:

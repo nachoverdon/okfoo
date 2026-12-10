@@ -41,6 +41,43 @@ Auto-generated concept for `src/okfoo/doctor.py`.
 | function | `run_checks` | 41 |
 | function | `exit_code` | 162 |
 
+## API Documentation
+
+````text
+[module] doctor
+
+Health checks for an okfoo installation.
+
+An `okfoo doctor` run turns the implicit assumptions of the other commands
+into explicit, machine-readable checks: manifest, bundle, conformance, Git
+hook, vector index and staleness.
+
+[class] Check
+
+One diagnostic check.
+
+[method] Check.failed
+
+Return True when the check is a hard failure.
+
+[function] run_checks
+
+Run all health checks.
+
+Args:
+    repo: Repository root.
+    manifest: Manifest path.
+    bundle: Bundle root.
+    index_path: Optional vector index path.
+
+Returns:
+    Checks in display order.
+
+[function] exit_code
+
+Return 1 when any check hard-fails, else 0.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/doctor.py` (captured at generation).

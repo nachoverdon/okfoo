@@ -43,6 +43,14 @@ Auto-generated concept for `tests/test_capture.py`.
 | function | `test_append_log_idempotent` | 82 |
 | function | `test_slugify` | 89 |
 
+## API Documentation
+
+````text
+[module] test_capture
+
+Tests for durable capture (notes, feedback, log).
+````
+
 ## Content
 
 Excerpt of `tests/test_capture.py` (captured at generation).

@@ -48,6 +48,83 @@ Auto-generated concept for `src/okfoo/tool.py`.
 | function | `stale_refs` | 258 |
 | function | `memory_check` | 301 |
 
+## API Documentation
+
+````text
+[module] tool
+
+Agent-facing read-only tool surface (ported from okf ``tool``).
+
+Metadata-only manifest listing, context retrieval by stable reference, and
+read-only duplicate detection. None of these write to the bundle.
+
+[class] ManifestItem
+
+One metadata-only manifest entry.
+
+[method] ManifestItem.to_dict
+
+Render the item at the requested disclosure level.
+
+[function] governance_of
+
+Return the governance level, defaulting to ``context``.
+
+[function] code_refs_of
+
+Return the ``code_refs`` patterns, rejecting malformed entries.
+
+[function] manifest_item
+
+Build a :class:`ManifestItem` from a concept.
+
+[function] manifest
+
+List concept metadata without reading bodies.
+
+Within a dimension filters OR together; across dimensions they AND.
+
+Args:
+    concepts: Bundle concepts.
+    limit: Maximum items (1..500).
+    offset: Pagination offset.
+    types: Accepted concept types.
+    tags: Required tags (any-of).
+    for_path: Keep concepts whose ``code_refs`` match this path.
+    governance: Accepted governance levels.
+    mode: Progressive-disclosure mode.
+    max_tokens: Optional token budget over the rendered items.
+
+Returns:
+    A dict with ``items``, ``total``, ``offset``, ``limit`` and budget
+    metadata.
+
+[function] context
+
+Return full concepts matching stable IDs, concept IDs or paths.
+
+[function] stale_refs
+
+Report ``code_refs`` patterns that match no file on disk.
+
+Args:
+    concepts: Bundle concepts.
+    repo_root: Repository root to scan.
+    max_entries: Safety cap on scanned files.
+
+Returns:
+    ``{"complete": bool, "stale": [{"path", "ref"}], "scanned": int}``.
+    When the cap is hit, ``complete`` is False rather than silently empty.
+
+[function] memory_check
+
+Find possible duplicate durable memories (read-only).
+
+Builds a token set from the query and each durable concept body, then ranks
+by Jaccard similarity. Only ``note``/``event``/``feedback`` concepts (or
+concepts carrying memory fields) are considered.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/tool.py` (captured at generation).

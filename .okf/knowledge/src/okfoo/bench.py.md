@@ -41,6 +41,42 @@ Auto-generated concept for `src/okfoo/bench.py`.
 | function | `benchmark` | 78 |
 | function | `format_table` | 165 |
 
+## API Documentation
+
+````text
+[module] bench
+
+Micro-benchmarks for the generation, validation and retrieval pipeline.
+
+Measures the commands most likely to become slow on a large repository:
+``scan``, ``sync`` (render-only), ``validate``, ``vector`` and ``search``.
+Times are wall-clock medians over several runs; memory is Python peak
+allocation via :mod:`tracemalloc` (not RSS).
+
+[class] BenchResult
+
+Result of one benchmarked operation.
+
+[function] benchmark
+
+Run the standard benchmark suite.
+
+Args:
+    repo: Repository root.
+    bundle: Bundle path (relative to ``repo`` unless absolute).
+    manifest: Manifest path (relative to ``repo`` unless absolute).
+    runs: Repetitions per benchmark.
+    jobs: Worker threads for scan/generate (0 = CPU count).
+    query: Query used for the search benchmark.
+
+Returns:
+    One :class:`BenchResult` per operation.
+
+[function] format_table
+
+Render results as a fixed-width table.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/bench.py` (captured at generation).

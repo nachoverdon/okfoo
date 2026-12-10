@@ -4,6 +4,15 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- **Documentation-aware extraction** — Python docstrings, GoDoc, JSDoc,
+  Javadoc/KDoc and Rustdoc comments are embedded in generated concepts under
+  `## API Documentation` (fenced so example links are not validated as real
+  links).
+
 ## [0.3.0] — 2026-12-10
 
 ### Added

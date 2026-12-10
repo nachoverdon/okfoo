@@ -52,6 +52,91 @@ Auto-generated concept for `src/okfoo/cohesion.py`.
 | function | `find_components` | 212 |
 | function | `analyze_cohesion` | 228 |
 
+## API Documentation
+
+````text
+[module] cohesion
+
+Semantic cohesion scoring for markdown sections (S202 calibration core).
+
+Pure functions only: no I/O, no printing, no CLI. See scripts/calibrate_cohesion.py
+for the disposable scaffolding that drives this module on real files.
+
+[class] Section
+
+A document section after splitting and micro-section merging.
+
+[class] Component
+
+A connected component of sections linked by cosine similarity > tau.
+
+[class] CohesionResult
+
+Full output of a cohesion analysis for one document.
+
+[function] tokenize
+
+Lowercase, split on non-alphanumeric boundaries, drop single characters.
+
+[function] split_into_sections
+
+Split a code-fence-masked body into sections at every heading line.
+
+Args:
+    safe_body: Document body with frontmatter removed and code fences blanked.
+    title_levels: Heading levels that count as section boundaries. None means
+        all levels (H1-H6) are boundaries.
+
+Returns:
+    List of Section, including a leading preamble section (title=None).
+
+[function] merge_micro_sections
+
+Fuse sections under the token floor into a neighbour until none remain.
+
+A section below the floor is attached to the previous section, or to the
+next one if it is the first section. Nothing is discarded.
+
+Args:
+    sections: Sections as produced by split_into_sections.
+    min_tokens: Minimum token count a section's body must reach.
+
+Returns:
+    List of Section where every entry meets the floor (unless the whole
+    document is a single section below it).
+
+[function] compute_tfidf_vectors
+
+Compute a TF-IDF vector per section body (stdlib only, no stopwords).
+
+Args:
+    bodies: Section body texts, in document order.
+
+Returns:
+    List of term -> weight dicts, one per body, in the same order.
+
+[function] build_similarity_matrix
+
+Build a symmetric cosine similarity matrix, quantized to 6 decimals.
+
+[function] find_components
+
+Return connected components (as sorted index lists) linked by cos > tau.
+
+[function] analyze_cohesion
+
+Run the full cohesion pipeline on one markdown file's raw content.
+
+Args:
+    content: Full raw file content, frontmatter included.
+    tau: Cosine similarity threshold above which two sections are linked.
+    min_tokens: Token floor for micro-section merging.
+    title_levels: Heading levels treated as section boundaries (None = all).
+
+Returns:
+    CohesionResult with merged sections and their connected components.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/cohesion.py` (captured at generation).

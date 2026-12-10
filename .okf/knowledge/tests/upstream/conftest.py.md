@@ -42,6 +42,30 @@ Auto-generated concept for `tests/upstream/conftest.py`.
 | function | `profile_manifest` | 48 |
 | function | `hygiene_manifest` | 75 |
 
+## API Documentation
+
+````text
+[module] conftest
+
+Shared fixtures for the okfoo test suite.
+
+[function] make_md
+
+Create a .md file at the given path with the given content.
+
+[function] minimal_manifest
+
+Minimal manifest (base only) + root directory.
+
+[function] profile_manifest
+
+Manifest with profile: Decision + JournalEntry.
+
+[function] hygiene_manifest
+
+Manifest with profile + full hygiene set to warn.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/conftest.py` (captured at generation).

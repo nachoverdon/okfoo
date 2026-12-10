@@ -54,6 +54,162 @@ Auto-generated concept for `src/okfoo/manifest.py`.
 | function | `_parse_hygiene` | 342 |
 | function | `load_manifest` | 374 |
 
+## API Documentation
+
+````text
+[module] manifest
+
+OKF manifest loading and validation.
+
+[class] ManifestError
+
+Invalid or unreadable OKF manifest.
+
+[class] TypeConfig
+
+Configuration of a concept type declared in the profile.
+
+[class] ProfileConfig
+
+Profile configuration of the documentary base.
+
+[class] SplitConfig
+
+Gate configuration for the S202 semantic cohesion check.
+
+[class] HygieneConfig
+
+Configuration of hygiene checks (opt-in).
+
+[class] RootConfig
+
+Configuration of a single root in the documentary base.
+
+[class] BaseConfig
+
+Documentary base configuration.
+
+[class] Manifest
+
+Loaded and validated OKF manifest.
+
+[method] Manifest.resolved_okf_version
+
+Effective OKF version: declared value, or "0.2" if unset.
+
+[function] _version_tuple
+
+Split a `<major>.<minor>` OKF version into integers.
+
+Args:
+    version: Version string such as ``"0.2"`` or ``"0.10"``.
+
+Returns:
+    The numeric components, e.g. ``(0, 2)``.
+
+[function] okf_at_least
+
+Return True if an OKF version is at or after a minimum version.
+
+Versions are compared as numbers, not strings, so ``"0.10"`` comes after
+``"0.9"``. Rules introduced by a revision switch on with this helper, so
+later revisions keep them (an exact ``== "0.2"`` test would silently turn
+them off on 0.3).
+
+Args:
+    version: Version to test, or None (no declared version).
+    minimum: Lowest version for which the result is True.
+
+Returns:
+    False when ``version`` is None, otherwise the numeric comparison.
+
+[function] _coerce_level
+
+Normalise a YAML value to a hygiene level.
+
+YAML 1.1 (PyYAML) interprets off/no/false as Python bool False,
+and on/yes/true as Python bool True. Both cases are absorbed here
+to avoid trapping the user on this subtlety.
+
+Args:
+    value: Raw value returned by yaml.safe_load.
+    key: Hygiene key (for the error message).
+
+Returns:
+    Normalised level among off | warn | error.
+
+Raises:
+    ManifestError: If the value cannot be normalised.
+
+[function] _parse_type_config
+
+Parse the configuration of a type from raw YAML.
+
+Args:
+    name: Canonical name of the type (for error messages).
+    raw: Raw value from the YAML.
+
+Returns:
+    Validated TypeConfig.
+
+Raises:
+    ManifestError: If the configuration is invalid.
+
+[function] _parse_profile
+
+Parse the profile configuration from raw YAML.
+
+Args:
+    raw: Raw value of the profile block from the YAML.
+
+Returns:
+    Validated ProfileConfig.
+
+Raises:
+    ManifestError: If the configuration is invalid.
+
+[function] _parse_split_config
+
+Parse the hygiene.split sub-block (S202 gate configuration) from raw YAML.
+
+Args:
+    raw: Raw value of the hygiene.split block, or None if absent.
+
+Returns:
+    Validated SplitConfig (defaults to no length gate, no exemptions,
+    tau=0.15).
+
+Raises:
+    ManifestError: If the block or one of its fields is malformed, or if
+        tau lies outside the open interval (0, 1).
+
+[function] _parse_hygiene
+
+Parse the hygiene configuration from raw YAML.
+
+Args:
+    raw: Raw value of the hygiene block from the YAML.
+
+Returns:
+    Validated HygieneConfig.
+
+Raises:
+    ManifestError: If a value is not in {off, warn, error}.
+
+[function] load_manifest
+
+Load and validate an OKF YAML manifest.
+
+Args:
+    path: Path to the YAML file.
+
+Returns:
+    Typed and validated Manifest.
+
+Raises:
+    ManifestError: If the file is unreadable, invalid, or violates constraints.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/manifest.py` (captured at generation).

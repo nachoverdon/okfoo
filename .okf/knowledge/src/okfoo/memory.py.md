@@ -47,6 +47,71 @@ Auto-generated concept for `src/okfoo/memory.py`.
 | function | `review_queue` | 139 |
 | function | `review` | 154 |
 
+## API Documentation
+
+````text
+[module] memory
+
+Temporal memory and review workflow (ported from okf).
+
+Durable notes/events/feedback may carry ``memory_state``, ``memory_confidence``,
+``memory_relation`` and ``memory_review`` extension fields. Currentness is a
+deterministic projection over stable ``okf_id`` edges — there is no graph
+database or second index.
+
+Relations:
+
+* ``updates`` — the new memory supersedes an earlier one (which becomes history).
+* ``extends`` — the new memory enriches another while both stay current.
+
+States: ``proposed`` → ``active`` (approve) or ``declined`` (decline); ``undo``
+returns a proposal to ``proposed``. Decline is reversible and Git-auditable.
+
+[class] MemoryError_
+
+Raised for invalid memory transitions.
+
+[class] MemoryView
+
+A concept projected into the temporal memory view.
+
+[function] build_view
+
+Project one concept into a :class:`MemoryView`.
+
+[function] view_memories
+
+Project concepts into a temporal view.
+
+Args:
+    concepts: Concepts to project.
+    view: ``current`` hides historical/proposed/declined durable memories;
+        ``all`` returns everything with annotations; ``history`` returns
+        the ordered update chain (callers usually narrow first).
+
+Returns:
+    Projected views, keeping only durable-memory concepts when temporal
+    fields are present.
+
+[function] review_queue
+
+Return proposed memories, confidence-descending then oldest-first.
+
+[function] review
+
+Apply an approve/decline/undo transition with compare-and-set.
+
+Args:
+    path: Concept file to mutate.
+    action: Transition to apply.
+    expected_state: When set, the current state must match or a
+        :class:`MemoryError_` is raised (stale caller protection).
+    bundle: Bundle root for parsing.
+
+Returns:
+    The updated concept.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/memory.py` (captured at generation).

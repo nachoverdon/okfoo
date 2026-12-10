@@ -82,6 +82,34 @@ Auto-generated concept for `tests/upstream/test_audit.py`.
 | method | `TestRunAuditDotPaths._manifest` | 592 |
 | method | `TestRunAuditDotPaths.test_dot_paths_skipped_only_on_03` | 615 |
 
+## API Documentation
+
+````text
+[module] test_audit
+
+Tests for the OKF audit module.
+
+[method] TestRunAudit.test_manifest_driven_reserved_files_parity_with_manifest_less
+
+The manifest-driven and manifest-less audit paths must agree on
+reserved files: neither should ever emit F001 for them.
+
+[method] TestRunAudit.test_manifest_less_non_reserved_file_still_triggers_f001
+
+The fix must not silence F001 for genuine concept files.
+
+[method] TestRunAudit.test_manifest_less_attested_computation_triggers_f005_only
+
+SPEC-002 §7 scenario 1: no manifest means no profile, so only
+the core check (F005) applies — F101 cannot fire without a
+profile to declare types against.
+
+[method] TestRunAuditMultiRoot.test_absolute_link_resolves_across_bundle_roots
+
+Regression guard: an absolute markdown link owned by root1 must
+resolve against root2 too, not just its own root.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_audit.py` (captured at generation).

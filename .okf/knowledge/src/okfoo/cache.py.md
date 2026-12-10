@@ -44,6 +44,54 @@ Auto-generated concept for `src/okfoo/cache.py`.
 | method | `ValidationCache.put` | 121 |
 | function | `run_validate_cached` | 154 |
 
+## API Documentation
+
+````text
+[module] cache
+
+Coarse validation cache.
+
+Validation is CPU-bound and deterministic. For repeated runs over an unchanged
+bundle (local watch loops, CI, pre-commit), the full diagnostic set can be
+reused. The cache key covers the okfoo version, the manifest content, and the
+size/mtime of every file under the targets, so any edit invalidates it.
+
+This is intentionally a whole-run cache rather than a per-file cache: it is
+simple, safe, and still removes the expensive parse/validate pass when nothing
+changed.
+
+[function] cache_key
+
+Compute a deterministic key for a validation run.
+
+Args:
+    manifest_path: Manifest file.
+    targets: Files or directories to validate.
+
+Returns:
+    A hex digest covering the okfoo version, manifest content, and the
+    size/mtime of every file under the targets.
+
+[class] ValidationCache
+
+A small LRU-ish JSON cache of validation results.
+
+[function] run_validate_cached
+
+Run validation, reusing a cached result when the inputs are unchanged.
+
+Args:
+    manifest_path: Manifest file.
+    targets: Files or directories to validate.
+    cache_path: Cache location (default: ``<manifest dir>/.okfoo/
+        validation-cache.json``).
+    use_cache: Set False to bypass read and write.
+    vault_index: Optional vault union index (disables caching when set).
+
+Returns:
+    The diagnostics and exit code.
+````
+
 ## Content
 
 Excerpt of `src/okfoo/cache.py` (captured at generation).

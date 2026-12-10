@@ -44,6 +44,14 @@ Auto-generated concept for `tests/test_parser.py`.
 | function | `test_round_trip_preserves_unknown_keys` | 51 |
 | function | `test_new_concept_required_type_only` | 71 |
 
+## API Documentation
+
+````text
+[module] test_parser
+
+Tests for parsing and serializing concepts.
+````
+
 ## Content
 
 Excerpt of `tests/test_parser.py` (captured at generation).

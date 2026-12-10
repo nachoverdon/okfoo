@@ -50,6 +50,14 @@ Auto-generated concept for `tests/test_search.py`.
 | function | `test_bm25_cache_round_trip` | 142 |
 | function | `test_bm25_cache_hits_and_invalidates` | 153 |
 
+## API Documentation
+
+````text
+[module] test_search
+
+Tests for lexical search, fusion helpers and grouping.
+````
+
 ## Content
 
 Excerpt of `tests/test_search.py` (captured at generation).

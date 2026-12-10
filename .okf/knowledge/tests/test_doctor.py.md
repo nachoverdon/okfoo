@@ -41,6 +41,14 @@ Auto-generated concept for `tests/test_doctor.py`.
 | function | `test_doctor_reports_conformance_errors` | 31 |
 | function | `test_doctor_warns_on_older_okf_version` | 39 |
 
+## API Documentation
+
+````text
+[module] test_doctor
+
+Tests for the ``doctor`` health checks.
+````
+
 ## Content
 
 Excerpt of `tests/test_doctor.py` (captured at generation).

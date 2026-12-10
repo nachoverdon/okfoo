@@ -43,6 +43,87 @@ Auto-generated concept for `src/okfoo/audit.py`.
 | function | `compute_stats` | 149 |
 | function | `run_audit` | 208 |
 
+## API Documentation
+
+````text
+[module] audit
+
+OKF bundle audit — inventory and conformance diagnostic.
+
+[class] AuditError
+
+Audit cannot be run under the given --bundle/--manifest configuration.
+
+[class] FileReport
+
+Analysis report for a .md file in the bundle.
+
+[function] get_okf_status
+
+Determine the OKF status of a concept from its frontmatter.
+
+Args:
+    frontmatter: Parsed frontmatter, or None if absent.
+
+Returns:
+    'conformant' | 'partial' | 'non_conformant'
+
+[function] analyze_file
+
+Full analysis of a .md file in the bundle.
+
+Args:
+    file_path: Absolute path of the file.
+    bundle_path: Bundle root owning the file.
+    vault_index: Vault index for wikilink resolution.
+    reserved_files: Mapping with "index"/"log" keys to their configured
+        filename — ``manifest.base.reserved_files`` when a manifest is
+        loaded, ``DEFAULT_RESERVED_FILES`` otherwise. Same authority as
+        used by diagnostics computation in ``run_audit``, so labelling
+        and diagnostics never disagree on what counts as reserved.
+    other_roots: Remaining roots of a multi-root bundle, tried as
+        fallback for absolute markdown links not found under
+        ``bundle_path``.
+
+Returns:
+    FileReport with all fields populated.
+
+[function] compute_stats
+
+Aggregate global statistics for the report.
+
+Only non-reserved files are counted in by_okf_status.
+
+Args:
+    files: List of individual file reports.
+    vault_total: Total number of .md files in the entire vault.
+
+Returns:
+    Statistics dictionary.
+
+[function] run_audit
+
+Orchestrate the full audit of one or more OKF bundle roots.
+
+Accepts RootConfig objects (with exclusion patterns), plain Paths, or a
+mix thereof. Single-value forms are accepted for backward compatibility.
+
+When ``vault_index`` is provided it is reused directly and ``vault_paths``
+is ignored, allowing the caller to build the index union once for a whole
+vault and then call ``run_audit`` per-bundle without rebuilding.
+
+Args:
+    bundle_paths: Root(s) of the bundle(s) to audit. RootConfig carries
+        per-root exclusion patterns; plain Path implies no exclusions.
+    vault_paths: Root(s) of the Obsidian vault(s) (for the wikilinks index).
+        Ignored when ``vault_index`` is supplied.
+    target_filter: If set, restrict scanning to files under this path.
+        Used when --bundle is combined with --manifest as a sub-filter.
+    vault_index: Pre-built file index (stem → list of relative paths).
+        When provided, vault indexing is skipped entirely.
+    manifest: When provided,
+````
+
 ## Content
 
 Excerpt of `src/okfoo/audit.py` (captured at generation).

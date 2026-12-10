@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:00:17+00:00'
+  at: '2026-12-10T09:07:25+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T09:00:17+00:00'
-x-okfoo-source-hash: 4682ce144777ee029a76fd7e57c13e3eb2d241b85cd3b4f439ff6b886e79ab5c
+  last_modified: '2026-12-10T09:07:25+00:00'
+x-okfoo-source-hash: b57d161bbc698ceaa5225fa205b94458a35561e0444e9fb49b257350989ad0e0
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9743 |
+| Bytes | 9737 |
 | Lines | 244 |
 
 ## Content
@@ -208,7 +208,7 @@ src/okfoo/
 ├── cohesion.py   # split/cohesion analysis (from okflint)
 ├── index.py      # index.md generation (from okflint)
 ├── vault.py      # multi-bundle vault (from okflint)
-├── generate.py   # Git scan → concepts (symbols, excerpts), incremental sync, hook
+├── generate.py   # Git scan → concepts (symbols, docs, excerpts), sync, hook
 ├── watch.py      # polling watcher
 ├── importer.py   # document → Markdown, heading-aware chunks
 ├── capture.py    # idempotent note/feedback/log writes

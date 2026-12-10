@@ -237,6 +237,48 @@ Auto-generated concept for `tests/upstream/test_validate.py`.
 | method | `TestShapesFamilyOkfV03.test_s209_bare_date_is_start_of_day_utc_on_03` | 2099 |
 | method | `TestShapesFamilyOkfV03.test_s204_accepts_bare_date_on_03` | 2118 |
 
+## API Documentation
+
+````text
+[module] test_validate
+
+OKF validation tests — 15 rules (F001, F002, R001, R002,
+F101, F102, F105, F106, S102, L001-L003, S202, R201, F201).
+
+[method] TestS202.test_manifest_tau_is_honoured_not_hardcoded
+
+A custom low split_config.tau must suppress a clustering that
+fires at the 0.15 default, proving check_hygiene_structure passes
+split_config.tau through to analyze_cohesion rather than a
+module-level constant.
+
+[method] TestValidateFile.test_s202_fires_end_to_end_via_manifest_split_block
+
+Regression guard for the analyze_cohesion wiring: exercises
+load_manifest -> validate_file -> check_hygiene_structure ->
+analyze_cohesion end-to-end, driven by a manifest that declares
+the hygiene.split block, not cohesion.py in isolation.
+
+[method] TestValidateFile.test_absolute_link_resolves_across_multi_root_base
+
+Regression guard for L002 on multi-root bases: an absolute link
+owned by root A must resolve against root B too, mirroring how
+wikilinks already resolve at base scale via base_index.
+
+[method] TestRunValidate.test_relative_dir_target_does_not_raise
+
+Regression guard: a CLI-style relative target (e.g. `okfoo
+validate --manifest m.yaml docs/` run from the repo root) must not
+raise ValueError when compared against the manifest's resolved
+(absolute) roots.
+
+[method] TestRunValidate.test_multiroot_relative_target_matches_correct_root
+
+A relative target under the second declared root must resolve to
+that root (and its exclude_patterns), not silently fall back to the
+first root.
+````
+
 ## Content
 
 Excerpt of `tests/upstream/test_validate.py` (captured at generation).
