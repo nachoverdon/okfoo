@@ -165,6 +165,34 @@ def test_extract_api_symbols_matches_docs_and_skips_private(tmp_path: Path) -> N
     assert "backoff" in by_name["retry"].documentation.text
 
 
+def test_extract_api_symbols_non_python(tmp_path: Path) -> None:
+    go = tmp_path / "a.go"
+    go.write_text(
+        "package a\n\n// Run does the work.\nfunc Run() {}\n\n"
+        "// Config holds settings.\ntype Config struct{}\n",
+        encoding="utf-8",
+    )
+    go_symbols = {symbol.name: symbol for symbol in extract_api_symbols(go)}
+    assert go_symbols["Run"].documentation is not None
+    assert "does the work" in go_symbols["Run"].documentation.text
+    assert go_symbols["Config"].documentation is not None
+
+    java = tmp_path / "Widget.java"
+    java.write_text(
+        "/** A widget. */\npublic class Widget {\n"
+        "    /** Runs it. */\n    public void run() {}\n}\n",
+        encoding="utf-8",
+    )
+    java_symbols = {symbol.name: symbol for symbol in extract_api_symbols(java)}
+    assert java_symbols["Widget"].documentation is not None
+    assert java_symbols["run"].documentation is not None
+
+    rust = tmp_path / "a.rs"
+    rust.write_text("/// Runs it.\npub fn run() {}\n", encoding="utf-8")
+    rust_symbols = {symbol.name: symbol for symbol in extract_api_symbols(rust)}
+    assert rust_symbols["run"].documentation is not None
+
+
 def test_render_api_concept_has_documentation_and_provenance(tmp_path: Path) -> None:
     path = tmp_path / "app.py"
     path.write_text("def retry():\n    pass\n", encoding="utf-8")
