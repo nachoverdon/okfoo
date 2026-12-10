@@ -21,7 +21,7 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
-from okfoo.bench import benchmark, format_table
+from okfoo.bench import benchmark, budget_failures, format_table, load_budget
 from okfoo.cache import run_validate_cached
 from okfoo.capture import CaptureError, append_log, capture_feedback, capture_note
 from okfoo.dashboard import build_graph
@@ -37,6 +37,8 @@ from okfoo.eval import (
     evaluate_grouped,
 )
 from okfoo.generate import (
+    DEFAULT_API_MAX_PER_FILE,
+    DEFAULT_API_MIN_LINES,
     DEFAULT_OUTPUT,
     DEFAULT_STATE,
     generate,
@@ -96,6 +98,12 @@ profile:
       optional: [title, description, resource, tags, sources, generated, verified,
                  status, superseded_by, stale_after, okf_id,
                  x-okfoo-source-hash]
+      status_values: [draft, stable, deprecated]
+    API:
+      required: [type]
+      optional: [title, description, resource, tags, sources, generated, verified,
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash, x-okfoo-api-source, x-okfoo-api-symbol]
       status_values: [draft, stable, deprecated]
     Document:
       required: [type]
@@ -292,9 +300,9 @@ def _validate_full_vault(
             all_errors.extend(errors)
         else:
             for error in errors:
-                icon = "❌" if error.severity == "error" else "⚠️"
+                label = "error" if error.severity == "error" else "warning"
                 print(
-                    f"{icon} [{error.code}] [{bundle.path.name}] "
+                    f"{label}: [{error.code}] [{bundle.path.name}] "
                     f"{error.file} — {error.message}"
                 )
     if args.json_output:
@@ -306,7 +314,7 @@ def _validate_full_vault(
             )
         )
     elif max_code == 0:
-        print("✅ All files are OKF-conformant.")
+        print("OK: All files are OKF-conformant.")
     if getattr(args, "strict", False) and max_code == 0 and warning_count:
         if not args.json_output:
             print(f"Strict mode: {warning_count} warning(s) treated as failure.")
@@ -377,7 +385,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             icon = "❌" if error.severity == "error" else "⚠️"
             print(f"{icon} [{error.code}] {error.file} — {error.message}")
         if not errors:
-            print("✅ All files are OKF-conformant.")
+            print("OK: All files are OKF-conformant.")
         else:
             errs = sum(1 for e in errors if e.severity == "error")
             warns = sum(1 for e in errors if e.severity == "warning")
@@ -604,6 +612,9 @@ def _cmd_sync(args: argparse.Namespace) -> int:
         max_files=args.max_files,
         max_bytes=args.max_bytes,
         jobs=args.jobs,
+        api_concepts=args.api_concepts,
+        api_min_lines=args.api_min_lines,
+        api_max_per_file=args.api_max_per_file,
     )
     if not args.quiet:
         print(f"Repository: {git_root(repo)}")
@@ -626,6 +637,9 @@ def _cmd_watch(args: argparse.Namespace) -> int:
         once=args.once,
         quiet=args.quiet,
         jobs=args.jobs,
+        api_concepts=args.api_concepts,
+        api_min_lines=args.api_min_lines,
+        api_max_per_file=args.api_max_per_file,
     )
     return 0
 
@@ -952,6 +966,17 @@ def _cmd_bench(args: argparse.Namespace) -> int:
         )
     else:
         print(format_table(results))
+    if args.budget:
+        try:
+            budgets = load_budget(Path(args.budget))
+        except ValueError as exc:
+            print(f"Budget error: {exc}", file=sys.stderr)
+            return 2
+        failures = budget_failures(results, budgets)
+        if failures:
+            for failure in failures:
+                print(f"Budget exceeded: {failure}", file=sys.stderr)
+            return 1
     return 0
 
 
@@ -1437,6 +1462,23 @@ def build_parser() -> argparse.ArgumentParser:
         "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
     )
     p_sync.add_argument(
+        "--api-concepts",
+        action="store_true",
+        help="Emit per-symbol API concepts for large source files.",
+    )
+    p_sync.add_argument(
+        "--api-min-lines",
+        type=int,
+        default=DEFAULT_API_MIN_LINES,
+        help="Minimum source lines for API concepts.",
+    )
+    p_sync.add_argument(
+        "--api-max-per-file",
+        type=int,
+        default=DEFAULT_API_MAX_PER_FILE,
+        help="Maximum API concepts per source file.",
+    )
+    p_sync.add_argument(
         "--state",
         default=None,
         help="Incremental state file (default: .okf/state.json).",
@@ -1453,6 +1495,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_watch.add_argument("--quiet", action="store_true")
     p_watch.add_argument(
         "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
+    )
+    p_watch.add_argument(
+        "--api-concepts",
+        action="store_true",
+        help="Emit per-symbol API concepts for large source files.",
+    )
+    p_watch.add_argument(
+        "--api-min-lines",
+        type=int,
+        default=DEFAULT_API_MIN_LINES,
+        help="Minimum source lines for API concepts.",
+    )
+    p_watch.add_argument(
+        "--api-max-per-file",
+        type=int,
+        default=DEFAULT_API_MAX_PER_FILE,
+        help="Maximum API concepts per source file.",
     )
     p_watch.set_defaults(func=_cmd_watch)
 
@@ -1575,6 +1634,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--runs", type=int, default=3)
     p_bench.add_argument("--jobs", type=int, default=0)
     p_bench.add_argument("--query", default="knowledge")
+    p_bench.add_argument(
+        "--budget", default=None, help="Fail when a benchmark exceeds this JSON budget."
+    )
     p_bench.add_argument("--json", dest="json_output", action="store_true")
     p_bench.set_defaults(func=_cmd_bench)
 

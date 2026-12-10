@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:38:09+00:00'
 sources:
 - id: source
   resource: /docs/RELEASING.md
   title: docs/RELEASING.md
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 2216f24539b59206b8732d71e2c1ca2314347978b292692216ef6ba8d47d689d
+  last_modified: '2026-12-10T13:38:09+00:00'
+x-okfoo-source-hash: 5d953dae629ca160375f13129e49eb87f0fc0dd98bec2cc98218639a954afe4c
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/RELEASING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/RELEASING.md` |
-| Bytes | 2224 |
-| Lines | 79 |
+| Bytes | 3208 |
+| Lines | 96 |
 
 ## Content
 
@@ -42,6 +42,20 @@ Releases are published by `.github/workflows/release.yml` when a `v*` tag is
 pushed. The workflow builds the sdist and wheel, checks the metadata, publishes
 to PyPI with **trusted publishing** (OIDC, no API token), and creates a GitHub
 release with the artifacts.
+
+## Cadence and support
+
+- **Patch** releases carry fixes and documentation corrections.
+- **Minor** releases add features and non-breaking API additions.
+- **Major** releases may remove deprecated names, following the
+  [deprecation policy](DEPRECATION.md).
+- There is no fixed calendar: releases ship when the changelog and gates are
+  ready. Security fixes may ship out of band.
+- The latest minor is fully supported; the previous minor receives security
+  fixes for at least 90 days. See the [upgrade guide](UPGRADING.md).
+
+The [public API](API.md) is frozen at 1.0. Any change to a stable name must
+update `tests/data/public_api.json` and `docs/API.md` in the same pull request.
 
 ## One-time PyPI setup
 
@@ -72,8 +86,9 @@ No `PYPI_API_TOKEN` secret is required.
    ```bash
    uv run ruff check src tests
    uv run mypy src
-   uv run pytest -q
+   uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
    okfoo validate --strict --manifest okf-base.yaml
+   okfoo bench --runs 1 --budget benchmarks/budgets.json
    ```
 4. Build and check the package:
    ```bash
@@ -88,7 +103,9 @@ No `PYPI_API_TOKEN` secret is required.
    git push origin master --tags
    ```
 6. Watch the `Release` workflow. It publishes `okfoo==0.1.0` to PyPI and
-   creates the GitHub release.
+   creates the GitHub release. The `Docs` workflow deploys the MkDocs site on
+   every push to `master`; because the release commit lands there first, verify
+   the version marker on the Roadmap page after the release.
 7. Verify:
    ```bash
    pip index versions okfoo

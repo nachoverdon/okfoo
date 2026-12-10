@@ -15,12 +15,22 @@ def _run(argv: list[str]) -> int:
 def test_init_creates_bundle_and_manifest(tmp_path: Path) -> None:
     assert _run(["init", "--dir", str(tmp_path)]) == 0
     assert (tmp_path / "okf-base.yaml").exists()
+    assert "API:" in (tmp_path / "okf-base.yaml").read_text(encoding="utf-8")
     assert (tmp_path / ".okf" / "knowledge" / "index.md").exists()
 
 
 def test_validate_cli_on_fixture(bundle: Path) -> None:
     code = _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
     assert code == 0
+
+
+def test_validate_output_is_ascii(bundle: Path, capsys) -> None:
+    assert (
+        _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
+        == 0
+    )
+    output = capsys.readouterr().out
+    output.encode("ascii")  # must not crash on a Windows cp1252 console
 
 
 def test_validate_manifest_cli(bundle: Path) -> None:

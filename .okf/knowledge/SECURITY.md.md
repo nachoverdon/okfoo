@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T13:52:33+00:00'
 sources:
 - id: source
   resource: /SECURITY.md
   title: SECURITY.md
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: 19cd99bd6a4eb408f2c4b19bdbcdab4b70ff2f656ba74b2fa15c595eed1b113e
+  last_modified: '2026-12-10T13:52:33+00:00'
+x-okfoo-source-hash: 33d058b11dccfffbc10d77233a7f91d88776eebb324e771ef5be001fb036933c
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `SECURITY.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `SECURITY.md` |
-| Bytes | 2389 |
-| Lines | 61 |
+| Bytes | 2561 |
+| Lines | 65 |
 
 ## Content
 
@@ -42,8 +42,12 @@ Excerpt of `SECURITY.md` (captured at generation).
 
 | Version | Supported |
 | --- | --- |
-| 0.4.x | ✅ |
-| < 0.4 | best effort |
+| 1.0.x | ✅ |
+| < 1.0 | best effort |
+
+The latest minor release receives fixes and security updates; the previous
+minor receives security fixes for at least 90 days. See the
+[upgrade guide](docs/UPGRADING.md).
 
 ## Reporting a vulnerability
 
