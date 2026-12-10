@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T12:22:22+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: db07e8af4a00224d0b751bb599cf89d4419b9018fa0633b453969561ccd1cf3e
+  last_modified: '2026-12-10T12:22:22+00:00'
+x-okfoo-source-hash: d64ca664c149f8ee9766b612a5424629313db590720f0481184eea4c7fb8ce19
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 19140 |
-| Lines | 565 |
+| Bytes | 21307 |
+| Lines | 624 |
 
 ## Symbols
 
@@ -47,28 +47,31 @@ Auto-generated concept for `tests/test_generate.py`.
 | function | `test_extract_documentation_javadoc` | 118 |
 | function | `test_extract_documentation_rust` | 130 |
 | function | `test_extract_api_symbols_matches_docs_and_skips_private` | 142 |
-| function | `test_render_api_concept_has_documentation_and_provenance` | 168 |
-| function | `test_api_concept_path_is_deterministic` | 206 |
-| function | `test_generate_api_concepts_for_large_files` | 220 |
-| function | `test_generate_api_concepts_respects_threshold` | 251 |
-| function | `test_generate_prunes_stale_api_concepts` | 266 |
-| function | `test_generate_api_concepts_can_be_disabled` | 299 |
-| function | `test_generated_concept_includes_documentation` | 320 |
-| function | `test_generated_concept_includes_symbols` | 336 |
-| function | `test_scan_files_respects_excludes` | 347 |
-| function | `test_scan_files_skips_hidden_paths` | 359 |
-| function | `test_scan_files_parallel_matches_sequential` | 368 |
-| function | `test_generate_parallel_matches_sequential` | 380 |
-| function | `test_generate_to_external_output` | 427 |
-| function | `test_generate_creates_concepts` | 443 |
-| function | `test_generate_is_incremental_and_prunes` | 457 |
-| function | `test_generate_is_idempotent` | 478 |
-| function | `test_generate_is_idempotent_without_state` | 489 |
-| function | `test_generate_preserves_okf_id` | 503 |
-| function | `test_prune_orphans_only_touches_generated` | 526 |
-| function | `test_git_hook_install_uninstall` | 542 |
-| function | `test_pre_commit_hook_validates` | 551 |
-| function | `test_git_head` | 559 |
+| function | `test_extract_api_symbols_non_python` | 168 |
+| function | `test_render_api_concept_has_documentation_and_provenance` | 196 |
+| function | `test_api_concept_path_is_deterministic` | 234 |
+| function | `test_generate_api_concepts_for_large_files` | 248 |
+| function | `test_generate_api_concepts_respects_threshold` | 279 |
+| function | `test_generate_prunes_stale_api_concepts` | 294 |
+| function | `test_generate_api_concepts_can_be_disabled` | 327 |
+| function | `test_generated_concept_includes_documentation` | 348 |
+| function | `test_generated_concept_includes_symbols` | 364 |
+| function | `test_scan_files_respects_excludes` | 375 |
+| function | `test_scan_files_skips_hidden_paths` | 387 |
+| function | `test_scan_files_parallel_matches_sequential` | 396 |
+| function | `test_generate_parallel_matches_sequential` | 408 |
+| function | `test_generate_to_external_output` | 455 |
+| function | `test_generate_creates_concepts` | 471 |
+| function | `test_generate_is_incremental_and_prunes` | 485 |
+| function | `test_generate_is_idempotent` | 506 |
+| function | `test_generate_is_idempotent_without_state` | 517 |
+| function | `test_generate_preserves_okf_id` | 531 |
+| function | `test_prune_orphans_only_touches_generated` | 554 |
+| function | `test_prune_orphans_keeps_api_concepts_with_live_source` | 570 |
+| function | `test_prune_orphans_removes_api_concepts_with_missing_source` | 585 |
+| function | `test_git_hook_install_uninstall` | 601 |
+| function | `test_pre_commit_hook_validates` | 610 |
+| function | `test_git_head` | 618 |
 
 ## API Documentation
 
@@ -252,6 +255,34 @@ def test_extract_api_symbols_matches_docs_and_skips_private(tmp_path: Path) -> N
     assert "_internal" not in by_name
     assert by_name["retry"].documentation is not None
     assert "backoff" in by_name["retry"].documentation.text
+
+
+def test_extract_api_symbols_non_python(tmp_path: Path) -> None:
+    go = tmp_path / "a.go"
+    go.write_text(
+        "package a\n\n// Run does the work.\nfunc Run() {}\n\n"
+        "// Config holds settings.\ntype Config struct{}\n",
+        encoding="utf-8",
+    )
+    go_symbols = {symbol.name: symbol for symbol in extract_api_symbols(go)}
+    assert go_symbols["Run"].documentation is not None
+    assert "does the work" in go_symbols["Run"].documentation.text
+    assert go_symbols["Config"].documentation is not None
+
+    java = tmp_path / "Widget.java"
+    java.write_text(
+        "/** A widget. */\npublic class Widget {\n"
+        "    /** Runs it. */\n    public void run() {}\n}\n",
+        encoding="utf-8",
+    )
+    java_symbols = {symbol.name: symbol for symbol in extract_api_symbols(java)}
+    assert java_symbols["Widget"].documentation is not None
+    assert java_symbols["run"].documentation is not None
+
+    rust = tmp_path / "a.rs"
+    rust.write_text("/// Runs it.\npub fn run() {}\n", encoding="utf-8")
+    rust_symbols = {symbol.name: symbol for symbol in extract_api_symbols(rust)}
+    assert rust_symbols["run"].documentation is not None
 
 
 def test_render_api_concept_has_documentation_and_provenance(tmp_path: Path) -> None:
@@ -559,32 +590,4 @@ def test_generate_is_incremental_and_prunes(tmp_path: Path) -> None:
 
     (tmp_path / "b.py").unlink()
     _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-qm", "remove b")
-    report = generate(tmp_path, output=Path(".okf/knowledge"))
-    assert any(p.name == "b.py.md" for p in report.pruned)
-
-
-def test_generate_is_idempotent(tmp_path: Path) -> None:
-    _init_repo(tmp_path)
-    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-qm", "init")
-    first = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
-    second = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
-    assert second.written == []
-    assert len(second.unchanged) == len(first.written)
-
-
-def test_generate_is_idempotent_without_state(tmp_path: Path) -> None:
-    """A fresh clone has no state.json but still has the committed concepts."""
-    _init_repo(tmp_path)
-    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-qm", "init")
-    first = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
-    (tmp_path / ".okf" / "state.json").unlink()
-
-    second = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
-    assert second.written == []
-    assert len(second.unchanged) == len(first.written)
 ```

@@ -97,6 +97,10 @@ gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
   `--no-cache` only when debugging cache invalidation.
 - **Repeated search:** the BM25 cache is enabled by default; `--no-cache`
   bypasses it.
+- **Large code files:** `okfoo sync --api-concepts` adds one concept per
+  public symbol above `--api-min-lines` (default 400). It is opt-in because the
+  extra granularity increases both render time and bundle size; tune
+  `--api-max-per-file` to bound it.
 - **Semantic search:** `vector index --incremental` reuses unchanged vectors.
   `--embedder hash` is offline and deterministic; `minilm` needs the
   `[semantic]` extra.
