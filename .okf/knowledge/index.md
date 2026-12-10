@@ -13,6 +13,7 @@ description: Knowledge generated from the repository by okfoo.
 - [ATTRIBUTION.md](ATTRIBUTION.md.md) — Document file ATTRIBUTION.md (markdown).
 - [CHANGELOG.md](CHANGELOG.md.md) — Document file CHANGELOG.md (markdown).
 - [CONTRIBUTING.md](CONTRIBUTING.md.md) — Document file CONTRIBUTING.md (markdown).
+- [Dockerfile](Dockerfile.md) — File file Dockerfile (unknown).
 - [LICENSE](LICENSE.md) — File file LICENSE (unknown).
 - [mkdocs.yml](mkdocs.yml.md) — Configuration file mkdocs.yml (yaml).
 - [NOTICE](NOTICE.md) — File file NOTICE (unknown).

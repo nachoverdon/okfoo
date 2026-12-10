@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:00:17+00:00'
+  at: '2026-12-10T10:44:32+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T09:00:17+00:00'
-x-okfoo-source-hash: 26e3d984f47780c5488a6716dea2d2089badecce22d8c8e2baa7d5634be5d95b
+  last_modified: '2026-12-10T10:44:32+00:00'
+x-okfoo-source-hash: 8f729fe300484f04eff59f0cced70b7baa40814b489f6d6f1601b9a063136b2b
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 4054 |
-| Lines | 115 |
+| Bytes | 4631 |
+| Lines | 126 |
 
 ## Content
 
@@ -100,6 +100,17 @@ doc comments that JavaDoc/GoDoc/JSDoc/Rustdoc users rely on.
   `## API Documentation`, bounded per symbol.
 - Future option: emit per-symbol `API` concepts when a file is large enough to
   justify the extra granularity.
+
+## Stage 4 status (master)
+
+- **4.1** ONNX MiniLM backend, semantic golden set and weekly gate — implemented.
+- **4.2** scale harness, measurements and HNSW decision — implemented.
+- **4.3** MOBI/AZW via Calibre, IPYNB, EPUB, URL import with SSRF checks — implemented.
+- **4.4** plugin API (importers, embedders, MCP tools), example plugin and
+  `doctor` reporting — implemented.
+- **4.5** Docker image, deployment guide and extras/model-cache checks — implemented.
+- **4.6** doc-comment extraction — implemented; per-symbol API concepts remain a
+  future option.
 
 ## Stage 5 — Operational hardening (`v0.5.0`)
 

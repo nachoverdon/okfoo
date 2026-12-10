@@ -1,0 +1,148 @@
+---
+type: Document
+title: DEPLOYMENT.md
+description: Document file docs/DEPLOYMENT.md (markdown).
+resource: /docs/DEPLOYMENT.md
+tags:
+- markdown
+- document
+generated:
+  by: okfoo/scanner
+  at: '2026-12-10T10:46:12+00:00'
+sources:
+- id: source
+  resource: /docs/DEPLOYMENT.md
+  title: docs/DEPLOYMENT.md
+  last_modified: '2026-12-10T10:46:12+00:00'
+x-okfoo-source-hash: fed51cbe76acfa82e1aa6e60cc13543da9ed2657d9dbbf8774b2d35d37b5283e
+---
+
+# Overview
+
+Auto-generated concept for `docs/DEPLOYMENT.md`.
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Type | Document |
+| Language | markdown |
+| Path | `docs/DEPLOYMENT.md` |
+| Bytes | 2642 |
+| Lines | 109 |
+
+## Content
+
+Excerpt of `docs/DEPLOYMENT.md` (captured at generation).
+
+```markdown
+# Deployment
+
+`okfoo` runs as a local CLI, an MCP stdio server, or a small read-only
+dashboard. This page covers the common deployment shapes.
+
+## Local install
+
+```bash
+uv tool install okfoo
+# or
+pipx install okfoo
+```
+
+Optional extras:
+
+```bash
+pip install 'okfoo[docs]'       # PDF/DOCX/XLSX/PPTX/HTML import
+pip install 'okfoo[semantic]'   # sentence-transformers embeddings
+pip install 'okfoo[onnx]'       # ONNX Runtime MiniLM embeddings
+```
+
+ONNX models cache under `~/.cache/okfoo/onnx-minilm` (override with
+`OKFOO_ONNX_CACHE`).
+
+## MCP over stdio
+
+Point an MCP client at the bundle:
+
+```json
+{
+  "mcpServers": {
+    "okfoo": {
+      "command": "okfoo",
+      "args": ["mcp", "--bundle", ".okf/knowledge"]
+    }
+  }
+}
+```
+
+`okfoo agent apply` writes project-local configuration for Cursor, Claude Code
+and Codex. Any stdio MCP client can use the same command; Stage 5.1 adds
+explicit compatibility tests for Antigravity and OpenCode.
+
+The server supports both legacy `2024-11-05` and modern `2026-07-28` eras. The
+first request selects the era (`initialize` for legacy, a request with `_meta`
+for modern).
+
+## Dashboard
+
+```bash
+okfoo dashboard --bundle .okf/knowledge --host 127.0.0.1 --port 8765
+```
+
+Endpoints: `/`, `/api/status`, `/api/concepts`, `/api/graph`,
+`/api/search?q=`. Bind to `127.0.0.1` unless you put an authenticating proxy in
+front.
+
+## Docker
+
+Build:
+
+```bash
+docker build -t okfoo .
+```
+
+Dashboard (mount the repository at `/work`):
+
+```bash
+docker run --rm -p 8765:8765 \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" -w /work \
+  okfoo dashboard --host 0.0.0.0 --port 8765
+```
+
+MCP over stdio:
+
+```bash
+docker run --rm -i \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" -w /work \
+  okfoo mcp --bundle .okf/knowledge
+```
+
+CLI:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" -w /work okfoo validate --strict
+```
+
+The image defaults to UID `10001`. For mounted repositories, pass
+`--user "$(id -u):$(id -g)"` so `.okfoo`/`.okf` writes stay owned by you.
+Without it, a read-only validation may still work if the mount is readable,
+but cache writes fail.
+
+## CI
+
+- `okfoo validate --strict --manifest okf-base.yaml`
+- `okfoo sync --full --quiet && git diff --exit-code -- .okf/knowledge`
+- `okfoo eval --golden benchmarks/golden_self.json --min-recall 0.9 ...`
+
+The repository's own workflows show the full setup: `.github/workflows/ci.yml`,
+`nightly.yml`, `release.yml` and `docs.yml`.
+
+## Health checks
+
+- `okfoo doctor` checks the manifest, bundle, conformance, Git hook, vector
+  index and staleness.
+- The dashboard's `/api/status` is a lightweight liveness/readiness endpoint.
+```

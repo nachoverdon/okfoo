@@ -15,6 +15,8 @@ def test_doctor_healthy_bundle(bundle: Path) -> None:
     assert by_name["conformance"].status == "ok"
     assert by_name["git-hook"].status == "warn"
     assert by_name["vector"].status == "warn"
+    assert "extras" in by_name
+    assert "model-cache" in by_name
     assert exit_code(checks) == 0
 
 

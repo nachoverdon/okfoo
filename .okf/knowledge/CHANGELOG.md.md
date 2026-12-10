@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:41:19+00:00'
+  at: '2026-12-10T10:44:32+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:41:19+00:00'
-x-okfoo-source-hash: 14537075bb0a6491ed5317a6ce6af3206563bb78c2dd017582642079e500cd28
+  last_modified: '2026-12-10T10:44:32+00:00'
+x-okfoo-source-hash: f9db8106c188320f40ca2da25f8fd854e308a1b7c85522a5f7ed3e9df0adc9f6
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 7763 |
-| Lines | 158 |
+| Bytes | 8052 |
+| Lines | 163 |
 
 ## Content
 
@@ -71,6 +71,11 @@ semantic versioning.
 - **Plugin API** — `okfoo.plugins` entry points for importers, embedders and
   MCP tools, with isolated failures reported by `doctor` and an example
   AsciiDoc plugin.
+- **Docker image and deployment guide** — multi-stage `Dockerfile`,
+  `.dockerignore`, a Docker CI build, and `docs/DEPLOYMENT.md` for stdio MCP,
+  dashboard and containers.
+- **Doctor extras/cache checks** — reports available optional backends and
+  whether the ONNX model is cached.
 
 ### Fixed
 

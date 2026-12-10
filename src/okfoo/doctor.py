@@ -7,12 +7,14 @@ hook, vector index and staleness.
 
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 from beartype import beartype
 
+from okfoo.embeddings import DEFAULT_ONNX_CACHE
 from okfoo.generate import git_root
 from okfoo.manifest import ManifestError, load_manifest
 from okfoo.parser import load_bundle
@@ -102,6 +104,45 @@ def run_checks(
             checks.append(Check("bundle", "ok", f"{len(concepts)} concepts"))
         else:
             checks.append(Check("bundle", "warn", "no concepts yet (run 'okfoo sync')"))
+
+    def module_available(name: str) -> bool:
+        try:
+            return importlib.util.find_spec(name) is not None
+        except (ImportError, ValueError):
+            return False
+
+    docs_extra = all(
+        module_available(name) for name in ("pypdf", "docx", "openpyxl", "pptx")
+    )
+    onnx_extra = all(
+        module_available(name)
+        for name in ("onnxruntime", "tokenizers", "huggingface_hub")
+    )
+    semantic_extra = module_available("sentence_transformers")
+    checks.append(
+        Check(
+            "extras",
+            "ok",
+            f"docs={'yes' if docs_extra else 'no'} "
+            f"onnx={'yes' if onnx_extra else 'no'} "
+            f"semantic={'yes' if semantic_extra else 'no'}",
+        )
+    )
+    model_cached = (DEFAULT_ONNX_CACHE / "model.onnx").exists() and (
+        DEFAULT_ONNX_CACHE / "tokenizer.json"
+    ).exists()
+    if onnx_extra:
+        checks.append(
+            Check(
+                "model-cache",
+                "ok" if model_cached else "warn",
+                str(DEFAULT_ONNX_CACHE)
+                if model_cached
+                else "ONNX model not cached (run 'okfoo vector index --embedder onnx')",
+            )
+        )
+    else:
+        checks.append(Check("model-cache", "ok", "optional (onnx extra not installed)"))
 
     registry = get_registry()
     if registry.errors:

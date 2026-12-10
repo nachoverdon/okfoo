@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:41:19+00:00'
+  at: '2026-12-10T10:44:32+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T10:41:19+00:00'
-x-okfoo-source-hash: 0494ae434cad6121084d92a9f9c6f6a9575270483b7475519d1a27e9b77fd766
+  last_modified: '2026-12-10T10:44:32+00:00'
+x-okfoo-source-hash: acf80f280b856c816f4b311a06fc674681ce82478f128ffaea0b88df5f2829c3
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10091 |
-| Lines | 249 |
+| Bytes | 10167 |
+| Lines | 250 |
 
 ## Content
 
@@ -47,22 +47,6 @@ Excerpt of `README.md` (captured at generation).
 
 **An OKF v0.3 knowledge base for Python: generate it from Git, validate it
 deterministically, and search it — locally.**
-
-`okfoo` merges two upstream projects for the latest **Open Knowledge Format
-(OKF) v0.3**:
-
-- [`superops-team/okf`](https://github.com/superops-team/okf) — generation,
-  document import, hybrid search, MCP, identity and temporal memory.
-- [`okflint`](https://github.com/bramtenhove/okflint/tree/feat/okf-0.3)
-  (fork of [`mattdav/okflint`](https://github.com/mattdav/okflint)) — the
-  v0.3 validator, audit and `index.md` generator.
-
-The validator core is reused from okflint (MIT, credited in
-[`ATTRIBUTION.md`](ATTRIBUTION.md)); the generator/search side is a Python port
-of okf's Go implementation.
-
-> The detailed porting decision (why Python rather than Go) is recorded in
-> [`docs/PORTING.md`](docs/PORTING.md).
 
 ---
 
@@ -265,6 +249,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/SCALING.md`](docs/SCALING.md) — measured scale envelope and decisions.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — Stage 4/5/6 plan and client matrix.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — MCP, dashboard and Docker.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`docs/PLUGINS.md`](docs/PLUGINS.md) — importers, embedders and MCP tools.
@@ -286,4 +271,20 @@ semantics against okflint's original tests.
 ## License
 
 MIT. Upstream notices and lineages are in [`ATTRIBUTION.md`](ATTRIBUTION.md).
+
+`okfoo` merges two upstream projects for the latest **Open Knowledge Format
+(OKF) v0.3**:
+
+- [`superops-team/okf`](https://github.com/superops-team/okf) — generation,
+  document import, hybrid search, MCP, identity and temporal memory.
+- [`okflint`](https://github.com/bramtenhove/okflint/tree/feat/okf-0.3)
+  (fork of [`mattdav/okflint`](https://github.com/mattdav/okflint)) — the
+  v0.3 validator, audit and `index.md` generator.
+
+The validator core is reused from okflint (MIT, credited in
+[`ATTRIBUTION.md`](ATTRIBUTION.md)); the generator/search side is a Python port
+of okf's Go implementation.
+
+> The detailed porting decision (why Python rather than Go) is recorded in
+> [`docs/PORTING.md`](docs/PORTING.md).
 ```

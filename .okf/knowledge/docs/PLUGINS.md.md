@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:41:19+00:00'
+  at: '2026-12-10T10:44:32+00:00'
 sources:
 - id: source
   resource: /docs/PLUGINS.md
   title: docs/PLUGINS.md
-  last_modified: '2026-12-10T10:41:19+00:00'
-x-okfoo-source-hash: 81ef2ee3fcfaf8da6d254e3ddc8dbc11757fac59d8085cf785d4d1c78bd7bf01
+  last_modified: '2026-12-10T10:44:32+00:00'
+x-okfoo-source-hash: 6a2c59eeb72a3d0d557ef8dbd0ee6925e32802baeee9203e764460f2a870e8e0
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/PLUGINS.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PLUGINS.md` |
-| Bytes | 2484 |
-| Lines | 92 |
+| Bytes | 2485 |
+| Lines | 93 |
 
 ## Content
 

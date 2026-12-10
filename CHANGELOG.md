@@ -32,6 +32,11 @@ semantic versioning.
 - **Plugin API** — `okfoo.plugins` entry points for importers, embedders and
   MCP tools, with isolated failures reported by `doctor` and an example
   AsciiDoc plugin.
+- **Docker image and deployment guide** — multi-stage `Dockerfile`,
+  `.dockerignore`, a Docker CI build, and `docs/DEPLOYMENT.md` for stdio MCP,
+  dashboard and containers.
+- **Doctor extras/cache checks** — reports available optional backends and
+  whether the ONNX model is cached.
 
 ### Fixed
 

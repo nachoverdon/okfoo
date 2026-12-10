@@ -35,6 +35,7 @@ nav:
   - Performance: PERFORMANCE.md
   - Scaling: SCALING.md
   - Roadmap: ROADMAP.md
+  - Deployment: DEPLOYMENT.md
   - Releasing: RELEASING.md
   - Porting: PORTING.md
   - Plugins: PLUGINS.md

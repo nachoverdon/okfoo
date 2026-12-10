@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:41:19+00:00'
+  at: '2026-12-10T10:44:32+00:00'
 sources:
 - id: source
   resource: /tests/test_doctor.py
   title: tests/test_doctor.py
-  last_modified: '2026-12-10T10:41:19+00:00'
-x-okfoo-source-hash: 4cd10a68dfea0b2a7dcbe85a2e5343aa781edc9b47079d8250d5eb69cc6eff74
+  last_modified: '2026-12-10T10:44:32+00:00'
+x-okfoo-source-hash: 1395031e73528b3c630bb0cc688084060753bcc239a9ef800018cf57579f603b
 okf_id: okf_fe6798a510b46d198e34fe2adfb85978
 ---
 
@@ -29,18 +29,18 @@ Auto-generated concept for `tests/test_doctor.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_doctor.py` |
-| Bytes | 2271 |
-| Lines | 63 |
+| Bytes | 2338 |
+| Lines | 65 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
 | function | `test_doctor_healthy_bundle` | 10 |
-| function | `test_doctor_missing_manifest_fails` | 21 |
-| function | `test_doctor_reports_conformance_errors` | 31 |
-| function | `test_doctor_warns_on_older_okf_version` | 39 |
-| function | `test_doctor_reports_plugin_errors` | 52 |
+| function | `test_doctor_missing_manifest_fails` | 23 |
+| function | `test_doctor_reports_conformance_errors` | 33 |
+| function | `test_doctor_warns_on_older_okf_version` | 41 |
+| function | `test_doctor_reports_plugin_errors` | 54 |
 
 ## API Documentation
 
@@ -72,6 +72,8 @@ def test_doctor_healthy_bundle(bundle: Path) -> None:
     assert by_name["conformance"].status == "ok"
     assert by_name["git-hook"].status == "warn"
     assert by_name["vector"].status == "warn"
+    assert "extras" in by_name
+    assert "model-cache" in by_name
     assert exit_code(checks) == 0
 
 

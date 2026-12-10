@@ -210,6 +210,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/SCALING.md`](docs/SCALING.md) — measured scale envelope and decisions.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — Stage 4/5/6 plan and client matrix.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — MCP, dashboard and Docker.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
 - [`docs/PLUGINS.md`](docs/PLUGINS.md) — importers, embedders and MCP tools.

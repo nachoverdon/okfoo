@@ -63,6 +63,17 @@ doc comments that JavaDoc/GoDoc/JSDoc/Rustdoc users rely on.
 - Future option: emit per-symbol `API` concepts when a file is large enough to
   justify the extra granularity.
 
+## Stage 4 status (master)
+
+- **4.1** ONNX MiniLM backend, semantic golden set and weekly gate — implemented.
+- **4.2** scale harness, measurements and HNSW decision — implemented.
+- **4.3** MOBI/AZW via Calibre, IPYNB, EPUB, URL import with SSRF checks — implemented.
+- **4.4** plugin API (importers, embedders, MCP tools), example plugin and
+  `doctor` reporting — implemented.
+- **4.5** Docker image, deployment guide and extras/model-cache checks — implemented.
+- **4.6** doc-comment extraction — implemented; per-symbol API concepts remain a
+  future option.
+
 ## Stage 5 — Operational hardening (`v0.5.0`)
 
 ### 5.1 MCP compatibility matrix
