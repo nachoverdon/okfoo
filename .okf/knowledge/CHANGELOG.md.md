@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:15:29+00:00'
+  at: '2026-12-10T00:20:48+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T00:15:29+00:00'
-x-okfoo-source-hash: b79ec64f9e77929f2caf0d9f13b8238af5de70ad86937dde39c929e2bc3f69ca
+  last_modified: '2026-12-10T00:20:48+00:00'
+x-okfoo-source-hash: 16b1f5f249009dca2698ff3a979d381927edf4ef28204a1d4ca3bfab6613cb93
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 5460 |
-| Lines | 109 |
+| Bytes | 5775 |
+| Lines | 119 |
 
 ## Content
 
@@ -42,6 +42,16 @@ Excerpt of `CHANGELOG.md` (captured at generation).
 All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
+
+## [Unreleased]
+
+### Added
+
+- **Documentation site** — MkDocs Material site deployed to GitHub Pages from
+  `docs/`, with a rendered index and navigation.
+- **MCP prompts** — `okfoo-query` and `okfoo-workflow`, exposed via
+  `prompts/list` and `prompts/get`, alongside the existing tools and skill
+  resource.
 
 ## [0.2.0] — 2026-12-10
 

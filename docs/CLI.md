@@ -346,7 +346,7 @@ Serve the bundle over MCP on stdio.
 Read tools: `okfoo_status`, `okfoo_search`, `okfoo_context`, `okfoo_manifest`,
 `okfoo_validate`. Capture tools: `okfoo_note`, `okfoo_feedback`, `okfoo_log`
 (bounded, idempotent). A `skill://okfoo/SKILL.md` resource renders the agent
-workflow.
+workflow. Prompts: `okfoo-query` (question) and `okfoo-workflow`.
 
 ### `okfoo dashboard`
 

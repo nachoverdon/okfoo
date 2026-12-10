@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:36:08+00:00'
+  at: '2026-12-10T00:20:48+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-09T23:36:08+00:00'
-x-okfoo-source-hash: d08305f6250a8cc1799b1691a0438a289641b92adb7713faba0e7ee433749881
+  last_modified: '2026-12-10T00:20:48+00:00'
+x-okfoo-source-hash: dd7454016e58250344db86ca7adbeb01566f1632f60a2b0d9d59715c16fe0a2c
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 10120 |
+| Bytes | 10176 |
 | Lines | 362 |
 
 ## Content
@@ -385,7 +385,7 @@ Serve the bundle over MCP on stdio.
 Read tools: `okfoo_status`, `okfoo_search`, `okfoo_context`, `okfoo_manifest`,
 `okfoo_validate`. Capture tools: `okfoo_note`, `okfoo_feedback`, `okfoo_log`
 (bounded, idempotent). A `skill://okfoo/SKILL.md` resource renders the agent
-workflow.
+workflow. Prompts: `okfoo-query` (question) and `okfoo-workflow`.
 
 ### `okfoo dashboard`
 

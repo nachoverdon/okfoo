@@ -12,6 +12,7 @@ description: Knowledge generated from the repository by okfoo.
 - [CHANGELOG.md](CHANGELOG.md.md) — Document file CHANGELOG.md (markdown).
 - [CONTRIBUTING.md](CONTRIBUTING.md.md) — Document file CONTRIBUTING.md (markdown).
 - [LICENSE](LICENSE.md) — File file LICENSE (unknown).
+- [mkdocs.yml](mkdocs.yml.md) — Configuration file mkdocs.yml (yaml).
 - [NOTICE](NOTICE.md) — File file NOTICE (unknown).
 - [okf-base.yaml](okf-base.yaml.md) — Configuration file okf-base.yaml (yaml).
 - [pyproject.toml](pyproject.toml.md) — Configuration file pyproject.toml (toml).

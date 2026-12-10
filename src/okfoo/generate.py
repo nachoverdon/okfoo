@@ -55,6 +55,7 @@ DEFAULT_EXCLUDES: tuple[str, ...] = (
     "dist",
     "build",
     "target",
+    "site",
     ".idea",
     ".vscode",
     "benchmarks",

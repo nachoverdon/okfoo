@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:15:29+00:00'
+  at: '2026-12-10T00:19:12+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-10T00:15:29+00:00'
-x-okfoo-source-hash: df5cc0740c39ef2b99d2237d85dcc15ebfc20cab8a47b79c21c77c12ed5d5939
+  last_modified: '2026-12-10T00:19:12+00:00'
+x-okfoo-source-hash: 3552db46d19d0e8bf2537e909c47794da907641b925467d081f4fb69f09d3aa6
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `pyproject.toml`.
 | Type | Configuration |
 | Language | toml |
 | Path | `pyproject.toml` |
-| Bytes | 2595 |
-| Lines | 119 |
+| Bytes | 2632 |
+| Lines | 122 |
 
 ## Content
 
@@ -104,6 +104,9 @@ docs = [
 semantic = [
   "numpy>=1.26",
   "sentence-transformers>=3.0",
+]
+site = [
+  "mkdocs-material>=9.5",
 ]
 dev = [
   "pytest>=8.0",

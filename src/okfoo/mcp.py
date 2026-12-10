@@ -59,6 +59,34 @@ class Tool:
     input_schema: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class Prompt:
+    """An MCP prompt definition."""
+
+    name: str
+    description: str
+    arguments: tuple[dict[str, Any], ...] = ()
+
+
+PROMPTS: tuple[Prompt, ...] = (
+    Prompt(
+        name="okfoo-query",
+        description="Answer a question from the OKF bundle using okfoo tools.",
+        arguments=(
+            {
+                "name": "question",
+                "description": "The question to answer.",
+                "required": True,
+            },
+        ),
+    ),
+    Prompt(
+        name="okfoo-workflow",
+        description="Run the standard okfoo agent workflow for this bundle.",
+    ),
+)
+
+
 TOOLS: tuple[Tool, ...] = (
     Tool(
         name="okfoo_status",
@@ -358,12 +386,50 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
         return ok(
             {
                 "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}, "resources": {}},
+                "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
             }
         )
     if method == "ping":
         return ok({})
+    if method == "prompts/list":
+        return ok(
+            {
+                "prompts": [
+                    {
+                        "name": prompt.name,
+                        "description": prompt.description,
+                        "arguments": list(prompt.arguments),
+                    }
+                    for prompt in PROMPTS
+                ]
+            }
+        )
+    if method == "prompts/get":
+        name = str(params.get("name", ""))
+        arguments = params.get("arguments") or {}
+        if name == "okfoo-query":
+            question = str(arguments.get("question", "")).strip()
+            if not question:
+                return error(-32602, "okfoo-query requires a question")
+            text = (
+                "Use okfoo_search to find relevant concepts, then okfoo_context "
+                f"to read them in full before answering: {question}"
+            )
+            description = "Answer a question from the bundle."
+        elif name == "okfoo-workflow":
+            text = SKILL_MARKDOWN
+            description = "Run the standard okfoo agent workflow."
+        else:
+            return error(-32602, f"unknown prompt: {name}")
+        return ok(
+            {
+                "description": description,
+                "messages": [
+                    {"role": "user", "content": {"type": "text", "text": text}}
+                ],
+            }
+        )
     if method == "resources/list":
         return ok(
             {
@@ -406,11 +472,11 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
             }
         )
     if method == "tools/call":
-        name = params.get("name")
+        tool_name = params.get("name")
         arguments = params.get("arguments") or {}
-        handler = _HANDLERS.get(str(name))
+        handler = _HANDLERS.get(str(tool_name))
         if handler is None:
-            return error(-32602, f"unknown tool: {name}")
+            return error(-32602, f"unknown tool: {tool_name}")
         try:
             result = handler(bundle, arguments)
         except Exception as exc:  # noqa: BLE001 - surface as tool error
@@ -460,12 +526,15 @@ def serve(bundle: Path) -> None:
 
 
 __all__ = [
+    "PROMPTS",
     "PROTOCOL_VERSION",
+    "Prompt",
     "SERVER_NAME",
     "SERVER_VERSION",
     "SKILL_MARKDOWN",
     "SKILL_URI",
     "TOOLS",
+    "Tool",
     "handle_request",
     "serve",
 ]

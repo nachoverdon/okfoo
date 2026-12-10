@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:21:29+00:00'
+  at: '2026-12-10T00:19:12+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-09T23:21:29+00:00'
-x-okfoo-source-hash: a0f698ca7b0a206e2f652db8acc94cc25411a48d3a6cf96835b7e8b8fab31a0b
+  last_modified: '2026-12-10T00:19:12+00:00'
+x-okfoo-source-hash: b644ca03d92698405ec8520402a2357dc2af8085eee61211b499d638233dcd63
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 9712 |
-| Lines | 276 |
+| Bytes | 9831 |
+| Lines | 278 |
 
 ## Symbols
 
@@ -43,18 +43,18 @@ Auto-generated concept for `tests/test_generate.py`.
 | function | `test_extract_symbols_go` | 55 |
 | function | `test_generated_concept_includes_symbols` | 65 |
 | function | `test_scan_files_respects_excludes` | 76 |
-| function | `test_scan_files_skips_hidden_paths` | 86 |
-| function | `test_scan_files_parallel_matches_sequential` | 95 |
-| function | `test_generate_parallel_matches_sequential` | 107 |
-| function | `test_generate_creates_concepts` | 154 |
-| function | `test_generate_is_incremental_and_prunes` | 168 |
-| function | `test_generate_is_idempotent` | 189 |
-| function | `test_generate_is_idempotent_without_state` | 200 |
-| function | `test_generate_preserves_okf_id` | 214 |
-| function | `test_prune_orphans_only_touches_generated` | 237 |
-| function | `test_git_hook_install_uninstall` | 253 |
-| function | `test_pre_commit_hook_validates` | 262 |
-| function | `test_git_head` | 270 |
+| function | `test_scan_files_skips_hidden_paths` | 88 |
+| function | `test_scan_files_parallel_matches_sequential` | 97 |
+| function | `test_generate_parallel_matches_sequential` | 109 |
+| function | `test_generate_creates_concepts` | 156 |
+| function | `test_generate_is_incremental_and_prunes` | 170 |
+| function | `test_generate_is_idempotent` | 191 |
+| function | `test_generate_is_idempotent_without_state` | 202 |
+| function | `test_generate_preserves_okf_id` | 216 |
+| function | `test_prune_orphans_only_touches_generated` | 239 |
+| function | `test_git_hook_install_uninstall` | 255 |
+| function | `test_pre_commit_hook_validates` | 264 |
+| function | `test_git_head` | 272 |
 
 ## Content
 
@@ -141,6 +141,8 @@ def test_scan_files_respects_excludes(tmp_path: Path) -> None:
     (tmp_path / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / "node_modules").mkdir()
     (tmp_path / "node_modules" / "dep.js").write_text("var x;\n", encoding="utf-8")
+    (tmp_path / "site").mkdir()
+    (tmp_path / "site" / "index.html").write_text("<html></html>\n", encoding="utf-8")
     (tmp_path / "image.png").write_bytes(b"\x89PNG")
     sources, _ = scan_files(tmp_path)
     assert {s.relative.as_posix() for s in sources} == {"src/app.py"}

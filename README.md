@@ -3,6 +3,7 @@
 [![CI](https://github.com/nachoverdon/okfoo/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/nachoverdon/okfoo/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/okfoo.svg)](https://pypi.org/project/okfoo/)
 [![Python](https://img.shields.io/pypi/pyversions/okfoo.svg)](https://pypi.org/project/okfoo/)
+[![Docs](https://img.shields.io/badge/docs-nachoverdon.github.io%2Fokfoo-2ea44f)](https://nachoverdon.github.io/okfoo/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **An OKF v0.3 knowledge base for Python: generate it from Git, validate it
@@ -215,6 +216,8 @@ The bundle is regenerated from the tracked source tree; internal state
 
 ## Documentation
 
+- [Documentation site](https://nachoverdon.github.io/okfoo/) — rendered HTML
+  version of these guides.
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.

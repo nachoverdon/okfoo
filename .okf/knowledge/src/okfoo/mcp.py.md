@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:36:08+00:00'
+  at: '2026-12-10T00:21:22+00:00'
 sources:
 - id: source
   resource: /src/okfoo/mcp.py
   title: src/okfoo/mcp.py
-  last_modified: '2026-12-09T23:36:08+00:00'
-x-okfoo-source-hash: 4acf189ca478b4df8504e46712d6d995d61af6bce604b724f292183db7767ef7
+  last_modified: '2026-12-10T00:21:22+00:00'
+x-okfoo-source-hash: c1b99235482df920798c470ae0c889cfdf404e0ef60f82e15100df4dec794046
 okf_id: okf_31e741b0ec46b1b710b57f12c9c5c94f
 ---
 
@@ -29,25 +29,26 @@ Auto-generated concept for `src/okfoo/mcp.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/mcp.py` |
-| Bytes | 14291 |
-| Lines | 471 |
+| Bytes | 16407 |
+| Lines | 540 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
 | class | `Tool` | 54 |
-| function | `_json_ready` | 160 |
-| function | `_tool_status` | 171 |
-| function | `_tool_search` | 181 |
-| function | `_tool_context` | 208 |
-| function | `_tool_manifest` | 230 |
-| function | `_tool_validate` | 257 |
-| function | `_tool_note` | 275 |
-| function | `_tool_feedback` | 293 |
-| function | `_tool_log` | 311 |
-| function | `handle_request` | 338 |
-| function | `serve` | 436 |
+| class | `Prompt` | 63 |
+| function | `_json_ready` | 188 |
+| function | `_tool_status` | 199 |
+| function | `_tool_search` | 209 |
+| function | `_tool_context` | 236 |
+| function | `_tool_manifest` | 258 |
+| function | `_tool_validate` | 285 |
+| function | `_tool_note` | 303 |
+| function | `_tool_feedback` | 321 |
+| function | `_tool_log` | 339 |
+| function | `handle_request` | 366 |
+| function | `serve` | 502 |
 
 ## Content
 
@@ -113,6 +114,34 @@ class Tool:
     name: str
     description: str
     input_schema: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Prompt:
+    """An MCP prompt definition."""
+
+    name: str
+    description: str
+    arguments: tuple[dict[str, Any], ...] = ()
+
+
+PROMPTS: tuple[Prompt, ...] = (
+    Prompt(
+        name="okfoo-query",
+        description="Answer a question from the OKF bundle using okfoo tools.",
+        arguments=(
+            {
+                "name": "question",
+                "description": "The question to answer.",
+                "required": True,
+            },
+        ),
+    ),
+    Prompt(
+        name="okfoo-workflow",
+        description="Run the standard okfoo agent workflow for this bundle.",
+    ),
+)
 
 
 TOOLS: tuple[Tool, ...] = (
@@ -414,12 +443,50 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
         return ok(
             {
                 "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}, "resources": {}},
+                "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
             }
         )
     if method == "ping":
         return ok({})
+    if method == "prompts/list":
+        return ok(
+            {
+                "prompts": [
+                    {
+                        "name": prompt.name,
+                        "description": prompt.description,
+                        "arguments": list(prompt.arguments),
+                    }
+                    for prompt in PROMPTS
+                ]
+            }
+        )
+    if method == "prompts/get":
+        name = str(params.get("name", ""))
+        arguments = params.get("arguments") or {}
+        if name == "okfoo-query":
+            question = str(arguments.get("question", "")).strip()
+            if not question:
+                return error(-32602, "okfoo-query requires a question")
+            text = (
+                "Use okfoo_search to find relevant concepts, then okfoo_context "
+                f"to read them in full before answering: {question}"
+            )
+            description = "Answer a question from the bundle."
+        elif name == "okfoo-workflow":
+            text = SKILL_MARKDOWN
+            description = "Run the standard okfoo agent workflow."
+        else:
+            return error(-32602, f"unknown prompt: {name}")
+        return ok(
+            {
+                "description": description,
+                "messages": [
+                    {"role": "user", "content": {"type": "text", "text": text}}
+                ],
+            }
+        )
     if method == "resources/list":
         return ok(
             {
@@ -462,11 +529,11 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
             }
         )
     if method == "tools/call":
-        name = params.get("name")
+        tool_name = params.get("name")
         arguments = params.get("arguments") or {}
-        handler = _HANDLERS.get(str(name))
+        handler = _HANDLERS.get(str(tool_name))
         if handler is None:
-            return error(-32602, f"unknown tool: {name}")
+            return error(-32602, f"unknown tool: {tool_name}")
         try:
             result = handler(bundle, arguments)
         except Exception as exc:  # noqa: BLE001 - surface as tool error
@@ -486,43 +553,4 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
             }
         )
     return error(-32601, f"method not found: {method}")
-
-
-@beartype
-def serve(bundle: Path) -> None:
-    """Serve MCP over stdio until EOF.
-
-    Args:
-        bundle: Bundle root exposed to the agent.
-    """
-    bundle = bundle.resolve()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            request = json.loads(line)
-        except json.JSONDecodeError:
-            response: dict[str, Any] | None = {
-                "jsonrpc": "2.0",
-                "id": None,
-                "error": {"code": -32700, "message": "parse error"},
-            }
-        else:
-            response = handle_request(bundle, request)
-        if response is not None:
-            sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
-
-
-__all__ = [
-    "PROTOCOL_VERSION",
-    "SERVER_NAME",
-    "SERVER_VERSION",
-    "SKILL_MARKDOWN",
-    "SKILL_URI",
-    "TOOLS",
-    "handle_request",
-    "serve",
-]
 ```

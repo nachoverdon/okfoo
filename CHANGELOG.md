@@ -4,6 +4,16 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- **Documentation site** — MkDocs Material site deployed to GitHub Pages from
+  `docs/`, with a rendered index and navigation.
+- **MCP prompts** — `okfoo-query` and `okfoo-workflow`, exposed via
+  `prompts/list` and `prompts/get`, alongside the existing tools and skill
+  resource.
+
 ## [0.2.0] — 2026-12-10
 
 Performance and retrieval-quality hardening.

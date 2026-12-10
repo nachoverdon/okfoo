@@ -133,6 +133,7 @@ def test_mcp_skill_resource(bundle: Path) -> None:
     init = handle_request(bundle, {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
     assert init is not None
     assert "resources" in init["result"]["capabilities"]
+    assert "prompts" in init["result"]["capabilities"]
 
     listing = handle_request(
         bundle, {"jsonrpc": "2.0", "id": 2, "method": "resources/list"}
@@ -159,6 +160,56 @@ def test_mcp_skill_resource(bundle: Path) -> None:
             "id": 4,
             "method": "resources/read",
             "params": {"uri": "skill://nope"},
+        },
+    )
+    assert missing is not None
+    assert missing["error"]["code"] == -32602
+
+
+def test_mcp_prompts(bundle: Path) -> None:
+    listing = handle_request(
+        bundle, {"jsonrpc": "2.0", "id": 1, "method": "prompts/list"}
+    )
+    assert listing is not None
+    names = {prompt["name"] for prompt in listing["result"]["prompts"]}
+    assert {"okfoo-query", "okfoo-workflow"} <= names
+
+    query = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "prompts/get",
+            "params": {
+                "name": "okfoo-query",
+                "arguments": {"question": "How does validation work?"},
+            },
+        },
+    )
+    assert query is not None
+    assert (
+        "How does validation work?" in query["result"]["messages"][0]["content"]["text"]
+    )
+
+    workflow = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "prompts/get",
+            "params": {"name": "okfoo-workflow"},
+        },
+    )
+    assert workflow is not None
+    assert "okfoo agent skill" in workflow["result"]["messages"][0]["content"]["text"]
+
+    missing = handle_request(
+        bundle,
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "prompts/get",
+            "params": {"name": "nope"},
         },
     )
     assert missing is not None

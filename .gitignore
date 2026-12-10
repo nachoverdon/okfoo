@@ -17,6 +17,7 @@ venv/
 .coverage
 coverage.xml
 htmlcov/
+site/
 
 # okfoo internal state (the knowledge bundle itself is committed)
 .okfoo/

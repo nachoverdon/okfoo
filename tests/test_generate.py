@@ -78,6 +78,8 @@ def test_scan_files_respects_excludes(tmp_path: Path) -> None:
     (tmp_path / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / "node_modules").mkdir()
     (tmp_path / "node_modules" / "dep.js").write_text("var x;\n", encoding="utf-8")
+    (tmp_path / "site").mkdir()
+    (tmp_path / "site" / "index.html").write_text("<html></html>\n", encoding="utf-8")
     (tmp_path / "image.png").write_bytes(b"\x89PNG")
     sources, _ = scan_files(tmp_path)
     assert {s.relative.as_posix() for s in sources} == {"src/app.py"}

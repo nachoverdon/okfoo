@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:24:25+00:00'
+  at: '2026-12-10T00:19:12+00:00'
 sources:
 - id: source
   resource: /src/okfoo/generate.py
   title: src/okfoo/generate.py
-  last_modified: '2026-12-09T23:24:25+00:00'
-x-okfoo-source-hash: bbb20556b2e689b317d2fd90643e59f5d3b35286124bbcb67f53315583f2ed9c
+  last_modified: '2026-12-10T00:19:12+00:00'
+x-okfoo-source-hash: bdab96b6c6d7100fbae592c8c342e96651de63a9c7d74c312f798b3d0143bbdc
 okf_id: okf_ecbb7cb2b1cdc837988c3daedf003478
 ---
 
@@ -29,35 +29,35 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/generate.py` |
-| Bytes | 27923 |
-| Lines | 889 |
+| Bytes | 27935 |
+| Lines | 890 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_read_excerpt` | 164 |
-| class | `SourceFile` | 185 |
-| class | `GenerateReport` | 198 |
-| method | `GenerateReport.changed` | 208 |
-| function | `_git` | 219 |
-| function | `git_root` | 235 |
-| function | `git_head` | 243 |
-| function | `git_changed_files` | 249 |
-| function | `_is_excluded` | 275 |
-| function | `_is_hidden` | 287 |
-| function | `classify` | 293 |
-| function | `_python_symbols` | 340 |
-| function | `extract_symbols` | 362 |
-| function | `scan_files` | 400 |
-| function | `concept_path_for` | 508 |
-| function | `render_source_concept` | 514 |
-| function | `load_state` | 594 |
-| function | `save_state` | 609 |
-| function | `generate` | 623 |
-| function | `prune_orphans` | 776 |
-| function | `install_hook` | 818 |
-| function | `uninstall_hook` | 857 |
+| function | `_read_excerpt` | 165 |
+| class | `SourceFile` | 186 |
+| class | `GenerateReport` | 199 |
+| method | `GenerateReport.changed` | 209 |
+| function | `_git` | 220 |
+| function | `git_root` | 236 |
+| function | `git_head` | 244 |
+| function | `git_changed_files` | 250 |
+| function | `_is_excluded` | 276 |
+| function | `_is_hidden` | 288 |
+| function | `classify` | 294 |
+| function | `_python_symbols` | 341 |
+| function | `extract_symbols` | 363 |
+| function | `scan_files` | 401 |
+| function | `concept_path_for` | 509 |
+| function | `render_source_concept` | 515 |
+| function | `load_state` | 595 |
+| function | `save_state` | 610 |
+| function | `generate` | 624 |
+| function | `prune_orphans` | 777 |
+| function | `install_hook` | 819 |
+| function | `uninstall_hook` | 858 |
 
 ## Content
 
@@ -121,6 +121,7 @@ DEFAULT_EXCLUDES: tuple[str, ...] = (
     "dist",
     "build",
     "target",
+    "site",
     ".idea",
     ".vscode",
     "benchmarks",
@@ -563,5 +564,4 @@ def scan_files(
     for result in results:
         if isinstance(result, SourceFile):
             sources.append(result)
-        else:
 ```

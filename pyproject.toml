@@ -66,6 +66,9 @@ semantic = [
   "numpy>=1.26",
   "sentence-transformers>=3.0",
 ]
+site = [
+  "mkdocs-material>=9.5",
+]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=7.0",

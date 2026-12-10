@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:37:44+00:00'
+  at: '2026-12-10T00:20:48+00:00'
 sources:
 - id: source
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
-  last_modified: '2026-12-09T23:37:44+00:00'
-x-okfoo-source-hash: 4d608d8b5a3c14c99bca22c97eaf9ee5a8bee9f61371c025eba981769dafb321
+  last_modified: '2026-12-10T00:20:48+00:00'
+x-okfoo-source-hash: ab4c9bce2b6ad09e06fbc05463f9c4a0bab48ed37b7a8649643817be212cbc27
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `docs/ARCHITECTURE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ARCHITECTURE.md` |
-| Bytes | 6462 |
+| Bytes | 6486 |
 | Lines | 128 |
 
 ## Content
@@ -79,7 +79,7 @@ and index engine of `okflint` (Python).
 | `identity.py` | Deterministic `okf_id` migration and `okf://concept/<id>` resolution. |
 | `memory.py` | Temporal current/all/history views and compare-and-set review. |
 | `tool.py` | Metadata manifest, context lookup, `code_refs`, duplicate detection. |
-| `mcp.py` | Stdio JSON-RPC server: read tools + bounded capture. |
+| `mcp.py` | Stdio JSON-RPC server: read tools, bounded capture, skill resource, prompts. |
 | `agent.py` | Project-local Cursor/Claude/Codex configuration. |
 | `dashboard.py` | Read-only HTTP UI and JSON API. |
 | `doctor.py` | Manifest/bundle/conformance/index health checks. |
