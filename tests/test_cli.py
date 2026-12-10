@@ -39,6 +39,30 @@ def test_sync_filter_flags_parse() -> None:
     assert args.verbose is True
 
 
+def test_sync_verbose_lists_skipped_binary(tmp_path: Path, capsys) -> None:
+    (tmp_path / "keep.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "capture.dat").write_bytes(b"header\x00payload")
+    output = tmp_path / ".okf" / "knowledge"
+    state = tmp_path / ".okf" / "state.json"
+    code = _run(
+        [
+            "sync",
+            "--repo",
+            str(tmp_path),
+            "--output",
+            str(output),
+            "--state",
+            str(state),
+            "--verbose",
+        ]
+    )
+    assert code == 0
+    captured = capsys.readouterr().out
+    assert "Skipped:" in captured
+    assert "capture.dat" in captured
+    assert not (output / "capture.dat.md").exists()
+
+
 def test_validate_cli_on_fixture(bundle: Path) -> None:
     code = _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
     assert code == 0

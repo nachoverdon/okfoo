@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:49:06+00:00'
+  at: '2026-12-10T14:50:57+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T14:49:06+00:00'
-x-okfoo-source-hash: e82321693e69f570bce55fb8508d6c1106e180d432e0c372acd44526574fccfd
+  last_modified: '2026-12-10T14:50:57+00:00'
+x-okfoo-source-hash: 44c8a60c9bc2e4d868ef76426442e98434d63a2393120cef7bb7659e3f24babe
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 15574 |
-| Lines | 460 |
+| Bytes | 15723 |
+| Lines | 462 |
 
 ## Content
 
@@ -90,7 +90,9 @@ In Git work trees, `sync` lists tracked files plus untracked files allowed by
 `base.roots[].exclude_patterns` in `okf-base.yaml` are added to the excludes.
 `--exclude` adds patterns (bare names, paths and globs such as `*.tmp` or
 `vendor/**`); `--include` overrides both gitignore and excludes for an explicit
-path or glob. `--no-gitignore` falls back to a full filesystem walk.
+path or glob. `--no-gitignore` scans ignored untracked files (full filesystem
+walk). Files whose first 8 KiB contain a NUL byte are treated as binary and
+skipped; `--verbose` lists them (and every other skipped path).
 
 Files at or above `--api-min-lines` additionally get one concept per public
 symbol when `--api-concepts` is set:

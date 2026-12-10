@@ -51,7 +51,9 @@ In Git work trees, `sync` lists tracked files plus untracked files allowed by
 `base.roots[].exclude_patterns` in `okf-base.yaml` are added to the excludes.
 `--exclude` adds patterns (bare names, paths and globs such as `*.tmp` or
 `vendor/**`); `--include` overrides both gitignore and excludes for an explicit
-path or glob. `--no-gitignore` falls back to a full filesystem walk.
+path or glob. `--no-gitignore` scans ignored untracked files (full filesystem
+walk). Files whose first 8 KiB contain a NUL byte are treated as binary and
+skipped; `--verbose` lists them (and every other skipped path).
 
 Files at or above `--api-min-lines` additionally get one concept per public
 symbol when `--api-concepts` is set:
