@@ -4,34 +4,10 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
-## [0.6.0] — 2026-12-10
+## [1.0.0] — 2026-12-10
 
-Documentation-aware code extraction is complete: large source files can now
-produce one `API` concept per public symbol.
-
-### Added
-
-- **Per-symbol `API` concepts** — `okfoo sync --api-concepts` (also on
-  `watch`) emits one concept per public symbol for files at or above
-  `--api-min-lines` (default 400), capped by `--api-max-per-file` (default
-  20). Concepts include the matched docstring/JSDoc/Javadoc/GoDoc/Rustdoc
-  text, a bounded source snippet, `resource: /path#symbol`, and
-  `x-okfoo-api-source` / `x-okfoo-api-symbol` provenance.
-- **Safe lifecycle** — API concepts are tracked in `.okf/state.json` and
-  pruned when a symbol disappears, a file drops below the threshold, or API
-  generation is turned off.
-- **Manifest support** — `okfoo init` and the dogfood manifest declare the
-  `API` type and its optional fields.
-
-### Changed
-
-- **Docs site freshness** — the roadmap and index pages now track the current
-  release, per-symbol API concepts and the client matrix.
-
-## [Unreleased]
-
-1.0 stabilization: freeze the public API, enforce quality budgets and support
-all three desktop platforms.
+Stable release: the public API is frozen, quality budgets are enforced, and
+Linux, macOS and Windows are supported.
 
 ### Added
 
@@ -65,6 +41,30 @@ all three desktop platforms.
 - **Docs deployment** — the `Docs` workflow deploys on pushes to `master`
   (including the release commit) instead of `v*` tags, which the GitHub Pages
   environment does not allow. The site now reflects the current release.
+
+## [0.6.0] — 2026-12-10
+
+Documentation-aware code extraction is complete: large source files can now
+produce one `API` concept per public symbol.
+
+### Added
+
+- **Per-symbol `API` concepts** — `okfoo sync --api-concepts` (also on
+  `watch`) emits one concept per public symbol for files at or above
+  `--api-min-lines` (default 400), capped by `--api-max-per-file` (default
+  20). Concepts include the matched docstring/JSDoc/Javadoc/GoDoc/Rustdoc
+  text, a bounded source snippet, `resource: /path#symbol`, and
+  `x-okfoo-api-source` / `x-okfoo-api-symbol` provenance.
+- **Safe lifecycle** — API concepts are tracked in `.okf/state.json` and
+  pruned when a symbol disappears, a file drops below the threshold, or API
+  generation is turned off.
+- **Manifest support** — `okfoo init` and the dogfood manifest declare the
+  `API` type and its optional fields.
+
+### Changed
+
+- **Docs site freshness** — the roadmap and index pages now track the current
+  release, per-symbol API concepts and the client matrix.
 
 ## [0.5.0] — 2026-12-10
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 
 from hypothesis import HealthCheck, given, settings
@@ -15,6 +15,10 @@ from okfoo.spec import parse_actor, parse_timestamp
 
 SAFE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
+TIMEZONES = st.builds(
+    timezone,
+    st.timedeltas(min_value=timedelta(hours=-12), max_value=timedelta(hours=14)),
+)
 
 
 @settings(max_examples=50)
@@ -22,7 +26,7 @@ PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
     st.datetimes(
         min_value=datetime(1970, 1, 1),
         max_value=datetime(2100, 1, 1),
-        timezones=st.timezones(),
+        timezones=TIMEZONES,
     )
 )
 def test_parse_timestamp_roundtrips_aware_datetimes(value: datetime) -> None:

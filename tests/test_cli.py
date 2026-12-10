@@ -24,6 +24,15 @@ def test_validate_cli_on_fixture(bundle: Path) -> None:
     assert code == 0
 
 
+def test_validate_output_is_ascii(bundle: Path, capsys) -> None:
+    assert (
+        _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
+        == 0
+    )
+    output = capsys.readouterr().out
+    output.encode("ascii")  # must not crash on a Windows cp1252 console
+
+
 def test_validate_manifest_cli(bundle: Path) -> None:
     assert _run(["validate-manifest", str(bundle / "okf-base.yaml")]) == 0
 
