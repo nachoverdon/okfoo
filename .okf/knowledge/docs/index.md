@@ -11,3 +11,4 @@
 - [RELEASING.md](RELEASING.md.md) — Document file docs/RELEASING.md (markdown).
 - [ROADMAP.md](ROADMAP.md.md) — Document file docs/ROADMAP.md (markdown).
 - [SCALING.md](SCALING.md.md) — Document file docs/SCALING.md (markdown).
+- [UPGRADING.md](UPGRADING.md.md) — Document file docs/UPGRADING.md (markdown).

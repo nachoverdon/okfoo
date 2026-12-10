@@ -70,6 +70,7 @@ okfoo mcp --http      # streamable HTTP MCP + /health
 - [CLI reference](CLI.md) — every command and flag.
 - [Public API](API.md) — stable library surface.
 - [Deprecations](DEPRECATION.md) — compatibility policy.
+- [Upgrading](UPGRADING.md) — supported upgrade path.
 - [Architecture](ARCHITECTURE.md) — modules and data flow.
 - [Performance](PERFORMANCE.md) — benchmarks, caches, HNSW decision.
 - [Scaling](SCALING.md) — measured envelope and HNSW decision.

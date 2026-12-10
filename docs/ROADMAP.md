@@ -125,6 +125,14 @@ SPDX SBOM workflow, Dependabot and `SECURITY.md` implemented.
 - Cross-platform CI (macOS/Windows) and a docs audit.
 - Security policy, release cadence and upgrade guide.
 
+Status (1.0): the stable names are frozen by `tests/data/public_api.json` and
+documented in `docs/API.md`; `docs/DEPRECATION.md` defines the compatibility
+window. CI enforces an 85% coverage floor and
+`benchmarks/budgets.json`, runs Hypothesis parser/spec properties, and exercises
+Linux, macOS and Windows; `tests/test_docs.py` audits links, navigation and CLI
+coverage. `SECURITY.md`, `docs/RELEASING.md` and `docs/UPGRADING.md` cover the
+security, cadence and upgrade policy.
+
 ## Stage 7 — Ecosystem and domain packs (post-1.0)
 
 - Curated OKF domain bundles and templates.
