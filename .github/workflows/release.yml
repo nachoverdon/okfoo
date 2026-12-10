@@ -54,7 +54,7 @@ jobs:
         with:
           name: dist
           path: dist/
-      - uses: softprops/action-gh-release@79ade1b0108a09296cab4edce196ffe93c37fbdc # v3
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           files: dist/*
           generate_release_notes: true
