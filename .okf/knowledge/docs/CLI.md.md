@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: d99a3e14519a0eb14a55ffeb3cf5b5afcc63b60c60f2d3733018efe63c50b23b
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: dade617aae720b72328501d493131599537823f55e91e1d09ac517cc0114c163
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 14209 |
-| Lines | 434 |
+| Bytes | 14622 |
+| Lines | 445 |
 
 ## Content
 
@@ -281,12 +281,23 @@ Measure scan, render, validate, vector and search performance.
 | `--runs N` | Repetitions per benchmark (default 3). |
 | `--jobs N` | Worker threads for scan/render (0 = CPU count). |
 | `--query TEXT` | Query used for the search benchmark. |
+| `--budget FILE` | Fail with exit 1 when a benchmark exceeds the JSON budget. |
 | `--json` | Machine-readable results. |
 
 ```bash
 okfoo bench --runs 5
 okfoo bench --runs 5 --jobs 1
+okfoo bench --runs 1 --budget benchmarks/budgets.json
 ```
+
+A budget maps benchmark names to `max_median_seconds` and `max_peak_mb`:
+
+```json
+{"scan": {"max_median_seconds": 10, "max_peak_mb": 200}}
+```
+
+Unknown benchmark names and negative values are rejected. CI runs the
+self-bundle budget on Linux/Python 3.12 as a regression guard.
 
 ---
 

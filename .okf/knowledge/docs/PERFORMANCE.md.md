@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:22:22+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /docs/PERFORMANCE.md
   title: docs/PERFORMANCE.md
-  last_modified: '2026-12-10T12:22:22+00:00'
-x-okfoo-source-hash: 4edf71ab4b870474449d24290c6d61da6757fb787f3caa12ede6177433bfbf00
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: 34533d638d096f132d9289825965085382e69f6b970987e28c8d549ad941ab9f
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/PERFORMANCE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PERFORMANCE.md` |
-| Bytes | 6286 |
-| Lines | 143 |
+| Bytes | 6647 |
+| Lines | 156 |
 
 ## Content
 
@@ -111,6 +111,19 @@ K=5):
 
 The weekly `Semantic` workflow runs `okfoo vector index --embedder onnx` and
 gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
+
+## Performance budget
+
+`benchmarks/budgets.json` records generous regression ceilings for the
+self-bundle. CI runs:
+
+```bash
+okfoo bench --runs 1 --budget benchmarks/budgets.json
+```
+
+The gate is intentionally coarse: it catches order-of-magnitude regressions
+without failing on shared-runner noise. Raise a budget only with a measurement
+in the pull request.
 
 ## Observations
 

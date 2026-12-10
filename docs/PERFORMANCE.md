@@ -74,6 +74,19 @@ K=5):
 The weekly `Semantic` workflow runs `okfoo vector index --embedder onnx` and
 gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
 
+## Performance budget
+
+`benchmarks/budgets.json` records generous regression ceilings for the
+self-bundle. CI runs:
+
+```bash
+okfoo bench --runs 1 --budget benchmarks/budgets.json
+```
+
+The gate is intentionally coarse: it catches order-of-magnitude regressions
+without failing on shared-runner noise. Raise a budget only with a measurement
+in the pull request.
+
 ## Observations
 
 1. **Rendering dominates `sync`.** The cost is per-file work: reading, symbol
