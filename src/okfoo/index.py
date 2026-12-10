@@ -165,3 +165,6 @@ def _existing_root_header(index_path: Path) -> str | None:
     if block is None:
         return None
     return block if block.endswith("\n") else block + "\n"
+
+
+__all__ = ["IndexEntry", "build_index_content", "generate_indexes"]

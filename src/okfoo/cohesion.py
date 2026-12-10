@@ -253,3 +253,17 @@ def analyze_cohesion(
     groups = find_components(matrix, tau)
     components = [Component(section_indices=g) for g in groups]
     return CohesionResult(sections=sections, components=components)
+
+
+__all__ = [
+    "CohesionResult",
+    "Component",
+    "Section",
+    "analyze_cohesion",
+    "build_similarity_matrix",
+    "compute_tfidf_vectors",
+    "find_components",
+    "merge_micro_sections",
+    "split_into_sections",
+    "tokenize",
+]
