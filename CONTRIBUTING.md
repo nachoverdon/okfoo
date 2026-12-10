@@ -32,6 +32,10 @@ uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
 The CI coverage floor is **85%** (statements). Lowering it requires an explicit
 decision in the pull request; raising it is always welcome.
 
+`tests/test_properties.py` uses Hypothesis for parser/spec invariants
+(timestamps, slugs, concept round-trips). Add a property when a change touches
+those normalization boundaries.
+
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
 ## Design rules

@@ -1,0 +1,80 @@
+"""Property-based coverage for parser and spec invariants."""
+
+from __future__ import annotations
+
+import re
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from okfoo.capture import slugify
+from okfoo.parser import new_concept, parse_concept, serialize_concept
+from okfoo.spec import parse_actor, parse_timestamp
+
+SAFE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PRINTABLE = st.characters(blacklist_categories=("Cc", "Cs", "Zl", "Zp"))
+
+
+@settings(max_examples=50)
+@given(
+    st.datetimes(
+        min_value=datetime(1970, 1, 1),
+        max_value=datetime(2100, 1, 1),
+        timezones=st.timezones(),
+    )
+)
+def test_parse_timestamp_roundtrips_aware_datetimes(value: datetime) -> None:
+    parsed = parse_timestamp(value.isoformat())
+    assert parsed == value.astimezone(UTC)
+
+
+@settings(max_examples=50)
+@given(st.dates(min_value=date(1, 1, 1), max_value=date(9999, 12, 31)))
+def test_parse_timestamp_roundtrips_bare_dates(value: date) -> None:
+    parsed = parse_timestamp(value.isoformat())
+    assert parsed == datetime(value.year, value.month, value.day, tzinfo=UTC)
+
+
+@settings(max_examples=100)
+@given(st.text())
+def test_slugify_always_produces_a_safe_slug(value: str) -> None:
+    slug = slugify(value)
+    assert 1 <= len(slug) <= 64
+    assert SAFE_SLUG.fullmatch(slug)
+
+
+@settings(
+    max_examples=50,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@given(
+    st.text(alphabet=PRINTABLE, min_size=1, max_size=120).filter(
+        lambda value: value.strip()
+    ),
+    st.text(alphabet=PRINTABLE, max_size=500).filter(
+        lambda value: value.strip() and "\r" not in value
+    ),
+)
+def test_concept_roundtrip_preserves_title_body_and_extension_keys(
+    tmp_path: Path, title: str, body: str
+) -> None:
+    concept = new_concept(concept_type="Note", title=title, body=body)
+    concept.frontmatter["x-property"] = {"owner": "hypothesis"}
+    path = tmp_path / "concept.md"
+    path.write_text(serialize_concept(concept), encoding="utf-8")
+
+    parsed = parse_concept(path)
+    assert parsed is not None
+    assert parsed.type == "Note"
+    assert parsed.title == title
+    assert parsed.body.strip() == body.strip()
+    assert parsed.frontmatter["x-property"] == {"owner": "hypothesis"}
+
+
+@settings(max_examples=50)
+@given(st.text(alphabet="abcXYZ012_.-", min_size=1, max_size=40))
+def test_actor_roundtrip(value: str) -> None:
+    actor = f"human:{value}"
+    assert parse_actor(actor) == ("human", value)

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:23:51+00:00'
+  at: '2026-12-10T13:26:23+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-10T13:23:51+00:00'
-x-okfoo-source-hash: aaec0d7b5ae2a6bd531d2a52a0ca615414c843d553803bb5787d92ae505c6129
+  last_modified: '2026-12-10T13:26:23+00:00'
+x-okfoo-source-hash: 85b4289ecfda9460502ee53c4337357a864b94013600f3b4f5ff084d7889798e
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 2732 |
-| Lines | 78 |
+| Bytes | 2914 |
+| Lines | 82 |
 
 ## Content
 
@@ -70,6 +70,10 @@ uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
 
 The CI coverage floor is **85%** (statements). Lowering it requires an explicit
 decision in the pull request; raising it is always welcome.
+
+`tests/test_properties.py` uses Hypothesis for parser/spec invariants
+(timestamps, slugs, concept round-trips). Add a property when a change touches
+those normalization boundaries.
 
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
