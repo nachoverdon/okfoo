@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:55:20+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T11:55:20+00:00'
-x-okfoo-source-hash: 4ba90dd715b13c717a27a07cccec87a8973209afe758b2d6b5ae50c8e41f87db
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: 7721fca852ec7ce50a4dff0d3d23abe7e2504a0fc76bd5e5363c94969e2ef96b
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8892 |
-| Lines | 181 |
+| Bytes | 9935 |
+| Lines | 206 |
 
 ## Content
 
@@ -42,6 +42,31 @@ Excerpt of `CHANGELOG.md` (captured at generation).
 All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
+
+## [0.6.0] — 2026-12-10
+
+Documentation-aware code extraction is complete: large source files can now
+produce one `API` concept per public symbol.
+
+### Added
+
+- **Per-symbol `API` concepts** — `okfoo sync --api-concepts` (also on
+  `watch`) emits one concept per public symbol for files at or above
+  `--api-min-lines` (default 400), capped by `--api-max-per-file` (default
+  20). Concepts include the matched docstring/JSDoc/Javadoc/GoDoc/Rustdoc
+  text, a bounded source snippet, `resource: /path#symbol`, and
+  `x-okfoo-api-source` / `x-okfoo-api-symbol` provenance.
+- **Safe lifecycle** — API concepts are tracked in `.okf/state.json` and
+  pruned when a symbol disappears, a file drops below the threshold, or API
+  generation is turned off.
+- **Manifest support** — `okfoo init` and the dogfood manifest declare the
+  `API` type and its optional fields.
+
+### Changed
+
+- **Docs site freshness** — the `Docs` workflow now also deploys on `v*`
+  tags, and the roadmap/index pages document the current release and client
+  matrix.
 
 ## [0.5.0] — 2026-12-10
 

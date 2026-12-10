@@ -1,6 +1,6 @@
 # Roadmap
 
-Current release: **v0.3.0** (OKF v0.3, dual-era MCP, docs site).
+Current release: **v0.5.0** (OKF v0.3, dual-era MCP, HTTP MCP, docs site).
 
 This page records the planned stages. It is a direction, not a contract; items
 move between releases as measurements and feedback dictate.
@@ -60,8 +60,9 @@ doc comments that JavaDoc/GoDoc/JSDoc/Rustdoc users rely on.
 - GoDoc `//` blocks, JSDoc `/** ... */`, Javadoc `/** ... */`, Rust `///`.
 - Include extracted documentation in generated concepts under
   `## API Documentation`, bounded per symbol.
-- Future option: emit per-symbol `API` concepts when a file is large enough to
-  justify the extra granularity.
+- Optional per-symbol `API` concepts (`--api-concepts`) for files at or above
+  `--api-min-lines`, with matched documentation, a bounded snippet and
+  provenance back to the source file.
 
 ## Stage 4 status (master)
 
@@ -71,8 +72,8 @@ doc comments that JavaDoc/GoDoc/JSDoc/Rustdoc users rely on.
 - **4.4** plugin API (importers, embedders, MCP tools), example plugin and
   `doctor` reporting — implemented.
 - **4.5** Docker image, deployment guide and extras/model-cache checks — implemented.
-- **4.6** doc-comment extraction — implemented; per-symbol API concepts remain a
-  future option.
+- **4.6** doc-comment extraction and opt-in per-symbol `API` concepts
+  (`okfoo sync --api-concepts`) — implemented.
 
 ## Stage 5 — Operational hardening (`v0.5.0`)
 

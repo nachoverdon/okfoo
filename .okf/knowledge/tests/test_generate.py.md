@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:30:59+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-10T10:30:59+00:00'
-x-okfoo-source-hash: 8d5272b1f856207cff8ed361d32c109e85a2cc07cf17a569783417dfc2ceee68
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: db07e8af4a00224d0b751bb599cf89d4419b9018fa0633b453969561ccd1cf3e
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,39 +29,46 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 13263 |
-| Lines | 381 |
+| Bytes | 19140 |
+| Lines | 565 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_git` | 23 |
-| function | `_init_repo` | 32 |
-| function | `test_classify` | 38 |
-| function | `test_extract_symbols_python` | 44 |
-| function | `test_extract_symbols_go` | 56 |
-| function | `test_extract_documentation_python` | 66 |
-| function | `test_extract_documentation_go` | 87 |
-| function | `test_extract_documentation_jsdoc` | 100 |
-| function | `test_extract_documentation_javadoc` | 112 |
-| function | `test_extract_documentation_rust` | 124 |
-| function | `test_generated_concept_includes_documentation` | 136 |
-| function | `test_generated_concept_includes_symbols` | 152 |
-| function | `test_scan_files_respects_excludes` | 163 |
-| function | `test_scan_files_skips_hidden_paths` | 175 |
-| function | `test_scan_files_parallel_matches_sequential` | 184 |
-| function | `test_generate_parallel_matches_sequential` | 196 |
-| function | `test_generate_to_external_output` | 243 |
-| function | `test_generate_creates_concepts` | 259 |
-| function | `test_generate_is_incremental_and_prunes` | 273 |
-| function | `test_generate_is_idempotent` | 294 |
-| function | `test_generate_is_idempotent_without_state` | 305 |
-| function | `test_generate_preserves_okf_id` | 319 |
-| function | `test_prune_orphans_only_touches_generated` | 342 |
-| function | `test_git_hook_install_uninstall` | 358 |
-| function | `test_pre_commit_hook_validates` | 367 |
-| function | `test_git_head` | 375 |
+| function | `_git` | 29 |
+| function | `_init_repo` | 38 |
+| function | `test_classify` | 44 |
+| function | `test_extract_symbols_python` | 50 |
+| function | `test_extract_symbols_go` | 62 |
+| function | `test_extract_documentation_python` | 72 |
+| function | `test_extract_documentation_go` | 93 |
+| function | `test_extract_documentation_jsdoc` | 106 |
+| function | `test_extract_documentation_javadoc` | 118 |
+| function | `test_extract_documentation_rust` | 130 |
+| function | `test_extract_api_symbols_matches_docs_and_skips_private` | 142 |
+| function | `test_render_api_concept_has_documentation_and_provenance` | 168 |
+| function | `test_api_concept_path_is_deterministic` | 206 |
+| function | `test_generate_api_concepts_for_large_files` | 220 |
+| function | `test_generate_api_concepts_respects_threshold` | 251 |
+| function | `test_generate_prunes_stale_api_concepts` | 266 |
+| function | `test_generate_api_concepts_can_be_disabled` | 299 |
+| function | `test_generated_concept_includes_documentation` | 320 |
+| function | `test_generated_concept_includes_symbols` | 336 |
+| function | `test_scan_files_respects_excludes` | 347 |
+| function | `test_scan_files_skips_hidden_paths` | 359 |
+| function | `test_scan_files_parallel_matches_sequential` | 368 |
+| function | `test_generate_parallel_matches_sequential` | 380 |
+| function | `test_generate_to_external_output` | 427 |
+| function | `test_generate_creates_concepts` | 443 |
+| function | `test_generate_is_incremental_and_prunes` | 457 |
+| function | `test_generate_is_idempotent` | 478 |
+| function | `test_generate_is_idempotent_without_state` | 489 |
+| function | `test_generate_preserves_okf_id` | 503 |
+| function | `test_prune_orphans_only_touches_generated` | 526 |
+| function | `test_git_hook_install_uninstall` | 542 |
+| function | `test_pre_commit_hook_validates` | 551 |
+| function | `test_git_head` | 559 |
 
 ## API Documentation
 
@@ -85,21 +92,27 @@ Excerpt of `tests/test_generate.py` (captured at generation).
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from okfoo.generate import (
     DEFAULT_EXCLUDES,
+    ApiSymbol,
+    DocComment,
+    SourceFile,
+    api_concept_path_for,
     classify,
+    extract_api_symbols,
     extract_documentation,
     extract_symbols,
     generate,
     git_head,
     install_hook,
     prune_orphans,
+    render_api_concept,
     scan_files,
     uninstall_hook,
 )
-from okfoo.parser import load_bundle
+from okfoo.parser import load_bundle, parse_concept
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -213,6 +226,184 @@ def test_extract_documentation_rust(tmp_path: Path) -> None:
     assert docs[0].kind == "fn"
     assert docs[0].name == "run"
     assert "Runs the work" in docs[0].text
+
+
+def test_extract_api_symbols_matches_docs_and_skips_private(tmp_path: Path) -> None:
+    path = tmp_path / "app.py"
+    path.write_text(
+        '"""Module docs."""\n\n'
+        "def retry():\n"
+        '    """Retry with backoff."""\n'
+        "    pass\n\n"
+        "def _internal():\n"
+        '    """Private helper."""\n'
+        "    pass\n\n"
+        "class Client:\n"
+        '    """Client docs."""\n\n'
+        "    def send(self):\n"
+        '        """Send a request."""\n',
+        encoding="utf-8",
+    )
+    symbols = extract_api_symbols(path)
+    by_name = {symbol.name: symbol for symbol in symbols}
+    assert "retry" in by_name
+    assert "Client" in by_name
+    assert "Client.send" in by_name
+    assert "_internal" not in by_name
+    assert by_name["retry"].documentation is not None
+    assert "backoff" in by_name["retry"].documentation.text
+
+
+def test_render_api_concept_has_documentation_and_provenance(tmp_path: Path) -> None:
+    path = tmp_path / "app.py"
+    path.write_text("def retry():\n    pass\n", encoding="utf-8")
+    source = SourceFile(
+        path=path,
+        relative=PurePosixPath("pkg/app.py"),
+        concept_type="Source",
+        language="python",
+        size=path.stat().st_size,
+        lines=2,
+    )
+    symbol = ApiSymbol(
+        "function",
+        "retry",
+        1,
+        DocComment("function", "retry", 1, "Retry with backoff."),
+    )
+    content = render_api_concept(
+        source,
+        symbol,
+        generated_at="2026-01-01T00:00:00+00:00",
+        snippet="def retry():\n    pass",
+        source_hash="abc123",
+    )
+    concept_path = tmp_path / "api.md"
+    concept_path.write_text(content, encoding="utf-8")
+    concept = parse_concept(concept_path, root=tmp_path)
+    assert concept is not None
+    assert concept.type == "API"
+    assert concept.title == "retry"
+    assert concept.resource == "/pkg/app.py#retry"
+    assert "Retry with backoff." in concept.body
+    assert "def retry" in concept.body
+    assert concept.frontmatter["x-okfoo-api-source"] == "pkg/app.py"
+    assert concept.frontmatter["x-okfoo-api-symbol"] == "retry"
+    assert "okf_id" not in concept.frontmatter
+
+
+def test_api_concept_path_is_deterministic() -> None:
+    source = SourceFile(
+        path=Path("app.py"),
+        relative=PurePosixPath("pkg/app.py"),
+        concept_type="Source",
+        language="python",
+        size=1,
+        lines=1,
+    )
+    symbol = ApiSymbol("function", "Retry.Now", 3)
+    path = api_concept_path_for(Path("out"), source, symbol)
+    assert path == Path("out/api/pkg/app.py--0003-retry-now.md")
+
+
+def test_generate_api_concepts_for_large_files(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text(
+        '"""App module."""\n\n'
+        "def retry():\n"
+        '    """Retry with backoff."""\n'
+        "    pass\n\n"
+        "def _internal():\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    api_files = [p for p in report.written if "/api/" in p.as_posix()]
+    assert len(api_files) == 1
+    concepts = load_bundle(tmp_path / ".okf" / "knowledge")
+    api = [c for c in concepts if c.type == "API"]
+    assert [c.title for c in api] == ["retry"]
+    assert "Retry with backoff." in api[0].body
+
+    state = (tmp_path / ".okf" / "state.json").read_text(encoding="utf-8")
+    assert "api" in state
+
+
+def test_generate_api_concepts_respects_threshold(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=100,
+    )
+    assert not [p for p in report.written if "/api/" in p.as_posix()]
+
+
+def test_generate_prunes_stale_api_concepts(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    source = tmp_path / "app.py"
+    source.write_text(
+        "def first():\n    pass\n\ndef second():\n    pass\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    first_api = list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+    assert len(first_api) == 2
+
+    source.write_text("def first():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "remove second")
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    assert any("second" in p.name for p in report.pruned)
+    remaining = list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+    assert len(remaining) == 1
+    assert "first" in remaining[0].name
+
+
+def test_generate_api_concepts_can_be_disabled(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=False,
+        api_min_lines=1,
+    )
+    assert report.pruned
+    assert not list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
 
 
 def test_generated_concept_includes_documentation(tmp_path: Path) -> None:
@@ -396,69 +587,4 @@ def test_generate_is_idempotent_without_state(tmp_path: Path) -> None:
     second = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
     assert second.written == []
     assert len(second.unchanged) == len(first.written)
-
-
-def test_generate_preserves_okf_id(tmp_path: Path) -> None:
-    from okfoo.parser import parse_concept, write_concept
-
-    _init_repo(tmp_path)
-    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-qm", "init")
-    generate(tmp_path, output=Path(".okf/knowledge"))
-
-    concept_path = tmp_path / ".okf" / "knowledge" / "a.py.md"
-    concept = parse_concept(concept_path, root=tmp_path / ".okf" / "knowledge")
-    assert concept is not None
-    concept.frontmatter["okf_id"] = "okf_11111111111111111111111111111111"
-    write_concept(concept, concept_path)
-
-    report = generate(tmp_path, output=Path(".okf/knowledge"), incremental=False)
-    assert report.unchanged
-    assert report.written == []
-    updated = parse_concept(concept_path, root=tmp_path / ".okf" / "knowledge")
-    assert updated is not None
-    assert updated.okf_id == "okf_11111111111111111111111111111111"
-
-
-def test_prune_orphans_only_touches_generated(tmp_path: Path) -> None:
-    bundle = tmp_path / "bundle"
-    bundle.mkdir()
-    generated = bundle / "gone.md"
-    generated.write_text(
-        "---\ntype: Source\nresource: /missing.py\ngenerated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
-        encoding="utf-8",
-    )
-    authored = bundle / "keep.md"
-    authored.write_text("---\ntype: Note\n---\n\nkeep\n", encoding="utf-8")
-    removed = prune_orphans(tmp_path, output=Path("bundle"))
-    assert generated in removed
-    assert not generated.exists()
-    assert authored.exists()
-
-
-def test_git_hook_install_uninstall(tmp_path: Path) -> None:
-    _init_repo(tmp_path)
-    hook = install_hook(tmp_path)
-    assert hook.exists()
-    assert "okfoo sync" in hook.read_text(encoding="utf-8")
-    assert uninstall_hook(tmp_path)
-    assert not hook.exists()
-
-
-def test_pre_commit_hook_validates(tmp_path: Path) -> None:
-    _init_repo(tmp_path)
-    hook = install_hook(tmp_path, hook_type="pre-commit")
-    text = hook.read_text(encoding="utf-8")
-    assert "okfoo validate" in text
-    assert "okfoo sync" not in text
-
-
-def test_git_head(tmp_path: Path) -> None:
-    _init_repo(tmp_path)
-    (tmp_path / "a.txt").write_text("x", encoding="utf-8")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-qm", "init")
-    head = git_head(tmp_path)
-    assert head is not None and len(head) == 40
 ```

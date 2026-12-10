@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: e4dfa522610ecbdbd25a1599478f9073ea66d54588bb4c0095dc47baa3f122d2
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: d99a3e14519a0eb14a55ffeb3cf5b5afcc63b60c60f2d3733018efe63c50b23b
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 13036 |
-| Lines | 412 |
+| Bytes | 14209 |
+| Lines | 434 |
 
 ## Content
 
@@ -76,7 +76,26 @@ Generate or update concepts from the Git tree.
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
 | `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
+| `--api-concepts` | Also emit per-symbol `API` concepts for large source files. |
+| `--api-min-lines N` | Minimum source lines for API concepts (default 400). |
+| `--api-max-per-file N` | Maximum API concepts per source file (default 20). |
 | `--state FILE` | Incremental state file (default `.okf/state.json`). |
+
+Files at or above `--api-min-lines` additionally get one concept per public
+symbol when `--api-concepts` is set:
+
+```bash
+okfoo sync --api-concepts
+okfoo sync --api-concepts --api-min-lines 200 --api-max-per-file 40
+```
+
+API concepts carry `type: API`, `resource: /path#symbol`, the matched
+docstring/JSDoc/Javadoc/GoDoc/Rustdoc text, a bounded source snippet, and
+`x-okfoo-api-source` / `x-okfoo-api-symbol` provenance. They live under
+`api/` in the bundle, use `generated.by: okfoo/scanner`, and are pruned when a
+symbol disappears, a file drops below the threshold, or a later sync runs
+without `--api-concepts`. Private (`_`-prefixed) Python names are skipped.
+The `API` type must be declared in the manifest; `okfoo init` writes it.
 
 ### `okfoo watch`
 
@@ -90,6 +109,9 @@ Poll the working tree and sync on change.
 | `--once` | Run a single cycle and exit (CI-friendly). |
 | `--quiet` | Suppress per-cycle output. |
 | `--jobs N` | Worker threads (0 = CPU count). |
+| `--api-concepts` | Also emit per-symbol `API` concepts. |
+| `--api-min-lines N` | Minimum source lines for API concepts. |
+| `--api-max-per-file N` | Maximum API concepts per source file. |
 
 ### `okfoo add FILES...`
 

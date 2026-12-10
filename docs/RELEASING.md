@@ -50,7 +50,8 @@ No `PYPI_API_TOKEN` secret is required.
    git push origin master --tags
    ```
 6. Watch the `Release` workflow. It publishes `okfoo==0.1.0` to PyPI and
-   creates the GitHub release.
+   creates the GitHub release. The `Docs` workflow also runs on `v*` tags and
+   deploys the MkDocs site; verify the version marker on the Roadmap page.
 7. Verify:
    ```bash
    pip index versions okfoo

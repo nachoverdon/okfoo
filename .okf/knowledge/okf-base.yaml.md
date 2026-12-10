@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:10:16+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /okf-base.yaml
   title: okf-base.yaml
-  last_modified: '2026-12-09T22:10:16+00:00'
-x-okfoo-source-hash: 960d9b4084f5ffe08005c2f34d11a9527f847077b54738d013a750240beb2f41
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: a192fff6cfcacfcc12a6f8f1f465b76398713e0c2b859e1dd4c83029a34eea53
 okf_id: okf_9bb6c7e53bb5d9a77c7d496bc209e30a
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `okf-base.yaml`.
 | Type | Configuration |
 | Language | yaml |
 | Path | `okf-base.yaml` |
-| Bytes | 3024 |
-| Lines | 79 |
+| Bytes | 3327 |
+| Lines | 85 |
 
 ## Content
 
@@ -60,6 +60,12 @@ profile:
       optional: [title, description, resource, tags, sources, generated, verified,
                  status, superseded_by, stale_after, okf_id,
                  x-okfoo-source-hash]
+      status_values: [draft, stable, deprecated]
+    API:
+      required: [type]
+      optional: [title, description, resource, tags, sources, generated, verified,
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash, x-okfoo-api-source, x-okfoo-api-symbol]
       status_values: [draft, stable, deprecated]
     Document:
       required: [type]

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /docs/RELEASING.md
   title: docs/RELEASING.md
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 2216f24539b59206b8732d71e2c1ca2314347978b292692216ef6ba8d47d689d
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: c0943ccb2e72c6619a72b85342a573741d66f1def99b6695c1e8d9a1cfce6c63
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/RELEASING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/RELEASING.md` |
-| Bytes | 2224 |
-| Lines | 79 |
+| Bytes | 2346 |
+| Lines | 80 |
 
 ## Content
 
@@ -88,7 +88,8 @@ No `PYPI_API_TOKEN` secret is required.
    git push origin master --tags
    ```
 6. Watch the `Release` workflow. It publishes `okfoo==0.1.0` to PyPI and
-   creates the GitHub release.
+   creates the GitHub release. The `Docs` workflow also runs on `v*` tags and
+   deploys the MkDocs site; verify the version marker on the Roadmap page.
 7. Verify:
    ```bash
    pip index versions okfoo

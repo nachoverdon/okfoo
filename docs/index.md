@@ -8,6 +8,18 @@ deterministically, and search it — locally.**
 validator/audit/index engine of [`okflint`](https://github.com/mattdav/okflint)
 (MIT, credited in [Attribution](https://github.com/nachoverdon/okfoo/blob/master/ATTRIBUTION.md)).
 
+## What it does
+
+- Generates OKF v0.3 concepts from Git, including symbols, doc comments and
+  optional per-symbol `API` concepts for large files.
+- Validates, audits and indexes bundles deterministically.
+- Searches with BM25, optional ONNX/sentence-transformers semantics, RRF and
+  grouped results.
+- Imports PDF/DOCX/XLSX/PPTX/HTML/EPUB/IPYNB/MOBI and URLs with SSRF guards.
+- Serves agents over stdio or HTTP MCP, with config adapters for Cursor,
+  Claude Code, Codex, Antigravity and OpenCode.
+- Dogfoods its own bundle in CI, with health/metrics, SBOM and security policy.
+
 ## Install
 
 ```bash
@@ -21,6 +33,7 @@ Optional extras:
 ```bash
 pip install 'okfoo[docs]'       # PDF/DOCX/XLSX/PPTX/HTML import
 pip install 'okfoo[semantic]'   # sentence-transformers embeddings
+pip install 'okfoo[onnx]'       # ONNX Runtime MiniLM embeddings
 ```
 
 ## Quick start
@@ -29,6 +42,7 @@ pip install 'okfoo[semantic]'   # sentence-transformers embeddings
 cd /your/repo
 okfoo init            # .okf/knowledge + okf-base.yaml (OKF v0.3)
 okfoo sync            # generate concepts from the Git tree
+okfoo sync --api-concepts  # per-symbol API concepts for large files
 okfoo index --apply   # write index.md files
 okfoo validate        # conformance gate (exit 0/1)
 okfoo search "retry logic"
@@ -46,8 +60,9 @@ Serve it to an agent:
 
 ```bash
 okfoo mcp --bundle .okf/knowledge
-okfoo agent apply     # Cursor / Claude Code / Codex
+okfoo agent apply     # Cursor / Claude Code / Codex / Antigravity / OpenCode
 okfoo dashboard       # http://127.0.0.1:8765
+okfoo mcp --http      # streamable HTTP MCP + /health
 ```
 
 ## Learn more
@@ -55,6 +70,11 @@ okfoo dashboard       # http://127.0.0.1:8765
 - [CLI reference](CLI.md) — every command and flag.
 - [Architecture](ARCHITECTURE.md) — modules and data flow.
 - [Performance](PERFORMANCE.md) — benchmarks, caches, HNSW decision.
+- [Scaling](SCALING.md) — measured envelope and HNSW decision.
+- [Deployment](DEPLOYMENT.md) — stdio, HTTP, dashboard, containers.
+- [Client compatibility](COMPATIBILITY.md) — Cursor, Claude Code, Codex,
+  Antigravity and OpenCode.
+- [Roadmap](ROADMAP.md) — stages through 1.0.
 - [Releasing](RELEASING.md) — PyPI trusted publishing.
 - [Porting](PORTING.md) — Python vs. Go decision and parity.
 
