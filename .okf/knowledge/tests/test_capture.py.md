@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T13:28:27+00:00'
 sources:
 - id: source
   resource: /tests/test_capture.py
   title: tests/test_capture.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: e449e331dbfc92856c1a7770d572b3ce5d7adbbacf7c17d9d719e5d4f075d5aa
+  last_modified: '2026-12-10T13:28:27+00:00'
+x-okfoo-source-hash: 6f8e23a7aa924e3cc4e717e31f71a90e2dfcffb61603df61ef067e0b79d5acc8
 okf_id: okf_79b8a6252e791d71ddb2a6e4b0eb6111
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_capture.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_capture.py` |
-| Bytes | 2931 |
-| Lines | 92 |
+| Bytes | 2979 |
+| Lines | 93 |
 
 ## Symbols
 
@@ -148,4 +148,5 @@ def test_slugify() -> None:
     assert slugify("Hello, World!") == "hello-world"
     assert slugify("...") == "capture"
     assert len(slugify("a" * 100)) <= 64
+    assert slugify("0" * 63 + ":0") == "0" * 63
 ```

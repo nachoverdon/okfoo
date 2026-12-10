@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T13:38:09+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: 9ea1e8fcdf192768a1be798cd54e982bf5556b58ecc403c60c98a25217ab9220
+  last_modified: '2026-12-10T13:38:09+00:00'
+x-okfoo-source-hash: 2f9f26a7463bb2569706408e1edffd82b319338de7805640acf8228e0307dc36
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10322 |
-| Lines | 252 |
+| Bytes | 10789 |
+| Lines | 257 |
 
 ## Content
 
@@ -78,6 +78,7 @@ uv pip install 'okfoo[onnx]'       # ONNX Runtime MiniLM (lighter than torch)
 cd /your/repo
 okfoo init            # .okf/knowledge + okf-base.yaml (OKF v0.3)
 okfoo sync            # generate concepts from the Git tree
+okfoo sync --api-concepts  # also emit per-symbol API concepts
 okfoo index --apply   # write index.md files
 okfoo validate        # conformance gate (exit 0/1)
 okfoo search "retry logic"
@@ -121,8 +122,9 @@ okfoo eval --golden golden.json --compare
 Install agent config and open the dashboard:
 
 ```bash
-okfoo agent apply                  # Cursor + Claude Code + Codex
+okfoo agent apply                  # Cursor / Claude Code / Codex / Antigravity / OpenCode
 okfoo dashboard --port 8765        # http://127.0.0.1:8765
+okfoo mcp --http --port 8766       # streamable HTTP + /health
 ```
 
 ---
@@ -132,7 +134,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | Command | What it does |
 | --- | --- |
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
-| `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default. |
+| `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default; `--api-concepts` for per-symbol concepts. |
 | `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
 | `okfoo add <files> \| --url URL` | Import local documents or an http(s) URL. |
 | `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |
@@ -151,8 +153,8 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo graph` | Export the bundle graph as JSON, DOT or Mermaid. |
 | `okfoo export` | Export concepts as JSON or JSONL. |
 | `okfoo mcp` | Dual-era MCP server: legacy + modern tools, resources and skills. |
-| `okfoo dashboard` | Local read-only web dashboard + JSON API. |
-| `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
+| `okfoo dashboard` | Local read-only web dashboard, `/health`, `/metrics` + JSON API. |
+| `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex/Antigravity/OpenCode. |
 | `okfoo hook` | Install/remove a hook: `post-commit` syncs, `pre-commit` validates. |
 | `okfoo identity ensure\|resolve` | Stable `okf_id` migration and resolution. |
 | `okfoo memory queue\|check\|review` | Temporal-memory review and duplicate detection. |
@@ -245,6 +247,9 @@ The bundle is regenerated from the tracked source tree; internal state
 - [Documentation site](https://nachoverdon.github.io/okfoo/) — rendered HTML
   version of these guides.
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
+- [`docs/API.md`](docs/API.md) — stable library surface.
+- [`docs/DEPRECATION.md`](docs/DEPRECATION.md) — deprecation windows and mechanics.
+- [`docs/UPGRADING.md`](docs/UPGRADING.md) — supported upgrade path and 1.0 notes.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/SCALING.md`](docs/SCALING.md) — measured scale envelope and decisions.

@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T13:28:27+00:00'
 sources:
 - id: source
   resource: /src/okfoo/capture.py
   title: src/okfoo/capture.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 15771aba5b03370e23d42f9bb3c24667201fa5f63f656884601983c9b63cb725
+  last_modified: '2026-12-10T13:28:27+00:00'
+x-okfoo-source-hash: ca05bb5ecc698717d0cafa45c16d532539944beb2a60906c4a9db2fb71a1dc1c
 okf_id: okf_e245df260613bffce1296d7908be5260
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `src/okfoo/capture.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/capture.py` |
-| Bytes | 9982 |
+| Bytes | 10006 |
 | Lines | 336 |
 
 ## Symbols
@@ -223,7 +223,7 @@ def _validate_tags(tags: list[str] | tuple[str, ...]) -> tuple[str, ...]:
 def slugify(value: str, *, fallback: str = "capture") -> str:
     """Turn arbitrary text into a safe lowercase slug."""
     slug = _SLUG_RE.sub("-", value.lower()).strip("-")
-    return (slug or fallback)[:64]
+    return (slug or fallback)[:64].strip("-") or "capture"
 
 
 class _IdempotencyStore:

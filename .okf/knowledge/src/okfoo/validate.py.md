@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:43:56+00:00'
 sources:
 - id: source
   resource: /src/okfoo/validate.py
   title: src/okfoo/validate.py
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: dcc22de35b45f7ce8db36ea05bc666cfcbaa60232c550f9707f9afb3eed460bf
+  last_modified: '2026-12-10T13:43:56+00:00'
+x-okfoo-source-hash: a69a70e3ba2f31c8005cb8cde343f4ad1ec5c77900f80b52eebd10b2d7ad526e
 okf_id: okf_cc4cf70de7ca785f4674cb85428a88d5
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `src/okfoo/validate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/validate.py` |
-| Bytes | 56558 |
+| Bytes | 56564 |
 | Lines | 1697 |
 
 ## Symbols

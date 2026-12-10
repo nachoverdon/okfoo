@@ -38,6 +38,14 @@ def test_status_vocabulary_violation_is_profile_error(bundle: Path) -> None:
     assert any(e.tier == "profile" for e in errors)
 
 
+def test_diagnostic_paths_use_posix(bundle: Path) -> None:
+    nested = bundle / "nested"
+    nested.mkdir()
+    (nested / "bad.md").write_text("---\ntitle: Bad\n---\n\nbody\n", encoding="utf-8")
+    errors, _ = run_validate(bundle / "okf-base.yaml", [bundle])
+    assert any(error.file == "nested/bad.md" for error in errors)
+
+
 def test_dot_paths_skipped_on_v03(bundle: Path) -> None:
     dot = bundle / ".drafts"
     dot.mkdir()

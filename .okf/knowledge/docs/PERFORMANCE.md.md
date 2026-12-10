@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:30:59+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /docs/PERFORMANCE.md
   title: docs/PERFORMANCE.md
-  last_modified: '2026-12-10T10:30:59+00:00'
-x-okfoo-source-hash: 32657dcb7f64957d8d0bcd2e29cb4b4fa057f6548c0362f77bbf2d93ee829edf
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: 34533d638d096f132d9289825965085382e69f6b970987e28c8d549ad941ab9f
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/PERFORMANCE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/PERFORMANCE.md` |
-| Bytes | 6028 |
-| Lines | 139 |
+| Bytes | 6647 |
+| Lines | 156 |
 
 ## Content
 
@@ -112,6 +112,19 @@ K=5):
 The weekly `Semantic` workflow runs `okfoo vector index --embedder onnx` and
 gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
 
+## Performance budget
+
+`benchmarks/budgets.json` records generous regression ceilings for the
+self-bundle. CI runs:
+
+```bash
+okfoo bench --runs 1 --budget benchmarks/budgets.json
+```
+
+The gate is intentionally coarse: it catches order-of-magnitude regressions
+without failing on shared-runner noise. Raise a budget only with a measurement
+in the pull request.
+
 ## Observations
 
 1. **Rendering dominates `sync`.** The cost is per-file work: reading, symbol
@@ -135,6 +148,10 @@ gates semantic+hybrid metrics. Lexical-only CI remains the fast gate.
   `--no-cache` only when debugging cache invalidation.
 - **Repeated search:** the BM25 cache is enabled by default; `--no-cache`
   bypasses it.
+- **Large code files:** `okfoo sync --api-concepts` adds one concept per
+  public symbol above `--api-min-lines` (default 400). It is opt-in because the
+  extra granularity increases both render time and bundle size; tune
+  `--api-max-per-file` to bound it.
 - **Semantic search:** `vector index --incremental` reuses unchanged vectors.
   `--embedder hash` is offline and deterministic; `minilm` needs the
   `[semantic]` extra.

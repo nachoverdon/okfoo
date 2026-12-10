@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:22:05+00:00'
 sources:
 - id: source
   resource: /src/okfoo/manifest.py
   title: src/okfoo/manifest.py
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 6adba0bf7fab253e03db88cb0f2c41cdb60922d19d93774be1c900be8bb58cc0
+  last_modified: '2026-12-10T13:22:05+00:00'
+x-okfoo-source-hash: 2839f6f8ee38b9c67d4bc5652f0a18b44fea57e2e105d3651403e2e5abf94867
 okf_id: okf_0c7e264f23866fc1f562abcb55a91de2
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/manifest.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/manifest.py` |
-| Bytes | 15683 |
-| Lines | 493 |
+| Bytes | 15892 |
+| Lines | 507 |
 
 ## Symbols
 
@@ -708,4 +708,11 @@ def load_manifest(path: Path) -> Manifest:
         profile=profile,
         hygiene=hygiene,
     )
+
+
+__all__ = [
+    "BaseConfig",
+    "HygieneConfig",
+    "Manifest",
+    "ManifestError",
 ```
