@@ -539,6 +539,37 @@ def test_prune_orphans_only_touches_generated(tmp_path: Path) -> None:
     assert authored.exists()
 
 
+def test_prune_orphans_keeps_api_concepts_with_live_source(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    api = bundle / "api.md"
+    api.write_text(
+        "---\ntype: API\nresource: /app.py#retry\n"
+        "generated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
+        encoding="utf-8",
+    )
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert removed == []
+    assert api.exists()
+
+
+def test_prune_orphans_removes_api_concepts_with_missing_source(
+    tmp_path: Path,
+) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    api = bundle / "api.md"
+    api.write_text(
+        "---\ntype: API\nresource: /gone.py#retry\n"
+        "generated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
+        encoding="utf-8",
+    )
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert removed == [api]
+    assert not api.exists()
+
+
 def test_git_hook_install_uninstall(tmp_path: Path) -> None:
     _init_repo(tmp_path)
     hook = install_hook(tmp_path)

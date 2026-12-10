@@ -1274,7 +1274,10 @@ def prune_orphans(
         raw = concept.frontmatter.get("resource")
         if not isinstance(raw, str):
             continue
-        source = root / raw.lstrip("/")
+        # Per-symbol API concepts point at `/path#symbol`; the fragment is not
+        # part of the filesystem path.
+        source_path = raw.split("#", 1)[0]
+        source = root / source_path.lstrip("/")
         if source.exists():
             continue
         if not dry_run:
