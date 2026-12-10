@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "okfoo-adoc"
+version = "0.1.0"
+description = "Example okfoo plugin: AsciiDoc importer and a tiny embedder."
+requires-python = ">=3.12"
+dependencies = ["okfoo"]
+
+[project.entry-points."okfoo.plugins"]
+adoc = "okfoo_adoc:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/okfoo_adoc"]

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:37:07+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T10:37:07+00:00'
-x-okfoo-source-hash: c4fe51f3aefae5a64a10a259d3212d3f05b7034a127771aa352f8dbb9a6ded9e
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: 0494ae434cad6121084d92a9f9c6f6a9575270483b7475519d1a27e9b77fd766
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10012 |
-| Lines | 248 |
+| Bytes | 10091 |
+| Lines | 249 |
 
 ## Content
 
@@ -267,6 +267,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — Stage 4/5/6 plan and client matrix.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
+- [`docs/PLUGINS.md`](docs/PLUGINS.md) — importers, embedders and MCP tools.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
 

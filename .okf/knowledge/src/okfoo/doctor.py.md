@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /src/okfoo/doctor.py
   title: src/okfoo/doctor.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: e585e016aaa47a6a7830577310985bac2600b6a5d4660774a8eec88baf8c7024
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: 9ec7ec538500f9b610f4628a6712ae1b322454f11b01f429b7cf2fb5917b42de
 okf_id: okf_88c8c47c18967af329defcc4259fd764
 ---
 
@@ -29,17 +29,17 @@ Auto-generated concept for `src/okfoo/doctor.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/doctor.py` |
-| Bytes | 5210 |
-| Lines | 167 |
+| Bytes | 5671 |
+| Lines | 182 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Check` | 27 |
-| method | `Check.failed` | 35 |
-| function | `run_checks` | 41 |
-| function | `exit_code` | 162 |
+| class | `Check` | 28 |
+| method | `Check.failed` | 36 |
+| function | `run_checks` | 42 |
+| function | `exit_code` | 177 |
 
 ## API Documentation
 
@@ -101,6 +101,7 @@ from beartype import beartype
 from okfoo.generate import git_root
 from okfoo.manifest import ManifestError, load_manifest
 from okfoo.parser import load_bundle
+from okfoo.plugins import get_registry
 from okfoo.validate import run_validate
 from okfoo.vector import VectorIndexError
 from okfoo.vector import status as vector_status
@@ -186,6 +187,20 @@ def run_checks(
             checks.append(Check("bundle", "ok", f"{len(concepts)} concepts"))
         else:
             checks.append(Check("bundle", "warn", "no concepts yet (run 'okfoo sync')"))
+
+    registry = get_registry()
+    if registry.errors:
+        checks.append(Check("plugins", "warn", "; ".join(registry.errors)))
+    else:
+        checks.append(
+            Check(
+                "plugins",
+                "ok",
+                f"{len(registry.importers)} importers, "
+                f"{len(registry.embedders)} embedders, "
+                f"{len(registry.tools)} MCP tools",
+            )
+        )
 
     if manifest_obj is not None:
         try:

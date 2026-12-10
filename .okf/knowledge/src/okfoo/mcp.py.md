@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:08+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /src/okfoo/mcp.py
   title: src/okfoo/mcp.py
-  last_modified: '2026-12-10T08:14:08+00:00'
-x-okfoo-source-hash: e9c74143b79b8cb8655b3fae56f54954f0a4b68405a4ff0eb84c7a90a20978f2
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: 005a8d0fb4f1c4fb05b46512bdd70fd0a2e84d92fa9736f48a938f8a324b1f41
 okf_id: okf_31e741b0ec46b1b710b57f12c9c5c94f
 ---
 
@@ -29,32 +29,34 @@ Auto-generated concept for `src/okfoo/mcp.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/mcp.py` |
-| Bytes | 26482 |
-| Lines | 814 |
+| Bytes | 27230 |
+| Lines | 838 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ServerState` | 66 |
-| class | `Tool` | 93 |
-| class | `Prompt` | 102 |
-| function | `_json_ready` | 227 |
-| function | `_tool_status` | 238 |
-| function | `_tool_search` | 248 |
-| function | `_tool_context` | 275 |
-| function | `_tool_manifest` | 297 |
-| function | `_tool_validate` | 324 |
-| function | `_tool_note` | 342 |
-| function | `_tool_feedback` | 360 |
-| function | `_tool_log` | 378 |
-| function | `_skill_resource` | 405 |
-| function | `_skill_descriptor` | 415 |
-| function | `_modern_result` | 431 |
-| function | `_has_modern_meta` | 449 |
-| function | `_has_skills_capability` | 454 |
-| function | `handle_request` | 463 |
-| function | `serve` | 764 |
+| class | `ServerState` | 69 |
+| class | `Tool` | 96 |
+| class | `Prompt` | 105 |
+| function | `_json_ready` | 230 |
+| function | `_tool_status` | 241 |
+| function | `_tool_search` | 251 |
+| function | `_tool_context` | 278 |
+| function | `_tool_manifest` | 300 |
+| function | `_tool_validate` | 327 |
+| function | `_tool_note` | 345 |
+| function | `_tool_feedback` | 363 |
+| function | `_tool_log` | 381 |
+| function | `_tool_definitions` | 408 |
+| function | `_tool_handlers` | 421 |
+| function | `_skill_resource` | 429 |
+| function | `_skill_descriptor` | 439 |
+| function | `_modern_result` | 455 |
+| function | `_has_modern_meta` | 473 |
+| function | `_has_skills_capability` | 478 |
+| function | `handle_request` | 487 |
+| function | `serve` | 788 |
 
 ## API Documentation
 
@@ -157,6 +159,7 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo.capture import append_log, capture_feedback, capture_note
 from okfoo.parser import load_bundle
+from okfoo.plugins import get_registry
 from okfoo.search import search as search_concepts
 from okfoo.validate import run_validate
 
@@ -173,6 +176,8 @@ MISSING_CLIENT_CAPABILITY_CODE = -32021
 MODERN_ONLY_METHODS: frozenset[str] = frozenset(
     {"server/discover", "skills/list", "skills/get"}
 )
+#: Built-in modern tools; plugin tools are added dynamically by
+#: :func:`_tool_definitions`.
 MODERN_TOOL_NAMES: frozenset[str] = frozenset(
     {
         "okfoo_context",
@@ -527,6 +532,27 @@ _HANDLERS: dict[str, Callable[[Path, dict[str, Any]], dict[str, Any]]] = {
 
 
 @beartype
+def _tool_definitions() -> tuple[Tool, ...]:
+    plugin_tools = tuple(
+        Tool(
+            name=tool.name,
+            description=tool.description,
+            input_schema=tool.input_schema,
+        )
+        for tool in get_registry().tools.values()
+    )
+    return TOOLS + plugin_tools
+
+
+@beartype
+def _tool_handlers() -> dict[str, Callable[[Path, dict[str, Any]], dict[str, Any]]]:
+    handlers = dict(_HANDLERS)
+    for name, tool in get_registry().tools.items():
+        handlers[name] = tool.handler
+    return handlers
+
+
+@beartype
 def _skill_resource() -> dict[str, Any]:
     return {
         "uri": SKILL_URI,
@@ -599,28 +625,4 @@ def handle_request(
         state: Optional process-lifetime era state. When omitted, each request
             is handled independently (legacy unless modern ``_meta`` is
             present), which keeps direct library calls convenient. ``serve``
-            passes a shared state and enforces strict era selection.
-
-    Returns:
-        A JSON-RPC response, or None for notifications.
-    """
-    provided_state = state is not None
-    if state is None:
-        state = ServerState()
-    method = request.get("method")
-    method_name = str(method)
-    request_id = request.get("id")
-    params = request.get("params") or {}
-    if not isinstance(params, dict):
-        params = {}
-
-    if request_id is None and method_name.startswith("notifications/"):
-        return None
-
-    def ok(result: Any) -> dict[str, Any]:
-        return {"jsonrpc": "2.0", "id": request_id, "result": _json_ready(result)}
-
-    def error(code: int, message: str) -> dict[str, Any]:
-        return {
-            "jsonrpc": "2.0",
 ```

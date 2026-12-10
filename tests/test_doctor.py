@@ -47,3 +47,17 @@ def test_doctor_warns_on_older_okf_version(bundle: Path) -> None:
     checks = run_checks(bundle, manifest=manifest, bundle=bundle)
     version = next(check for check in checks if check.name == "okf-version")
     assert version.status == "warn"
+
+
+def test_doctor_reports_plugin_errors(bundle: Path, monkeypatch) -> None:
+    class Registry:
+        errors = ["broken: boom"]
+        importers: dict = {}
+        embedders: dict = {}
+        tools: dict = {}
+
+    monkeypatch.setattr("okfoo.doctor.get_registry", lambda: Registry())
+    checks = run_checks(bundle, manifest=bundle / "okf-base.yaml", bundle=bundle)
+    plugins = next(check for check in checks if check.name == "plugins")
+    assert plugins.status == "warn"
+    assert "boom" in plugins.detail

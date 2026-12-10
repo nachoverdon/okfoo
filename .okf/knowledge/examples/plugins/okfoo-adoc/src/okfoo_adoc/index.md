@@ -1,0 +1,1 @@
+- [__init__.py](__init__.py.md) — Source file examples/plugins/okfoo-adoc/src/okfoo_adoc/__init__.py (python).

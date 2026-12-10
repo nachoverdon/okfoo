@@ -1,0 +1,3 @@
+- [src/](src/index.md)
+- [pyproject.toml](pyproject.toml.md) — Configuration file examples/plugins/okfoo-adoc/pyproject.toml (toml).
+- [README.md](README.md.md) — Document file examples/plugins/okfoo-adoc/README.md (markdown).

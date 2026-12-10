@@ -2,6 +2,7 @@
 - [CLI.md](CLI.md.md) — Document file docs/CLI.md (markdown).
 - [index.md](index.md.md) — Document file docs/index.md (markdown).
 - [PERFORMANCE.md](PERFORMANCE.md.md) — Document file docs/PERFORMANCE.md (markdown).
+- [PLUGINS.md](PLUGINS.md.md) — Document file docs/PLUGINS.md (markdown).
 - [PORTING.md](PORTING.md.md) — Document file docs/PORTING.md (markdown).
 - [RELEASING.md](RELEASING.md.md) — Document file docs/RELEASING.md (markdown).
 - [ROADMAP.md](ROADMAP.md.md) — Document file docs/ROADMAP.md (markdown).

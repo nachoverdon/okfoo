@@ -18,6 +18,7 @@
 - [test_mcp_write.py](test_mcp_write.py.md) — Source file tests/test_mcp_write.py (python).
 - [test_memory.py](test_memory.py.md) — Source file tests/test_memory.py (python).
 - [test_parser.py](test_parser.py.md) — Source file tests/test_parser.py (python).
+- [test_plugins.py](test_plugins.py.md) — Source file tests/test_plugins.py (python).
 - [test_search.py](test_search.py.md) — Source file tests/test_search.py (python).
 - [test_spec.py](test_spec.py.md) — Source file tests/test_spec.py (python).
 - [test_tool.py](test_tool.py.md) — Source file tests/test_tool.py (python).

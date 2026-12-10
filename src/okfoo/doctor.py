@@ -16,6 +16,7 @@ from beartype import beartype
 from okfoo.generate import git_root
 from okfoo.manifest import ManifestError, load_manifest
 from okfoo.parser import load_bundle
+from okfoo.plugins import get_registry
 from okfoo.validate import run_validate
 from okfoo.vector import VectorIndexError
 from okfoo.vector import status as vector_status
@@ -101,6 +102,20 @@ def run_checks(
             checks.append(Check("bundle", "ok", f"{len(concepts)} concepts"))
         else:
             checks.append(Check("bundle", "warn", "no concepts yet (run 'okfoo sync')"))
+
+    registry = get_registry()
+    if registry.errors:
+        checks.append(Check("plugins", "warn", "; ".join(registry.errors)))
+    else:
+        checks.append(
+            Check(
+                "plugins",
+                "ok",
+                f"{len(registry.importers)} importers, "
+                f"{len(registry.embedders)} embedders, "
+                f"{len(registry.tools)} MCP tools",
+            )
+        )
 
     if manifest_obj is not None:
         try:

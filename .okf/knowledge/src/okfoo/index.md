@@ -19,6 +19,7 @@
 - [mcp.py](mcp.py.md) — Source file src/okfoo/mcp.py (python).
 - [memory.py](memory.py.md) — Source file src/okfoo/memory.py (python).
 - [parser.py](parser.py.md) — Source file src/okfoo/parser.py (python).
+- [plugins.py](plugins.py.md) — Source file src/okfoo/plugins.py (python).
 - [py.typed](py.typed.md) — File file src/okfoo/py.typed (unknown).
 - [scanner.py](scanner.py.md) — Source file src/okfoo/scanner.py (python).
 - [search.py](search.py.md) — Source file src/okfoo/search.py (python).

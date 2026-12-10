@@ -32,6 +32,7 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo.capture import append_log, capture_feedback, capture_note
 from okfoo.parser import load_bundle
+from okfoo.plugins import get_registry
 from okfoo.search import search as search_concepts
 from okfoo.validate import run_validate
 
@@ -48,6 +49,8 @@ MISSING_CLIENT_CAPABILITY_CODE = -32021
 MODERN_ONLY_METHODS: frozenset[str] = frozenset(
     {"server/discover", "skills/list", "skills/get"}
 )
+#: Built-in modern tools; plugin tools are added dynamically by
+#: :func:`_tool_definitions`.
 MODERN_TOOL_NAMES: frozenset[str] = frozenset(
     {
         "okfoo_context",
@@ -402,6 +405,27 @@ _HANDLERS: dict[str, Callable[[Path, dict[str, Any]], dict[str, Any]]] = {
 
 
 @beartype
+def _tool_definitions() -> tuple[Tool, ...]:
+    plugin_tools = tuple(
+        Tool(
+            name=tool.name,
+            description=tool.description,
+            input_schema=tool.input_schema,
+        )
+        for tool in get_registry().tools.values()
+    )
+    return TOOLS + plugin_tools
+
+
+@beartype
+def _tool_handlers() -> dict[str, Callable[[Path, dict[str, Any]], dict[str, Any]]]:
+    handlers = dict(_HANDLERS)
+    for name, tool in get_registry().tools.items():
+        handlers[name] = tool.handler
+    return handlers
+
+
+@beartype
 def _skill_resource() -> dict[str, Any]:
     return {
         "uri": SKILL_URI,
@@ -510,7 +534,7 @@ def handle_request(
         }
 
     def call_tool(tool_name: Any, arguments: Any) -> tuple[list[dict[str, Any]], bool]:
-        handler = _HANDLERS.get(str(tool_name))
+        handler = _tool_handlers().get(str(tool_name))
         if handler is None:
             return [{"type": "text", "text": f"unknown tool: {tool_name}"}], True
         try:
@@ -590,7 +614,7 @@ def handle_request(
                 )
             )
         if method_name == "tools/list":
-            tools = sorted(TOOLS, key=lambda tool: tool.name)
+            tools = sorted(_tool_definitions(), key=lambda tool: tool.name)
             return ok(
                 _modern_result(
                     {
@@ -608,7 +632,7 @@ def handle_request(
             )
         if method_name == "tools/call":
             tool_name = params.get("name")
-            if str(tool_name) not in MODERN_TOOL_NAMES:
+            if str(tool_name) not in {tool.name for tool in _tool_definitions()}:
                 return error(
                     -32601,
                     f"tool {tool_name} is not available in modern era",
@@ -745,13 +769,13 @@ def handle_request(
                         "description": tool.description,
                         "inputSchema": tool.input_schema,
                     }
-                    for tool in TOOLS
+                    for tool in _tool_definitions()
                 ]
             }
         )
     if method_name == "tools/call":
         tool_name = params.get("name")
-        if str(tool_name) not in _HANDLERS:
+        if str(tool_name) not in _tool_handlers():
             return error(-32602, f"unknown tool: {tool_name}")
         content, is_error = call_tool(tool_name, params.get("arguments") or {})
         if is_error:

@@ -37,6 +37,7 @@ nav:
   - Roadmap: ROADMAP.md
   - Releasing: RELEASING.md
   - Porting: PORTING.md
+  - Plugins: PLUGINS.md
 
 markdown_extensions:
   - admonition

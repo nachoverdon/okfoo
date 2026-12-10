@@ -29,6 +29,9 @@ semantic versioning.
   provenance.
 - **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
   measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
+- **Plugin API** — `okfoo.plugins` entry points for importers, embedders and
+  MCP tools, with isolated failures reported by `doctor` and an example
+  AsciiDoc plugin.
 
 ### Fixed
 

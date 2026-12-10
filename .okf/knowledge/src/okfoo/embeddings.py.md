@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:21:25+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /src/okfoo/embeddings.py
   title: src/okfoo/embeddings.py
-  last_modified: '2026-12-10T10:21:25+00:00'
-x-okfoo-source-hash: ba3e9cff91ac7bed7b684101ef0d150f42ec2f051033f09e88eb57bec5116343
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: 3ae2148ecf0632755babe2dcc59a8592b84d7ee34ff5ff3f3015400e61d7f654
 okf_id: okf_fa06408f0fa312564a40f1930d4c6541
 ---
 
@@ -29,42 +29,42 @@ Auto-generated concept for `src/okfoo/embeddings.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/embeddings.py` |
-| Bytes | 10123 |
-| Lines | 310 |
+| Bytes | 10276 |
+| Lines | 314 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Embedder` | 40 |
-| method | `Embedder.name` | 44 |
-| method | `Embedder.dimension` | 49 |
-| method | `Embedder.embed_query` | 53 |
-| method | `Embedder.embed_documents` | 57 |
-| function | `_normalize` | 63 |
-| class | `HashingEmbedder` | 71 |
-| method | `HashingEmbedder.__init__` | 79 |
-| method | `HashingEmbedder.name` | 86 |
-| method | `HashingEmbedder.dimension` | 90 |
-| method | `HashingEmbedder._embed` | 94 |
-| method | `HashingEmbedder.embed_query` | 106 |
-| method | `HashingEmbedder.embed_documents` | 109 |
-| class | `SentenceTransformerEmbedder` | 113 |
-| method | `SentenceTransformerEmbedder.__init__` | 116 |
-| method | `SentenceTransformerEmbedder.name` | 130 |
-| method | `SentenceTransformerEmbedder.dimension` | 134 |
-| method | `SentenceTransformerEmbedder.embed_query` | 137 |
-| method | `SentenceTransformerEmbedder.embed_documents` | 141 |
-| class | `OnnxMiniLmEmbedder` | 146 |
-| method | `OnnxMiniLmEmbedder.__init__` | 155 |
-| method | `OnnxMiniLmEmbedder.name` | 171 |
-| method | `OnnxMiniLmEmbedder.dimension` | 175 |
-| method | `OnnxMiniLmEmbedder._download` | 179 |
-| method | `OnnxMiniLmEmbedder._ensure_loaded` | 190 |
-| method | `OnnxMiniLmEmbedder._embed` | 222 |
-| method | `OnnxMiniLmEmbedder.embed_query` | 254 |
-| method | `OnnxMiniLmEmbedder.embed_documents` | 257 |
-| function | `get_embedder` | 262 |
+| class | `Embedder` | 41 |
+| method | `Embedder.name` | 45 |
+| method | `Embedder.dimension` | 50 |
+| method | `Embedder.embed_query` | 54 |
+| method | `Embedder.embed_documents` | 58 |
+| function | `_normalize` | 64 |
+| class | `HashingEmbedder` | 72 |
+| method | `HashingEmbedder.__init__` | 80 |
+| method | `HashingEmbedder.name` | 87 |
+| method | `HashingEmbedder.dimension` | 91 |
+| method | `HashingEmbedder._embed` | 95 |
+| method | `HashingEmbedder.embed_query` | 107 |
+| method | `HashingEmbedder.embed_documents` | 110 |
+| class | `SentenceTransformerEmbedder` | 114 |
+| method | `SentenceTransformerEmbedder.__init__` | 117 |
+| method | `SentenceTransformerEmbedder.name` | 131 |
+| method | `SentenceTransformerEmbedder.dimension` | 135 |
+| method | `SentenceTransformerEmbedder.embed_query` | 138 |
+| method | `SentenceTransformerEmbedder.embed_documents` | 142 |
+| class | `OnnxMiniLmEmbedder` | 147 |
+| method | `OnnxMiniLmEmbedder.__init__` | 156 |
+| method | `OnnxMiniLmEmbedder.name` | 172 |
+| method | `OnnxMiniLmEmbedder.dimension` | 176 |
+| method | `OnnxMiniLmEmbedder._download` | 180 |
+| method | `OnnxMiniLmEmbedder._ensure_loaded` | 191 |
+| method | `OnnxMiniLmEmbedder._embed` | 223 |
+| method | `OnnxMiniLmEmbedder.embed_query` | 255 |
+| method | `OnnxMiniLmEmbedder.embed_documents` | 258 |
+| function | `get_embedder` | 263 |
 
 ## API Documentation
 
@@ -170,6 +170,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from beartype import beartype
 
+from okfoo.plugins import get_registry
 from okfoo.search import tokenize
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -429,6 +430,9 @@ def get_embedder(kind: str = "auto", *, model_name: str = DEFAULT_MODEL) -> Embe
     if kind == "minilm":
         return SentenceTransformerEmbedder(model_name)
     if kind != "auto":
+        factory = get_registry().embedders.get(kind)
+        if factory is not None:
+            return factory()
         raise ValueError(f"unknown embedder {kind!r}")
     try:
         import numpy  # noqa: F401

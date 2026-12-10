@@ -22,6 +22,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from beartype import beartype
 
+from okfoo.plugins import get_registry
 from okfoo.search import tokenize
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -281,6 +282,9 @@ def get_embedder(kind: str = "auto", *, model_name: str = DEFAULT_MODEL) -> Embe
     if kind == "minilm":
         return SentenceTransformerEmbedder(model_name)
     if kind != "auto":
+        factory = get_registry().embedders.get(kind)
+        if factory is not None:
+            return factory()
         raise ValueError(f"unknown embedder {kind!r}")
     try:
         import numpy  # noqa: F401

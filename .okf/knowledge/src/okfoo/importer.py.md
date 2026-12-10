@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:37:07+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /src/okfoo/importer.py
   title: src/okfoo/importer.py
-  last_modified: '2026-12-10T10:37:07+00:00'
-x-okfoo-source-hash: ae55e9cb8eff2fc69484bd2291f80d3cb993cb1acd78981dedbe4bd155bf504b
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: cc2732317e07131f0b48369ddaa841b8fa70c84cd866a772175989ce7e319232
 okf_id: okf_9340cbf860cfa0cf32dea3a2f53b9b6f
 ---
 
@@ -29,49 +29,49 @@ Auto-generated concept for `src/okfoo/importer.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/importer.py` |
-| Bytes | 29522 |
-| Lines | 888 |
+| Bytes | 29761 |
+| Lines | 894 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ImportError_` | 80 |
-| class | `ImportResult` | 85 |
-| class | `_HTMLTextExtractor` | 99 |
-| method | `_HTMLTextExtractor.__init__` | 104 |
-| method | `_HTMLTextExtractor.handle_starttag` | 109 |
-| method | `_HTMLTextExtractor.handle_endtag` | 115 |
-| method | `_HTMLTextExtractor.handle_data` | 121 |
-| method | `_HTMLTextExtractor.text` | 125 |
-| function | `_convert_markdown` | 131 |
-| function | `_convert_text` | 144 |
-| function | `_convert_csv` | 150 |
-| function | `_escape_cell` | 169 |
-| function | `_convert_html` | 174 |
-| function | `_convert_pdf` | 195 |
-| function | `_convert_docx` | 211 |
-| function | `_convert_xlsx` | 225 |
-| function | `_convert_pptx` | 250 |
-| function | `_html_string_to_markdown` | 268 |
-| function | `_convert_epub` | 279 |
-| function | `_convert_ipynb` | 364 |
-| function | `_convert_ebook` | 412 |
-| function | `convert` | 466 |
-| function | `_first_heading` | 492 |
-| function | `chunk_markdown` | 501 |
-| class | `_SafeRedirectHandler` | 549 |
-| method | `_SafeRedirectHandler.__init__` | 550 |
-| method | `_SafeRedirectHandler.redirect_request` | 554 |
-| function | `validate_url` | 563 |
-| function | `_extension_for_content_type` | 608 |
-| function | `_filename_from_headers` | 619 |
-| function | `_fetch_url` | 633 |
-| function | `_target_for` | 680 |
-| function | `_render_document` | 691 |
-| function | `import_document` | 720 |
-| function | `import_documents` | 812 |
-| function | `import_url` | 842 |
+| class | `ImportError_` | 82 |
+| class | `ImportResult` | 87 |
+| class | `_HTMLTextExtractor` | 101 |
+| method | `_HTMLTextExtractor.__init__` | 106 |
+| method | `_HTMLTextExtractor.handle_starttag` | 111 |
+| method | `_HTMLTextExtractor.handle_endtag` | 117 |
+| method | `_HTMLTextExtractor.handle_data` | 123 |
+| method | `_HTMLTextExtractor.text` | 127 |
+| function | `_convert_markdown` | 133 |
+| function | `_convert_text` | 146 |
+| function | `_convert_csv` | 152 |
+| function | `_escape_cell` | 171 |
+| function | `_convert_html` | 176 |
+| function | `_convert_pdf` | 197 |
+| function | `_convert_docx` | 213 |
+| function | `_convert_xlsx` | 227 |
+| function | `_convert_pptx` | 252 |
+| function | `_html_string_to_markdown` | 270 |
+| function | `_convert_epub` | 281 |
+| function | `_convert_ipynb` | 366 |
+| function | `_convert_ebook` | 414 |
+| function | `convert` | 468 |
+| function | `_first_heading` | 498 |
+| function | `chunk_markdown` | 507 |
+| class | `_SafeRedirectHandler` | 555 |
+| method | `_SafeRedirectHandler.__init__` | 556 |
+| method | `_SafeRedirectHandler.redirect_request` | 560 |
+| function | `validate_url` | 569 |
+| function | `_extension_for_content_type` | 614 |
+| function | `_filename_from_headers` | 625 |
+| function | `_fetch_url` | 639 |
+| function | `_target_for` | 686 |
+| function | `_render_document` | 697 |
+| function | `import_document` | 726 |
+| function | `import_documents` | 818 |
+| function | `import_url` | 848 |
 
 ## API Documentation
 
@@ -233,6 +233,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -243,6 +244,7 @@ from urllib.parse import unquote, urlparse
 from beartype import beartype
 
 from okfoo.parser import new_concept, serialize_concept
+from okfoo.plugins import get_registry
 
 IMPORTER_ACTOR = "okfoo/importer"
 SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
@@ -684,7 +686,11 @@ def convert(path: Path) -> tuple[str, str, list[str]]:
         ImportError_: If the format is unsupported or an optional dependency
             is missing.
     """
-    converter = _CONVERTERS.get(path.suffix.lower())
+    converter: Callable[[Path], tuple[str, str, list[str]]] | None = _CONVERTERS.get(
+        path.suffix.lower()
+    )
+    if converter is None:
+        converter = get_registry().importers.get(path.suffix.lower())
     if converter is None:
         supported = ", ".join(sorted(SUPPORTED_EXTENSIONS))
         raise ImportError_(f"{path}: unsupported format (supported: {supported})")
@@ -700,10 +706,4 @@ def convert(path: Path) -> tuple[str, str, list[str]]:
 def _first_heading(content: str) -> str | None:
     for line in content.splitlines():
         match = re.match(r"^#{1,6}\s+(.*\S)\s*$", line)
-        if match:
-            return match.group(1)
-    return None
-
-
-@beartype
 ```

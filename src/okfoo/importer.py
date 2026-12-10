@@ -25,6 +25,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -35,6 +36,7 @@ from urllib.parse import unquote, urlparse
 from beartype import beartype
 
 from okfoo.parser import new_concept, serialize_concept
+from okfoo.plugins import get_registry
 
 IMPORTER_ACTOR = "okfoo/importer"
 SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
@@ -476,7 +478,11 @@ def convert(path: Path) -> tuple[str, str, list[str]]:
         ImportError_: If the format is unsupported or an optional dependency
             is missing.
     """
-    converter = _CONVERTERS.get(path.suffix.lower())
+    converter: Callable[[Path], tuple[str, str, list[str]]] | None = _CONVERTERS.get(
+        path.suffix.lower()
+    )
+    if converter is None:
+        converter = get_registry().importers.get(path.suffix.lower())
     if converter is None:
         supported = ", ".join(sorted(SUPPORTED_EXTENSIONS))
         raise ImportError_(f"{path}: unsupported format (supported: {supported})")

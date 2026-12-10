@@ -5,6 +5,7 @@ description: Knowledge generated from the repository by okfoo.
 ---
 
 - [docs/](docs/index.md)
+- [examples/](examples/index.md)
 - [LICENSES/](LICENSES/index.md)
 - [scripts/](scripts/index.md)
 - [src/](src/index.md)

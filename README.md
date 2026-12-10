@@ -9,22 +9,6 @@
 **An OKF v0.3 knowledge base for Python: generate it from Git, validate it
 deterministically, and search it — locally.**
 
-`okfoo` merges two upstream projects for the latest **Open Knowledge Format
-(OKF) v0.3**:
-
-- [`superops-team/okf`](https://github.com/superops-team/okf) — generation,
-  document import, hybrid search, MCP, identity and temporal memory.
-- [`okflint`](https://github.com/bramtenhove/okflint/tree/feat/okf-0.3)
-  (fork of [`mattdav/okflint`](https://github.com/mattdav/okflint)) — the
-  v0.3 validator, audit and `index.md` generator.
-
-The validator core is reused from okflint (MIT, credited in
-[`ATTRIBUTION.md`](ATTRIBUTION.md)); the generator/search side is a Python port
-of okf's Go implementation.
-
-> The detailed porting decision (why Python rather than Go) is recorded in
-> [`docs/PORTING.md`](docs/PORTING.md).
-
 ---
 
 ## Install
@@ -228,6 +212,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — Stage 4/5/6 plan and client matrix.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — PyPI trusted publishing and tags.
 - [`docs/PORTING.md`](docs/PORTING.md) — Python vs. Go decision and parity.
+- [`docs/PLUGINS.md`](docs/PLUGINS.md) — importers, embedders and MCP tools.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
 
@@ -246,3 +231,19 @@ semantics against okflint's original tests.
 ## License
 
 MIT. Upstream notices and lineages are in [`ATTRIBUTION.md`](ATTRIBUTION.md).
+
+`okfoo` merges two upstream projects for the latest **Open Knowledge Format
+(OKF) v0.3**:
+
+- [`superops-team/okf`](https://github.com/superops-team/okf) — generation,
+  document import, hybrid search, MCP, identity and temporal memory.
+- [`okflint`](https://github.com/bramtenhove/okflint/tree/feat/okf-0.3)
+  (fork of [`mattdav/okflint`](https://github.com/mattdav/okflint)) — the
+  v0.3 validator, audit and `index.md` generator.
+
+The validator core is reused from okflint (MIT, credited in
+[`ATTRIBUTION.md`](ATTRIBUTION.md)); the generator/search side is a Python port
+of okf's Go implementation.
+
+> The detailed porting decision (why Python rather than Go) is recorded in
+> [`docs/PORTING.md`](docs/PORTING.md).

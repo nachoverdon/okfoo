@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:37:07+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:37:07+00:00'
-x-okfoo-source-hash: 640f00576e5f89f727615390e4b6f41e8b41fbd553d6277379c1a3e3b940c4e8
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: 14537075bb0a6491ed5317a6ce6af3206563bb78c2dd017582642079e500cd28
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 7593 |
-| Lines | 155 |
+| Bytes | 7763 |
+| Lines | 158 |
 
 ## Content
 
@@ -68,6 +68,9 @@ semantic versioning.
   provenance.
 - **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
   measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
+- **Plugin API** — `okfoo.plugins` entry points for importers, embedders and
+  MCP tools, with isolated failures reported by `doctor` and an example
+  AsciiDoc plugin.
 
 ### Fixed
 

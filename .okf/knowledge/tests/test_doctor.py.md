@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T10:41:19+00:00'
 sources:
 - id: source
   resource: /tests/test_doctor.py
   title: tests/test_doctor.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 823c65f2dc1e993dd8b6e5e7a5a45aec4c0f5466ccf4e9272a3e87da880c8886
+  last_modified: '2026-12-10T10:41:19+00:00'
+x-okfoo-source-hash: 4cd10a68dfea0b2a7dcbe85a2e5343aa781edc9b47079d8250d5eb69cc6eff74
 okf_id: okf_fe6798a510b46d198e34fe2adfb85978
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_doctor.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_doctor.py` |
-| Bytes | 1757 |
-| Lines | 49 |
+| Bytes | 2271 |
+| Lines | 63 |
 
 ## Symbols
 
@@ -40,6 +40,7 @@ Auto-generated concept for `tests/test_doctor.py`.
 | function | `test_doctor_missing_manifest_fails` | 21 |
 | function | `test_doctor_reports_conformance_errors` | 31 |
 | function | `test_doctor_warns_on_older_okf_version` | 39 |
+| function | `test_doctor_reports_plugin_errors` | 52 |
 
 ## API Documentation
 
@@ -103,4 +104,18 @@ def test_doctor_warns_on_older_okf_version(bundle: Path) -> None:
     checks = run_checks(bundle, manifest=manifest, bundle=bundle)
     version = next(check for check in checks if check.name == "okf-version")
     assert version.status == "warn"
+
+
+def test_doctor_reports_plugin_errors(bundle: Path, monkeypatch) -> None:
+    class Registry:
+        errors = ["broken: boom"]
+        importers: dict = {}
+        embedders: dict = {}
+        tools: dict = {}
+
+    monkeypatch.setattr("okfoo.doctor.get_registry", lambda: Registry())
+    checks = run_checks(bundle, manifest=bundle / "okf-base.yaml", bundle=bundle)
+    plugins = next(check for check in checks if check.name == "plugins")
+    assert plugins.status == "warn"
+    assert "boom" in plugins.detail
 ```
