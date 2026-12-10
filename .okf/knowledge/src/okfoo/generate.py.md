@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:49:06+00:00'
+  at: '2026-12-10T14:50:57+00:00'
 sources:
 - id: source
   resource: /src/okfoo/generate.py
   title: src/okfoo/generate.py
-  last_modified: '2026-12-10T14:49:06+00:00'
-x-okfoo-source-hash: aabdb8b503dcb0a4d11d7bff1b737cd30446550b5a6a3ba8ecccbaa5622b8e51
+  last_modified: '2026-12-10T14:50:57+00:00'
+x-okfoo-source-hash: 166a1a549c3ab345caeab623d75db488708f0b951b857792d2ba2e7bc3c78d29
 okf_id: okf_ecbb7cb2b1cdc837988c3daedf003478
 ---
 
@@ -29,57 +29,57 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/generate.py` |
-| Bytes | 51807 |
-| Lines | 1576 |
+| Bytes | 52063 |
+| Lines | 1584 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_read_excerpt` | 169 |
-| class | `SourceFile` | 190 |
-| class | `GenerateReport` | 203 |
-| method | `GenerateReport.changed` | 213 |
-| function | `_git` | 224 |
-| function | `git_root` | 240 |
-| function | `git_head` | 248 |
-| function | `git_changed_files` | 254 |
-| function | `_normalize_pattern` | 283 |
-| function | `_matches_pattern` | 292 |
-| function | `_matches_any` | 315 |
-| function | `_is_excluded` | 320 |
-| function | `_is_included` | 325 |
-| function | `_include_could_match_under` | 330 |
-| function | `_git_listed_files` | 358 |
-| function | `_expand_includes` | 388 |
-| function | `_candidate_files` | 416 |
-| function | `_is_hidden` | 481 |
-| function | `classify` | 487 |
-| function | `_python_symbols` | 534 |
-| function | `extract_symbols` | 556 |
-| class | `DocComment` | 594 |
-| function | `_python_docs` | 620 |
-| function | `_go_docs` | 666 |
-| function | `_block_docs` | 700 |
-| function | `_rust_docs` | 738 |
-| function | `extract_documentation` | 772 |
-| class | `ApiSymbol` | 802 |
-| function | `_is_private_symbol` | 812 |
-| function | `extract_api_symbols` | 818 |
-| function | `_symbol_slug` | 849 |
-| function | `api_concept_path_for` | 855 |
-| function | `_symbol_snippet` | 864 |
-| function | `_fenced` | 877 |
-| function | `render_api_concept` | 885 |
-| function | `scan_files` | 960 |
-| function | `concept_path_for` | 1074 |
-| function | `render_source_concept` | 1080 |
-| function | `load_state` | 1181 |
-| function | `save_state` | 1196 |
-| function | `generate` | 1210 |
-| function | `prune_orphans` | 1451 |
-| function | `install_hook` | 1496 |
-| function | `uninstall_hook` | 1535 |
+| function | `_read_excerpt` | 170 |
+| class | `SourceFile` | 191 |
+| class | `GenerateReport` | 204 |
+| method | `GenerateReport.changed` | 214 |
+| function | `_git` | 225 |
+| function | `git_root` | 241 |
+| function | `git_head` | 249 |
+| function | `git_changed_files` | 255 |
+| function | `_normalize_pattern` | 284 |
+| function | `_matches_pattern` | 293 |
+| function | `_matches_any` | 316 |
+| function | `_is_excluded` | 321 |
+| function | `_is_included` | 326 |
+| function | `_include_could_match_under` | 331 |
+| function | `_git_listed_files` | 359 |
+| function | `_expand_includes` | 389 |
+| function | `_candidate_files` | 417 |
+| function | `_is_hidden` | 482 |
+| function | `classify` | 488 |
+| function | `_python_symbols` | 535 |
+| function | `extract_symbols` | 557 |
+| class | `DocComment` | 595 |
+| function | `_python_docs` | 621 |
+| function | `_go_docs` | 667 |
+| function | `_block_docs` | 701 |
+| function | `_rust_docs` | 739 |
+| function | `extract_documentation` | 773 |
+| class | `ApiSymbol` | 803 |
+| function | `_is_private_symbol` | 813 |
+| function | `extract_api_symbols` | 819 |
+| function | `_symbol_slug` | 850 |
+| function | `api_concept_path_for` | 856 |
+| function | `_symbol_snippet` | 865 |
+| function | `_fenced` | 878 |
+| function | `render_api_concept` | 886 |
+| function | `scan_files` | 961 |
+| function | `concept_path_for` | 1082 |
+| function | `render_source_concept` | 1088 |
+| function | `load_state` | 1189 |
+| function | `save_state` | 1204 |
+| function | `generate` | 1218 |
+| function | `prune_orphans` | 1459 |
+| function | `install_hook` | 1504 |
+| function | `uninstall_hook` | 1543 |
 
 ## API Documentation
 
@@ -530,6 +530,7 @@ DEFAULT_MAX_BYTES = 1_000_000
 DEFAULT_MAX_EXCERPT_LINES = 500
 DEFAULT_MAX_EXCERPT_CHARS = 20_000
 DOCUMENT_MAX_EXCERPT_CHARS = 200_000
+BINARY_SNIFF_BYTES = 8192
 API_CONCEPT_TYPE = "API"
 DEFAULT_API_MIN_LINES = 400
 DEFAULT_API_MAX_PER_FILE = 20
@@ -870,5 +871,4 @@ _SYMBOL_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     ),
     ".rs": (
         (re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)"), "function"),
-        (re.compile(r"^\s*(?:pub\s+)?(?:struct|enum|trait)\s+([A-Za-z_]\w*)"), "type"),
 ```

@@ -157,6 +157,7 @@ DEFAULT_MAX_BYTES = 1_000_000
 DEFAULT_MAX_EXCERPT_LINES = 500
 DEFAULT_MAX_EXCERPT_CHARS = 20_000
 DOCUMENT_MAX_EXCERPT_CHARS = 200_000
+BINARY_SNIFF_BYTES = 8192
 API_CONCEPT_TYPE = "API"
 DEFAULT_API_MIN_LINES = 400
 DEFAULT_API_MAX_PER_FILE = 20
@@ -1036,6 +1037,13 @@ def scan_files(
         except (OSError, ValueError):
             return candidate
         if not resolved.is_file() or stat.st_size > max_bytes:
+            return candidate
+        try:
+            with resolved.open("rb") as handle:
+                sample = handle.read(BINARY_SNIFF_BYTES)
+        except OSError:
+            return candidate
+        if b"\x00" in sample:
             return candidate
         concept_type, language = classify(resolved)
         try:
