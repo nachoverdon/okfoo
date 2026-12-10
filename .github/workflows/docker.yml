@@ -13,6 +13,17 @@ on:
       - ATTRIBUTION.md
       - LICENSES/**
       - src/**
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - README.md
+      - LICENSE
+      - NOTICE
+      - ATTRIBUTION.md
+      - LICENSES/**
+      - src/**
   workflow_dispatch:
 
 permissions:
@@ -21,6 +32,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
