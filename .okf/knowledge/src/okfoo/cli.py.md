@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:49:17+00:00'
+  at: '2026-12-10T14:49:06+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T13:49:17+00:00'
-x-okfoo-source-hash: 872eeb6de535be56e26743b027f4293a3f0907f092f1f55e722d6cd20d94aba8
+  last_modified: '2026-12-10T14:49:06+00:00'
+x-okfoo-source-hash: 6b9c8dd0119fa7a6978fb831c2921884ba2ccfe07a41876744fd01c8332f9fb5
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,51 +29,52 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 68586 |
-| Lines | 1873 |
+| Bytes | 71190 |
+| Lines | 1957 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_print_audit_stats` | 169 |
-| function | `_aggregate_audit_stats` | 197 |
-| function | `_write_audit_report` | 220 |
-| function | `_diff_indexes` | 232 |
-| function | `_vault_index` | 254 |
-| function | `_validate_full_vault` | 268 |
-| function | `_cmd_validate` | 325 |
-| function | `_cmd_validate_manifest` | 398 |
-| function | `_cmd_audit` | 414 |
-| function | `_index_one` | 520 |
-| function | `_cmd_index` | 541 |
-| function | `_cmd_init` | 580 |
-| function | `_cmd_sync` | 603 |
-| function | `_cmd_watch` | 632 |
-| function | `_cmd_add` | 647 |
-| function | `_cmd_prune` | 693 |
-| function | `_default_index_path` | 707 |
-| function | `_embedder_for_store` | 711 |
-| function | `_cmd_search` | 748 |
-| function | `_cmd_status` | 851 |
-| function | `_cmd_graph` | 877 |
-| function | `_dot_escape` | 913 |
-| function | `_cmd_export` | 917 |
-| function | `_cmd_bench` | 950 |
-| function | `_cmd_doctor` | 983 |
-| function | `_cmd_manifest` | 1011 |
-| function | `_cmd_context` | 1054 |
-| function | `_cmd_mcp` | 1067 |
-| function | `_cmd_identity` | 1109 |
-| function | `_cmd_memory` | 1143 |
-| function | `_cmd_capture` | 1175 |
-| function | `_cmd_hook` | 1205 |
-| function | `_cmd_vector` | 1223 |
-| function | `_cmd_eval` | 1269 |
-| function | `_cmd_agent` | 1394 |
-| function | `_cmd_dashboard` | 1424 |
-| function | `build_parser` | 1435 |
-| function | `main` | 1864 |
+| function | `_print_audit_stats` | 170 |
+| function | `_aggregate_audit_stats` | 198 |
+| function | `_write_audit_report` | 221 |
+| function | `_diff_indexes` | 233 |
+| function | `_vault_index` | 255 |
+| function | `_validate_full_vault` | 269 |
+| function | `_cmd_validate` | 326 |
+| function | `_cmd_validate_manifest` | 399 |
+| function | `_cmd_audit` | 415 |
+| function | `_index_one` | 521 |
+| function | `_cmd_index` | 542 |
+| function | `_cmd_init` | 581 |
+| function | `_manifest_sync_excludes` | 604 |
+| function | `_cmd_sync` | 622 |
+| function | `_cmd_watch` | 666 |
+| function | `_cmd_add` | 691 |
+| function | `_cmd_prune` | 737 |
+| function | `_default_index_path` | 751 |
+| function | `_embedder_for_store` | 755 |
+| function | `_cmd_search` | 792 |
+| function | `_cmd_status` | 895 |
+| function | `_cmd_graph` | 921 |
+| function | `_dot_escape` | 957 |
+| function | `_cmd_export` | 961 |
+| function | `_cmd_bench` | 994 |
+| function | `_cmd_doctor` | 1027 |
+| function | `_cmd_manifest` | 1055 |
+| function | `_cmd_context` | 1098 |
+| function | `_cmd_mcp` | 1111 |
+| function | `_cmd_identity` | 1153 |
+| function | `_cmd_memory` | 1187 |
+| function | `_cmd_capture` | 1219 |
+| function | `_cmd_hook` | 1249 |
+| function | `_cmd_vector` | 1267 |
+| function | `_cmd_eval` | 1313 |
+| function | `_cmd_agent` | 1438 |
+| function | `_cmd_dashboard` | 1468 |
+| function | `build_parser` | 1479 |
+| function | `main` | 1948 |
 
 ## API Documentation
 
@@ -84,6 +85,10 @@ Unified ``okfoo`` command-line interface.
 
 Merges the okflint validator/audit/index commands with okf's generate, import,
 search, MCP, identity, memory and Git-hook commands into one entry point.
+
+[function] _manifest_sync_excludes
+
+Return sync excludes declared by the repository's manifest roots.
 
 [function] _embedder_for_store
 
@@ -147,6 +152,7 @@ from okfoo.eval import (
 from okfoo.generate import (
     DEFAULT_API_MAX_PER_FILE,
     DEFAULT_API_MIN_LINES,
+    DEFAULT_EXCLUDES,
     DEFAULT_OUTPUT,
     DEFAULT_STATE,
     generate,
@@ -605,5 +611,4 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     else:
         print(
             "Error: Provide either --manifest, both --bundle and --vault, "
-            "or --vault pointing to an okf-vault.json.",
 ```

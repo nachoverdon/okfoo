@@ -276,16 +276,205 @@ def git_changed_files(repo: Path, since: str | None) -> list[Path] | None:
 # ---------------------------------------------------------------------------
 
 
+_GLOB_CHARS = frozenset("*?[")
+
+
+@beartype
+def _normalize_pattern(pattern: str) -> str:
+    """Normalize an exclude/include pattern for POSIX-path matching."""
+    value = pattern.strip().replace("\\", "/")
+    while value.startswith("./"):
+        value = value[2:]
+    return value.strip("/")
+
+
+@beartype
+def _matches_pattern(relative: PurePosixPath, pattern: str) -> bool:
+    """Return True when a repo-relative path matches one pattern.
+
+    Bare names match any path component (``vendor``); paths match themselves
+    and their descendants (``vendor/submodule``); globs use
+    :meth:`PurePosixPath.match` (``*.log``, ``vendor/**``).
+    """
+    normalized = _normalize_pattern(pattern)
+    if not normalized:
+        return False
+    text = relative.as_posix()
+    if normalized.endswith("/**"):
+        base = normalized[:-3]
+        if text == base or text.startswith(base + "/"):
+            return True
+    if any(char in normalized for char in _GLOB_CHARS):
+        return relative.match(normalized)
+    if "/" in normalized:
+        return text == normalized or text.startswith(normalized + "/")
+    return normalized in relative.parts
+
+
+@beartype
+def _matches_any(relative: PurePosixPath, patterns: Iterable[str]) -> bool:
+    return any(_matches_pattern(relative, pattern) for pattern in patterns)
+
+
 @beartype
 def _is_excluded(relative: PurePosixPath, excludes: Iterable[str]) -> bool:
-    parts = relative.parts
-    for pattern in excludes:
-        if "/" in pattern:
-            if relative.match(pattern):
-                return True
-        elif pattern in parts:
+    return _matches_any(relative, excludes)
+
+
+@beartype
+def _is_included(relative: PurePosixPath, includes: Iterable[str]) -> bool:
+    return _matches_any(relative, includes)
+
+
+@beartype
+def _include_could_match_under(
+    relative: PurePosixPath, includes: Iterable[str]
+) -> bool:
+    """Return True when an include could select a path below ``relative``.
+
+    Used to avoid pruning a directory that contains an explicitly included
+    file, even when the directory itself is excluded.
+    """
+    text = relative.as_posix()
+    for raw in includes:
+        pattern = _normalize_pattern(raw)
+        if not pattern:
+            continue
+        if _matches_pattern(relative, pattern):
+            return True
+        prefix = re.split(r"[*?\[]", pattern, maxsplit=1)[0].rstrip("/")
+        if not prefix:
+            return True
+        if (
+            prefix == text
+            or prefix.startswith(text + "/")
+            or text.startswith(prefix + "/")
+        ):
             return True
     return False
+
+
+@beartype
+def _git_listed_files(repo: Path) -> list[Path] | None:
+    """List tracked and untracked-but-not-ignored files via Git.
+
+    Returns None when Git is unavailable, ``repo`` is not a work tree, or the
+    command fails, so callers can fall back to a filesystem walk.
+    """
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ],
+            capture_output=True,
+            check=False,
+        )
+    except (OSError, ValueError):
+        return None
+    if result.returncode != 0:
+        return None
+    text = result.stdout.decode("utf-8", errors="surrogateescape")
+    return [repo / name for name in text.split("\0") if name]
+
+
+@beartype
+def _expand_includes(root: Path, includes: Iterable[str]) -> list[Path]:
+    """Expand explicit include paths/globs, even when Git ignores them."""
+    result: list[Path] = []
+    for raw in includes:
+        pattern = _normalize_pattern(raw)
+        if not pattern:
+            continue
+        try:
+            matches = sorted(root.glob(pattern))
+        except (OSError, ValueError):
+            continue
+        for match in matches:
+            try:
+                relative = PurePosixPath(match.resolve().relative_to(root).as_posix())
+            except (OSError, ValueError):
+                continue
+            if relative.parts and relative.parts[0] == ".git":
+                continue
+            if match.is_dir():
+                for dirpath, dirnames, filenames in os.walk(match, followlinks=False):
+                    dirnames[:] = [name for name in dirnames if name != ".git"]
+                    result.extend(Path(dirpath) / name for name in filenames)
+            elif match.is_file():
+                result.append(match)
+    return result
+
+
+@beartype
+def _candidate_files(
+    repo: Path,
+    *,
+    excludes: Iterable[str] = DEFAULT_EXCLUDES,
+    includes: Iterable[str] = (),
+    use_gitignore: bool = True,
+    include_dot: bool = False,
+) -> list[Path]:
+    """Return candidate source files without reading their contents.
+
+    In a Git work tree, tracked files and untracked files allowed by
+    ``.gitignore`` are listed by Git. Explicit includes are added even when
+    ignored. Outside Git, a filesystem walk is used. Hidden and excluded paths
+    are filtered unless explicitly included.
+    """
+    root = repo.resolve()
+    excludes = tuple(excludes)
+    includes = tuple(includes)
+    listed = _git_listed_files(root) if use_gitignore else None
+    if listed is not None:
+        candidates = [*listed, *_expand_includes(root, includes)]
+    else:
+        candidates = []
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            current = Path(dirpath)
+            try:
+                relative_dir = PurePosixPath(
+                    current.resolve().relative_to(root).as_posix()
+                )
+            except (OSError, ValueError):
+                continue
+            kept: list[str] = []
+            for name in dirnames:
+                relative = relative_dir / name
+                included_below = _include_could_match_under(relative, includes)
+                if not include_dot and name.startswith(".") and not included_below:
+                    continue
+                if _is_excluded(relative, excludes) and not included_below:
+                    continue
+                kept.append(name)
+            dirnames[:] = kept
+            candidates.extend(current / name for name in filenames)
+
+    selected: list[Path] = []
+    seen: set[PurePosixPath] = set()
+    for candidate in sorted(candidates):
+        try:
+            relative = PurePosixPath(candidate.resolve().relative_to(root).as_posix())
+        except (OSError, ValueError):
+            continue
+        if relative in seen:
+            continue
+        seen.add(relative)
+        if relative.parts and relative.parts[0] == ".git":
+            continue
+        included = _is_included(relative, includes)
+        if not include_dot and _is_hidden(relative) and not included:
+            continue
+        if _is_excluded(relative, excludes) and not included:
+            continue
+        selected.append(candidate)
+    return selected
 
 
 @beartype
@@ -773,6 +962,8 @@ def scan_files(
     *,
     paths: Iterable[Path] | None = None,
     excludes: Iterable[str] = DEFAULT_EXCLUDES,
+    includes: Iterable[str] = (),
+    use_gitignore: bool = True,
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
     include_dot: bool = False,
@@ -784,6 +975,8 @@ def scan_files(
         repo: Repository root.
         paths: Restrict the scan to these absolute paths (incremental mode).
         excludes: Path components or glob patterns to skip.
+        includes: Paths or globs that override gitignore/excludes.
+        use_gitignore: In Git work trees, skip ignored untracked files.
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
         include_dot: Include dot-paths (hidden files/directories).
@@ -794,23 +987,22 @@ def scan_files(
     """
     root = repo.resolve()
     excludes = tuple(excludes)
-    candidates: list[Path]
+    includes = tuple(includes)
     if paths is not None:
         candidates = [
             p
             for p in paths
             if p.suffix != ".md" or p.name not in {"index.md", "log.md"}
         ]
+        candidates.extend(_expand_includes(root, includes))
     else:
-        candidates = []
-        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-            current = Path(dirpath)
-            dirnames[:] = [
-                d
-                for d in dirnames
-                if d not in excludes and (include_dot or not d.startswith("."))
-            ]
-            candidates.extend(current / name for name in filenames)
+        candidates = _candidate_files(
+            root,
+            excludes=excludes,
+            includes=includes,
+            use_gitignore=use_gitignore,
+            include_dot=include_dot,
+        )
 
     skipped: list[Path] = []
     seen: set[PurePosixPath] = set()
@@ -825,9 +1017,12 @@ def scan_files(
         if relative in seen:
             continue
         seen.add(relative)
-        if not include_dot and _is_hidden(relative):
+        if relative.parts and relative.parts[0] == ".git":
             continue
-        if _is_excluded(relative, excludes):
+        included = _is_included(relative, includes)
+        if not include_dot and _is_hidden(relative) and not included:
+            continue
+        if _is_excluded(relative, excludes) and not included:
             continue
         if resolved.suffix.lower() in _BINARY_EXTENSIONS:
             continue
@@ -1020,6 +1215,8 @@ def generate(
     incremental: bool = True,
     dry_run: bool = False,
     excludes: Iterable[str] = DEFAULT_EXCLUDES,
+    includes: Iterable[str] = (),
+    use_gitignore: bool = True,
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
     jobs: int = 0,
@@ -1036,6 +1233,8 @@ def generate(
         incremental: Only rescan files changed since the last run.
         dry_run: Compute the plan without writing anything.
         excludes: Directories/patterns to skip.
+        includes: Paths or globs that override gitignore/excludes.
+        use_gitignore: In Git work trees, skip ignored untracked files.
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
         jobs: Worker threads (0 = CPU count, 1 = sequential).
@@ -1063,6 +1262,8 @@ def generate(
         root,
         paths=changed,
         excludes=excludes,
+        includes=includes,
+        use_gitignore=use_gitignore,
         max_files=max_files,
         max_bytes=max_bytes,
         jobs=jobs,

@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:22:22+00:00'
+  at: '2026-12-10T14:49:06+00:00'
 sources:
 - id: source
   resource: /src/okfoo/generate.py
   title: src/okfoo/generate.py
-  last_modified: '2026-12-10T12:22:22+00:00'
-x-okfoo-source-hash: bbe626f60666a010cc88c4890d8fd2fa373c58cdd58949c4195931040f3059fc
+  last_modified: '2026-12-10T14:49:06+00:00'
+x-okfoo-source-hash: aabdb8b503dcb0a4d11d7bff1b737cd30446550b5a6a3ba8ecccbaa5622b8e51
 okf_id: okf_ecbb7cb2b1cdc837988c3daedf003478
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/generate.py` |
-| Bytes | 44795 |
-| Lines | 1375 |
+| Bytes | 51807 |
+| Lines | 1576 |
 
 ## Symbols
 
@@ -44,34 +44,42 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | function | `git_root` | 240 |
 | function | `git_head` | 248 |
 | function | `git_changed_files` | 254 |
-| function | `_is_excluded` | 280 |
-| function | `_is_hidden` | 292 |
-| function | `classify` | 298 |
-| function | `_python_symbols` | 345 |
-| function | `extract_symbols` | 367 |
-| class | `DocComment` | 405 |
-| function | `_python_docs` | 431 |
-| function | `_go_docs` | 477 |
-| function | `_block_docs` | 511 |
-| function | `_rust_docs` | 549 |
-| function | `extract_documentation` | 583 |
-| class | `ApiSymbol` | 613 |
-| function | `_is_private_symbol` | 623 |
-| function | `extract_api_symbols` | 629 |
-| function | `_symbol_slug` | 660 |
-| function | `api_concept_path_for` | 666 |
-| function | `_symbol_snippet` | 675 |
-| function | `_fenced` | 688 |
-| function | `render_api_concept` | 696 |
-| function | `scan_files` | 771 |
-| function | `concept_path_for` | 879 |
-| function | `render_source_concept` | 885 |
-| function | `load_state` | 986 |
-| function | `save_state` | 1001 |
-| function | `generate` | 1015 |
-| function | `prune_orphans` | 1250 |
-| function | `install_hook` | 1295 |
-| function | `uninstall_hook` | 1334 |
+| function | `_normalize_pattern` | 283 |
+| function | `_matches_pattern` | 292 |
+| function | `_matches_any` | 315 |
+| function | `_is_excluded` | 320 |
+| function | `_is_included` | 325 |
+| function | `_include_could_match_under` | 330 |
+| function | `_git_listed_files` | 358 |
+| function | `_expand_includes` | 388 |
+| function | `_candidate_files` | 416 |
+| function | `_is_hidden` | 481 |
+| function | `classify` | 487 |
+| function | `_python_symbols` | 534 |
+| function | `extract_symbols` | 556 |
+| class | `DocComment` | 594 |
+| function | `_python_docs` | 620 |
+| function | `_go_docs` | 666 |
+| function | `_block_docs` | 700 |
+| function | `_rust_docs` | 738 |
+| function | `extract_documentation` | 772 |
+| class | `ApiSymbol` | 802 |
+| function | `_is_private_symbol` | 812 |
+| function | `extract_api_symbols` | 818 |
+| function | `_symbol_slug` | 849 |
+| function | `api_concept_path_for` | 855 |
+| function | `_symbol_snippet` | 864 |
+| function | `_fenced` | 877 |
+| function | `render_api_concept` | 885 |
+| function | `scan_files` | 960 |
+| function | `concept_path_for` | 1074 |
+| function | `render_source_concept` | 1080 |
+| function | `load_state` | 1181 |
+| function | `save_state` | 1196 |
+| function | `generate` | 1210 |
+| function | `prune_orphans` | 1451 |
+| function | `install_hook` | 1496 |
+| function | `uninstall_hook` | 1535 |
 
 ## API Documentation
 
@@ -131,6 +139,45 @@ Args:
 Returns:
     Absolute paths, or None when Git is unavailable (caller should fall
     back to a full scan).
+
+[function] _normalize_pattern
+
+Normalize an exclude/include pattern for POSIX-path matching.
+
+[function] _matches_pattern
+
+Return True when a repo-relative path matches one pattern.
+
+Bare names match any path component (``vendor``); paths match themselves
+and their descendants (``vendor/submodule``); globs use
+:meth:`PurePosixPath.match` (``*.log``, ``vendor/**``).
+
+[function] _include_could_match_under
+
+Return True when an include could select a path below ``relative``.
+
+Used to avoid pruning a directory that contains an explicitly included
+file, even when the directory itself is excluded.
+
+[function] _git_listed_files
+
+List tracked and untracked-but-not-ignored files via Git.
+
+Returns None when Git is unavailable, ``repo`` is not a work tree, or the
+command fails, so callers can fall back to a filesystem walk.
+
+[function] _expand_includes
+
+Expand explicit include paths/globs, even when Git ignores them.
+
+[function] _candidate_files
+
+Return candidate source files without reading their contents.
+
+In a Git work tree, tracked files and untracked files allowed by
+``.gitignore`` are listed by Git. Explicit includes are added even when
+ignored. Outside Git, a filesystem walk is used. Hidden and excluded paths
+are filtered unless explicitly included.
 
 [function] _is_hidden
 
@@ -238,6 +285,8 @@ Args:
     repo: Repository root.
     paths: Restrict the scan to these absolute paths (incremental mode).
     excludes: Path components or glob patterns to skip.
+    includes: Paths or globs that override gitignore/excludes.
+    use_gitignore: In Git work trees, skip ignored untracked files.
     max_files: Hard cap on emitted files.
     max_bytes: Per-file size cap.
     include_dot: Include dot-paths (hidden files/directories).
@@ -279,6 +328,8 @@ Args:
     incremental: Only rescan files changed since the last run.
     dry_run: Compute the plan without writing anything.
     excludes: Directories/patterns to skip.
+    includes: Paths or globs that override gitignore/excludes.
+    use_gitignore: In Git work trees, skip ignored untracked files.
     max_files: Hard cap on emitted files.
     max_bytes: Per-file size cap.
     jobs: Worker threads (0 = CPU count, 1 = sequential).
@@ -598,16 +649,205 @@ def git_changed_files(repo: Path, since: str | None) -> list[Path] | None:
 # ---------------------------------------------------------------------------
 
 
+_GLOB_CHARS = frozenset("*?[")
+
+
+@beartype
+def _normalize_pattern(pattern: str) -> str:
+    """Normalize an exclude/include pattern for POSIX-path matching."""
+    value = pattern.strip().replace("\\", "/")
+    while value.startswith("./"):
+        value = value[2:]
+    return value.strip("/")
+
+
+@beartype
+def _matches_pattern(relative: PurePosixPath, pattern: str) -> bool:
+    """Return True when a repo-relative path matches one pattern.
+
+    Bare names match any path component (``vendor``); paths match themselves
+    and their descendants (``vendor/submodule``); globs use
+    :meth:`PurePosixPath.match` (``*.log``, ``vendor/**``).
+    """
+    normalized = _normalize_pattern(pattern)
+    if not normalized:
+        return False
+    text = relative.as_posix()
+    if normalized.endswith("/**"):
+        base = normalized[:-3]
+        if text == base or text.startswith(base + "/"):
+            return True
+    if any(char in normalized for char in _GLOB_CHARS):
+        return relative.match(normalized)
+    if "/" in normalized:
+        return text == normalized or text.startswith(normalized + "/")
+    return normalized in relative.parts
+
+
+@beartype
+def _matches_any(relative: PurePosixPath, patterns: Iterable[str]) -> bool:
+    return any(_matches_pattern(relative, pattern) for pattern in patterns)
+
+
 @beartype
 def _is_excluded(relative: PurePosixPath, excludes: Iterable[str]) -> bool:
-    parts = relative.parts
-    for pattern in excludes:
-        if "/" in pattern:
-            if relative.match(pattern):
-                return True
-        elif pattern in parts:
+    return _matches_any(relative, excludes)
+
+
+@beartype
+def _is_included(relative: PurePosixPath, includes: Iterable[str]) -> bool:
+    return _matches_any(relative, includes)
+
+
+@beartype
+def _include_could_match_under(
+    relative: PurePosixPath, includes: Iterable[str]
+) -> bool:
+    """Return True when an include could select a path below ``relative``.
+
+    Used to avoid pruning a directory that contains an explicitly included
+    file, even when the directory itself is excluded.
+    """
+    text = relative.as_posix()
+    for raw in includes:
+        pattern = _normalize_pattern(raw)
+        if not pattern:
+            continue
+        if _matches_pattern(relative, pattern):
+            return True
+        prefix = re.split(r"[*?\[]", pattern, maxsplit=1)[0].rstrip("/")
+        if not prefix:
+            return True
+        if (
+            prefix == text
+            or prefix.startswith(text + "/")
+            or text.startswith(prefix + "/")
+        ):
             return True
     return False
+
+
+@beartype
+def _git_listed_files(repo: Path) -> list[Path] | None:
+    """List tracked and untracked-but-not-ignored files via Git.
+
+    Returns None when Git is unavailable, ``repo`` is not a work tree, or the
+    command fails, so callers can fall back to a filesystem walk.
+    """
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ],
+            capture_output=True,
+            check=False,
+        )
+    except (OSError, ValueError):
+        return None
+    if result.returncode != 0:
+        return None
+    text = result.stdout.decode("utf-8", errors="surrogateescape")
+    return [repo / name for name in text.split("\0") if name]
+
+
+@beartype
+def _expand_includes(root: Path, includes: Iterable[str]) -> list[Path]:
+    """Expand explicit include paths/globs, even when Git ignores them."""
+    result: list[Path] = []
+    for raw in includes:
+        pattern = _normalize_pattern(raw)
+        if not pattern:
+            continue
+        try:
+            matches = sorted(root.glob(pattern))
+        except (OSError, ValueError):
+            continue
+        for match in matches:
+            try:
+                relative = PurePosixPath(match.resolve().relative_to(root).as_posix())
+            except (OSError, ValueError):
+                continue
+            if relative.parts and relative.parts[0] == ".git":
+                continue
+            if match.is_dir():
+                for dirpath, dirnames, filenames in os.walk(match, followlinks=False):
+                    dirnames[:] = [name for name in dirnames if name != ".git"]
+                    result.extend(Path(dirpath) / name for name in filenames)
+            elif match.is_file():
+                result.append(match)
+    return result
+
+
+@beartype
+def _candidate_files(
+    repo: Path,
+    *,
+    excludes: Iterable[str] = DEFAULT_EXCLUDES,
+    includes: Iterable[str] = (),
+    use_gitignore: bool = True,
+    include_dot: bool = False,
+) -> list[Path]:
+    """Return candidate source files without reading their contents.
+
+    In a Git work tree, tracked files and untracked files allowed by
+    ``.gitignore`` are listed by Git. Explicit includes are added even when
+    ignored. Outside Git, a filesystem walk is used. Hidden and excluded paths
+    are filtered unless explicitly included.
+    """
+    root = repo.resolve()
+    excludes = tuple(excludes)
+    includes = tuple(includes)
+    listed = _git_listed_files(root) if use_gitignore else None
+    if listed is not None:
+        candidates = [*listed, *_expand_includes(root, includes)]
+    else:
+        candidates = []
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            current = Path(dirpath)
+            try:
+                relative_dir = PurePosixPath(
+                    current.resolve().relative_to(root).as_posix()
+                )
+            except (OSError, ValueError):
+                continue
+            kept: list[str] = []
+            for name in dirnames:
+                relative = relative_dir / name
+                included_below = _include_could_match_under(relative, includes)
+                if not include_dot and name.startswith(".") and not included_below:
+                    continue
+                if _is_excluded(relative, excludes) and not included_below:
+                    continue
+                kept.append(name)
+            dirnames[:] = kept
+            candidates.extend(current / name for name in filenames)
+
+    selected: list[Path] = []
+    seen: set[PurePosixPath] = set()
+    for candidate in sorted(candidates):
+        try:
+            relative = PurePosixPath(candidate.resolve().relative_to(root).as_posix())
+        except (OSError, ValueError):
+            continue
+        if relative in seen:
+            continue
+        seen.add(relative)
+        if relative.parts and relative.parts[0] == ".git":
+            continue
+        included = _is_included(relative, includes)
+        if not include_dot and _is_hidden(relative) and not included:
+            continue
+        if _is_excluded(relative, excludes) and not included:
+            continue
+        selected.append(candidate)
+    return selected
 
 
 @beartype
@@ -631,193 +871,4 @@ _SYMBOL_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     ".rs": (
         (re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)"), "function"),
         (re.compile(r"^\s*(?:pub\s+)?(?:struct|enum|trait)\s+([A-Za-z_]\w*)"), "type"),
-    ),
-    ".js": (
-        (
-            re.compile(r"^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$]\w*)"),
-            "function",
-        ),
-        (
-            re.compile(r"^\s*(?:export\s+)?(?:default\s+)?class\s+([A-Za-z_$]\w*)"),
-            "class",
-        ),
-        (
-            re.compile(
-                r"^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$]\w*)\s*=\s*(?:async\s*)?\("
-            ),
-            "function",
-        ),
-    ),
-    ".java": (
-        (re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_]\w*)"), "class"),
-        (
-            re.compile(
-                r"^\s*(?:public|private|protected)\s+[\w<>\[\]]+\s+([A-Za-z_]\w*)\s*\("
-            ),
-            "method",
-        ),
-    ),
-}
-_SYMBOL_PATTERNS[".jsx"] = _SYMBOL_PATTERNS[".js"]
-_SYMBOL_PATTERNS[".ts"] = _SYMBOL_PATTERNS[".js"]
-_SYMBOL_PATTERNS[".tsx"] = _SYMBOL_PATTERNS[".js"]
-
-
-@beartype
-def _python_symbols(path: Path, *, max_symbols: int) -> list[tuple[str, str, int]]:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-    except (OSError, SyntaxError, ValueError):
-        return []
-    symbols: list[tuple[str, str, int]] = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            symbols.append(("function", node.name, node.lineno))
-        elif isinstance(node, ast.ClassDef):
-            symbols.append(("class", node.name, node.lineno))
-            for child in node.body:
-                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    symbols.append(
-                        ("method", f"{node.name}.{child.name}", child.lineno)
-                    )
-        if len(symbols) >= max_symbols:
-            break
-    return symbols[:max_symbols]
-
-
-@beartype
-def extract_symbols(
-    path: Path, *, max_symbols: int = 200
-) -> list[tuple[str, str, int]]:
-    """Extract named symbols from a source file (best effort).
-
-    Python uses :mod:`ast`; Go, Rust, JS/TS and Java use conservative line
-    regexes. Unknown extensions return an empty list.
-
-    Args:
-        path: Source file.
-        max_symbols: Cap on returned symbols.
-
-    Returns:
-        ``(kind, name, line)`` tuples in file order.
-    """
-    suffix = path.suffix.lower()
-    if suffix == ".py":
-        return _python_symbols(path, max_symbols=max_symbols)
-    patterns = _SYMBOL_PATTERNS.get(suffix)
-    if not patterns:
-        return []
-    try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
-        return []
-    symbols: list[tuple[str, str, int]] = []
-    for number, line in enumerate(lines, start=1):
-        for pattern, kind in patterns:
-            match = pattern.search(line)
-            if match:
-                symbols.append((kind, match.group(1), number))
-                break
-        if len(symbols) >= max_symbols:
-            break
-    return symbols[:max_symbols]
-
-
-@dataclass(frozen=True)
-class DocComment:
-    """A documentation comment extracted from a source file."""
-
-    kind: str
-    name: str
-    line: int
-    text: str
-
-
-_DOC_BLOCK_RE = re.compile(r"/\*\*(.*?)\*/", re.DOTALL)
-_DECL_RE = re.compile(
-    r"^\s*(?:export\s+)?(?:default\s+)?"
-    r"(?:(?:public|private|protected|static|final|abstract|synchronized|"
-    r"async|readonly|open|internal|data|sealed|suspend|override)\s+)*"
-    r"(?P<kind>class|interface|enum|record|function|def|const|let|var|fn|"
-    r"struct|trait|type)\s+"
-    r"(?P<name>[A-Za-z_$][\w$]*)"
-)
-_METHOD_RE = re.compile(
-    r"^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|"
-    r"native|default|async|override|open|suspend)\s+)*"
-    r"[\w<>\[\], ?.]+\s+(?P<name>[A-Za-z_]\w*)\s*\("
-)
-
-
-@beartype
-def _python_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-    except (OSError, SyntaxError, ValueError):
-        return []
-    docs: list[DocComment] = []
-    module_doc = ast.get_docstring(tree, clean=True)
-    if module_doc:
-        docs.append(DocComment("module", path.stem, 1, module_doc[:max_chars]))
-
-    def visit(node: ast.AST, prefix: str = "") -> None:
-        for child in getattr(node, "body", []):
-            if len(docs) >= max_docs:
-                return
-            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                doc = ast.get_docstring(child, clean=True)
-                if doc:
-                    kind = "method" if prefix else "function"
-                    docs.append(
-                        DocComment(
-                            kind,
-                            f"{prefix}{child.name}",
-                            child.lineno,
-                            doc[:max_chars],
-                        )
-                    )
-            elif isinstance(child, ast.ClassDef):
-                doc = ast.get_docstring(child, clean=True)
-                if doc:
-                    docs.append(
-                        DocComment(
-                            "class",
-                            f"{prefix}{child.name}",
-                            child.lineno,
-                            doc[:max_chars],
-                        )
-                    )
-                visit(child, prefix=f"{prefix}{child.name}.")
-            elif isinstance(child, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
-                visit(child, prefix=prefix)
-
-    visit(tree)
-    return docs[:max_docs]
-
-
-@beartype
-def _go_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
-    try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
-        return []
-    docs: list[DocComment] = []
-    for index, line in enumerate(lines):
-        match = re.match(r"^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)", line)
-        kind = "function"
-        if not match:
-            match = re.match(r"^type\s+([A-Za-z_]\w*)", line)
-            kind = "type"
-        if not match:
-            continue
-        block: list[str] = []
-        cursor = index - 1
-        while cursor >= 0 and lines[cursor].lstrip().startswith("//"):
-            text = lines[cursor].strip()[2:].strip()
-            if text.startswith(("go:", "+build", "line ")):
-                break
-            block.insert(0, text)
-            cursor -= 1
-        if block:
-            docs.append(
 ```

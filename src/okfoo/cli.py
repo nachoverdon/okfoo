@@ -39,6 +39,7 @@ from okfoo.eval import (
 from okfoo.generate import (
     DEFAULT_API_MAX_PER_FILE,
     DEFAULT_API_MIN_LINES,
+    DEFAULT_EXCLUDES,
     DEFAULT_OUTPUT,
     DEFAULT_STATE,
     generate,
@@ -600,15 +601,41 @@ def _cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def _manifest_sync_excludes(repo: Path) -> tuple[str, ...]:
+    """Return sync excludes declared by the repository's manifest roots."""
+    path = repo / DEFAULT_MANIFEST
+    if not path.exists():
+        return ()
+    try:
+        manifest = load_manifest(path)
+    except ManifestError as exc:
+        print(f"Warning: ignoring manifest excludes: {exc}", file=sys.stderr)
+        return ()
+    patterns: list[str] = []
+    for root in manifest.base.roots:
+        for pattern in root.exclude_patterns:
+            if pattern not in patterns:
+                patterns.append(pattern)
+    return tuple(patterns)
+
+
 def _cmd_sync(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     output = Path(args.output)
+    excludes = (
+        *DEFAULT_EXCLUDES,
+        *(args.exclude or ()),
+        *_manifest_sync_excludes(repo),
+    )
     report = generate(
         repo,
         output=output,
         state_path=Path(args.state) if args.state else DEFAULT_STATE,
         incremental=not args.full,
         dry_run=args.dry_run,
+        excludes=excludes,
+        includes=tuple(args.include or ()),
+        use_gitignore=args.gitignore,
         max_files=args.max_files,
         max_bytes=args.max_bytes,
         jobs=args.jobs,
@@ -626,17 +653,34 @@ def _cmd_sync(args: argparse.Namespace) -> int:
             print(f"Commit: {report.commit}")
         if args.dry_run:
             print("(dry-run — no files written)")
+        if args.verbose:
+            for path in report.skipped:
+                try:
+                    display = path.relative_to(repo)
+                except ValueError:
+                    display = path
+                print(f"Skipped: {display}")
     return 0
 
 
 def _cmd_watch(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    excludes = (
+        *DEFAULT_EXCLUDES,
+        *(args.exclude or ()),
+        *_manifest_sync_excludes(repo),
+    )
     watch(
-        Path(args.repo).resolve(),
+        repo,
         output=Path(args.output),
         interval=args.interval,
         once=args.once,
         quiet=args.quiet,
+        verbose=args.verbose,
         jobs=args.jobs,
+        excludes=excludes,
+        includes=tuple(args.include or ()),
+        use_gitignore=args.gitignore,
         api_concepts=args.api_concepts,
         api_min_lines=args.api_min_lines,
         api_max_per_file=args.api_max_per_file,
@@ -1456,6 +1500,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--full", action="store_true", help="Ignore incremental state.")
     p_sync.add_argument("--dry-run", action="store_true")
     p_sync.add_argument("--quiet", action="store_true")
+    p_sync.add_argument(
+        "--exclude",
+        action="append",
+        default=None,
+        help="Additional exclude pattern (repeatable).",
+    )
+    p_sync.add_argument(
+        "--include",
+        action="append",
+        default=None,
+        help="Force-include a path or glob, even if ignored (repeatable).",
+    )
+    p_sync.add_argument(
+        "--no-gitignore",
+        dest="gitignore",
+        action="store_false",
+        default=True,
+        help="Scan ignored untracked files too.",
+    )
+    p_sync.add_argument("--verbose", action="store_true", help="List skipped paths.")
     p_sync.add_argument("--max-files", type=int, default=5000)
     p_sync.add_argument("--max-bytes", type=int, default=1_000_000)
     p_sync.add_argument(
@@ -1493,6 +1557,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_watch.add_argument("--interval", type=float, default=1.0)
     p_watch.add_argument("--once", action="store_true")
     p_watch.add_argument("--quiet", action="store_true")
+    p_watch.add_argument(
+        "--exclude",
+        action="append",
+        default=None,
+        help="Additional exclude pattern (repeatable).",
+    )
+    p_watch.add_argument(
+        "--include",
+        action="append",
+        default=None,
+        help="Force-include a path or glob, even if ignored (repeatable).",
+    )
+    p_watch.add_argument(
+        "--no-gitignore",
+        dest="gitignore",
+        action="store_false",
+        default=True,
+        help="Scan ignored untracked files too.",
+    )
+    p_watch.add_argument("--verbose", action="store_true", help="List skipped paths.")
     p_watch.add_argument(
         "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
     )
