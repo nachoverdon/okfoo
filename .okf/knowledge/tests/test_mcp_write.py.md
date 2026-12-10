@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:08+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /tests/test_mcp_write.py
   title: tests/test_mcp_write.py
-  last_modified: '2026-12-10T08:14:08+00:00'
-x-okfoo-source-hash: 2bc00fc559f1edf462df82833cdb763ceb7df976e637b6db3fd4a6166c646348
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: 157e80b0bac7ddbe5b7777203744154368e03a463f6a1f8d7d158a43870a1888
 okf_id: okf_3eb8d1fad635295fdd033514f7cca0f2
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_mcp_write.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_mcp_write.py` |
-| Bytes | 6185 |
-| Lines | 220 |
+| Bytes | 6268 |
+| Lines | 222 |
 
 ## Symbols
 
@@ -45,7 +45,7 @@ Auto-generated concept for `tests/test_mcp_write.py`.
 | function | `test_mcp_unknown_method_and_tool` | 96 |
 | function | `test_mcp_serve_stdio` | 116 |
 | function | `test_mcp_skill_resource` | 134 |
-| function | `test_mcp_prompts` | 173 |
+| function | `test_mcp_prompts` | 175 |
 
 ## API Documentation
 
@@ -217,7 +217,9 @@ def test_mcp_skill_resource(bundle: Path) -> None:
         },
     )
     assert read is not None
-    assert "okfoo agent skill" in read["result"]["contents"][0]["text"]
+    skill_text = read["result"]["contents"][0]["text"]
+    assert skill_text.startswith("---\nname: okfoo\n")
+    assert "okfoo agent skill" in skill_text
 
     missing = handle_request(
         bundle,

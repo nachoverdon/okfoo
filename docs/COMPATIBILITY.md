@@ -10,9 +10,9 @@ okfoo mcp --bundle .okf/knowledge
 | Client | Project config | Shape | Agent support |
 | --- | --- | --- | --- |
 | Cursor | `.cursor/mcp.json` | `mcpServers.okfoo` (JSON) | `agent apply --client cursor` |
-| Claude Code | `.mcp.json` | `mcpServers.okfoo` (JSON) | `agent apply --client claude` |
+| Claude Code | `.mcp.json` + `.claude/skills/okfoo/SKILL.md` | `mcpServers.okfoo` (JSON) + Agent Skill | `agent apply --client claude` |
 | Codex | `.codex/config.toml` + `AGENTS.md` | `[mcp_servers.okfoo]` (TOML) | `agent apply --client codex` |
-| Antigravity | `.agents/mcp_config.json` | `mcpServers.okfoo` (JSON) | `agent apply --client antigravity` |
+| Antigravity | `.agents/mcp_config.json` + `.agents/skills/okfoo/SKILL.md` | `mcpServers.okfoo` (JSON) + Agent Skill | `agent apply --client antigravity` |
 | OpenCode | `opencode.json` | `mcp.okfoo` (local command array) | `agent apply --client opencode` |
 
 Use `--client all` (default) to write every adapter. `plan` is read-only,
@@ -49,7 +49,9 @@ installed version and are tracked in Stage 5.1.
 
 Antigravity 2.x uses a workspace file at `.agents/mcp_config.json` (or the
 global `~/.gemini/config/mcp_config.json`). The workspace adapter writes the
-`mcpServers` map and preserves other keys.
+`mcpServers` map and preserves other keys. It also installs the project skill
+at `.agents/skills/okfoo/SKILL.md`, with Agent Skills YAML frontmatter
+(`name`, `description`) on line 1 and the ownership marker after it.
 
 ## OpenCode notes
 
