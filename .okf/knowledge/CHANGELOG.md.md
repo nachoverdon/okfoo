@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T12:25:49+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: 7721fca852ec7ce50a4dff0d3d23abe7e2504a0fc76bd5e5363c94969e2ef96b
+  last_modified: '2026-12-10T12:25:49+00:00'
+x-okfoo-source-hash: d07d8d6345008a34e9cf537c001f8e2764283c3fcd320b995f81bc7e9a02c7c8
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 9935 |
-| Lines | 206 |
+| Bytes | 10178 |
+| Lines | 213 |
 
 ## Content
 
@@ -64,9 +64,16 @@ produce one `API` concept per public symbol.
 
 ### Changed
 
-- **Docs site freshness** — the `Docs` workflow now also deploys on `v*`
-  tags, and the roadmap/index pages document the current release and client
-  matrix.
+- **Docs site freshness** — the roadmap and index pages now track the current
+  release, per-symbol API concepts and the client matrix.
+
+## [0.6.1] — 2026-12-10
+
+### Fixed
+
+- **Docs deployment** — the `Docs` workflow deploys on pushes to `master`
+  (including the release commit) instead of `v*` tags, which the GitHub Pages
+  environment does not allow. The site now reflects the current release.
 
 ## [0.5.0] — 2026-12-10
 

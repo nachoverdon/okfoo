@@ -25,9 +25,16 @@ produce one `API` concept per public symbol.
 
 ### Changed
 
-- **Docs site freshness** — the `Docs` workflow now also deploys on `v*`
-  tags, and the roadmap/index pages document the current release and client
-  matrix.
+- **Docs site freshness** — the roadmap and index pages now track the current
+  release, per-symbol API concepts and the client matrix.
+
+## [0.6.1] — 2026-12-10
+
+### Fixed
+
+- **Docs deployment** — the `Docs` workflow deploys on pushes to `master`
+  (including the release commit) instead of `v*` tags, which the GitHub Pages
+  environment does not allow. The site now reflects the current release.
 
 ## [0.5.0] — 2026-12-10
 

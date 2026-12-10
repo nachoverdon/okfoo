@@ -1,6 +1,6 @@
 # Roadmap
 
-Current release: **v0.6.0** (OKF v0.3, per-symbol API concepts, HTTP MCP, docs site).
+Current release: **v0.6.1** (OKF v0.3, per-symbol API concepts, HTTP MCP, docs site).
 
 This page records the planned stages. It is a direction, not a contract; items
 move between releases as measurements and feedback dictate.
