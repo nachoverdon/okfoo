@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:25:49+00:00'
+  at: '2026-12-10T13:23:51+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-10T12:25:49+00:00'
-x-okfoo-source-hash: f6797cf5901e11ccd8e66deee5fe57cd3b5c5f76e552212991c0633fb9f67150
+  last_modified: '2026-12-10T13:23:51+00:00'
+x-okfoo-source-hash: 376bd4e903103b85f614a2e98828b6fa55352550e58ddf53151cb4b4fe0bded9
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `pyproject.toml`.
 | Type | Configuration |
 | Language | toml |
 | Path | `pyproject.toml` |
-| Bytes | 2770 |
-| Lines | 130 |
+| Bytes | 2870 |
+| Lines | 137 |
 
 ## Content
 
@@ -142,6 +142,13 @@ line-ending = "auto"
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
+
+[tool.coverage.run]
+source = ["okfoo"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
 
 [tool.mypy]
 python_version = "3.12"

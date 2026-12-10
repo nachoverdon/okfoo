@@ -26,8 +26,11 @@ All four must pass before a pull request:
 uv run ruff format --check src tests
 uv run ruff check src tests
 uv run mypy src
-uv run pytest
+uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
 ```
+
+The CI coverage floor is **85%** (statements). Lowering it requires an explicit
+decision in the pull request; raising it is always welcome.
 
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
