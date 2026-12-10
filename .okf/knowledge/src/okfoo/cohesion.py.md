@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:22:05+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cohesion.py
   title: src/okfoo/cohesion.py
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 4bd6daac29d1376368e6e907a03c58c2be136fdbfa0b9dbb978ea578ba6a25a8
+  last_modified: '2026-12-10T13:22:05+00:00'
+x-okfoo-source-hash: b513654a5ab38b31986f5b95c503a6d31c91bf18e71ef87edd52fce4ecf56461
 okf_id: okf_3416e43e6ada7a01628a9fb6a82150ac
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/cohesion.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cohesion.py` |
-| Bytes | 8114 |
-| Lines | 255 |
+| Bytes | 8362 |
+| Lines | 269 |
 
 ## Symbols
 
@@ -397,4 +397,18 @@ def analyze_cohesion(
     groups = find_components(matrix, tau)
     components = [Component(section_indices=g) for g in groups]
     return CohesionResult(sections=sections, components=components)
+
+
+__all__ = [
+    "CohesionResult",
+    "Component",
+    "Section",
+    "analyze_cohesion",
+    "build_similarity_matrix",
+    "compute_tfidf_vectors",
+    "find_components",
+    "merge_micro_sections",
+    "split_into_sections",
+    "tokenize",
+]
 ```

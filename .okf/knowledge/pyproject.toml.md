@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:47:46+00:00'
+  at: '2026-12-10T13:52:33+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-10T10:47:46+00:00'
-x-okfoo-source-hash: 153718fa03fcc7856345b542c3d80d643a8a52257ec954884c2e3b442602252b
+  last_modified: '2026-12-10T13:52:33+00:00'
+x-okfoo-source-hash: f08dfa6c133372243a382ac7453224b79d693cebc82ccf2e264ab43de79a6dc4
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `pyproject.toml`.
 | Type | Configuration |
 | Language | toml |
 | Path | `pyproject.toml` |
-| Bytes | 2770 |
-| Lines | 130 |
+| Bytes | 2905 |
+| Lines | 138 |
 
 ## Content
 
@@ -43,7 +43,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "okfoo"
-version = "0.4.0"
+version = "1.0.0"
 description = "OKF v0.3 knowledge base generator, validator and search for Python."
 readme = "README.md"
 license = "MIT"
@@ -66,7 +66,7 @@ keywords = [
   "mcp",
 ]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
@@ -117,6 +117,7 @@ site = [
 dev = [
   "pytest>=8.0",
   "pytest-cov>=7.0",
+  "hypothesis>=6.100",
   "ruff>=0.6",
   "mypy>=1.11",
   "types-PyYAML>=6.0",
@@ -142,6 +143,13 @@ line-ending = "auto"
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
+
+[tool.coverage.run]
+source = ["okfoo"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
 
 [tool.mypy]
 python_version = "3.12"

@@ -91,7 +91,7 @@ def _validate_tags(tags: list[str] | tuple[str, ...]) -> tuple[str, ...]:
 def slugify(value: str, *, fallback: str = "capture") -> str:
     """Turn arbitrary text into a safe lowercase slug."""
     slug = _SLUG_RE.sub("-", value.lower()).strip("-")
-    return (slug or fallback)[:64]
+    return (slug or fallback)[:64].strip("-") or "capture"
 
 
 class _IdempotencyStore:

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "okfoo"
-version = "0.4.0"
+version = "1.0.0"
 description = "OKF v0.3 knowledge base generator, validator and search for Python."
 readme = "README.md"
 license = "MIT"
@@ -27,7 +27,7 @@ keywords = [
   "mcp",
 ]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
@@ -78,6 +78,7 @@ site = [
 dev = [
   "pytest>=8.0",
   "pytest-cov>=7.0",
+  "hypothesis>=6.100",
   "ruff>=0.6",
   "mypy>=1.11",
   "types-PyYAML>=6.0",
@@ -103,6 +104,13 @@ line-ending = "auto"
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
+
+[tool.coverage.run]
+source = ["okfoo"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
 
 [tool.mypy]
 python_version = "3.12"

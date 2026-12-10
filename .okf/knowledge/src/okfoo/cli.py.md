@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:50:03+00:00'
+  at: '2026-12-10T13:49:17+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T11:50:03+00:00'
-x-okfoo-source-hash: bef3f60efb89cd2a946e5f29d7ccb69b836b7630fbb964a01b1c0c302c98c2b2
+  last_modified: '2026-12-10T13:49:17+00:00'
+x-okfoo-source-hash: 872eeb6de535be56e26743b027f4293a3f0907f092f1f55e722d6cd20d94aba8
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,51 +29,51 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 66404 |
-| Lines | 1811 |
+| Bytes | 68586 |
+| Lines | 1873 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_print_audit_stats` | 161 |
-| function | `_aggregate_audit_stats` | 189 |
-| function | `_write_audit_report` | 212 |
-| function | `_diff_indexes` | 224 |
-| function | `_vault_index` | 246 |
-| function | `_validate_full_vault` | 260 |
-| function | `_cmd_validate` | 317 |
-| function | `_cmd_validate_manifest` | 390 |
-| function | `_cmd_audit` | 406 |
-| function | `_index_one` | 512 |
-| function | `_cmd_index` | 533 |
-| function | `_cmd_init` | 572 |
-| function | `_cmd_sync` | 595 |
-| function | `_cmd_watch` | 621 |
-| function | `_cmd_add` | 633 |
-| function | `_cmd_prune` | 679 |
-| function | `_default_index_path` | 693 |
-| function | `_embedder_for_store` | 697 |
-| function | `_cmd_search` | 734 |
-| function | `_cmd_status` | 837 |
-| function | `_cmd_graph` | 863 |
-| function | `_dot_escape` | 899 |
-| function | `_cmd_export` | 903 |
-| function | `_cmd_bench` | 936 |
-| function | `_cmd_doctor` | 958 |
-| function | `_cmd_manifest` | 986 |
-| function | `_cmd_context` | 1029 |
-| function | `_cmd_mcp` | 1042 |
-| function | `_cmd_identity` | 1084 |
-| function | `_cmd_memory` | 1118 |
-| function | `_cmd_capture` | 1150 |
-| function | `_cmd_hook` | 1180 |
-| function | `_cmd_vector` | 1198 |
-| function | `_cmd_eval` | 1244 |
-| function | `_cmd_agent` | 1369 |
-| function | `_cmd_dashboard` | 1399 |
-| function | `build_parser` | 1410 |
-| function | `main` | 1802 |
+| function | `_print_audit_stats` | 169 |
+| function | `_aggregate_audit_stats` | 197 |
+| function | `_write_audit_report` | 220 |
+| function | `_diff_indexes` | 232 |
+| function | `_vault_index` | 254 |
+| function | `_validate_full_vault` | 268 |
+| function | `_cmd_validate` | 325 |
+| function | `_cmd_validate_manifest` | 398 |
+| function | `_cmd_audit` | 414 |
+| function | `_index_one` | 520 |
+| function | `_cmd_index` | 541 |
+| function | `_cmd_init` | 580 |
+| function | `_cmd_sync` | 603 |
+| function | `_cmd_watch` | 632 |
+| function | `_cmd_add` | 647 |
+| function | `_cmd_prune` | 693 |
+| function | `_default_index_path` | 707 |
+| function | `_embedder_for_store` | 711 |
+| function | `_cmd_search` | 748 |
+| function | `_cmd_status` | 851 |
+| function | `_cmd_graph` | 877 |
+| function | `_dot_escape` | 913 |
+| function | `_cmd_export` | 917 |
+| function | `_cmd_bench` | 950 |
+| function | `_cmd_doctor` | 983 |
+| function | `_cmd_manifest` | 1011 |
+| function | `_cmd_context` | 1054 |
+| function | `_cmd_mcp` | 1067 |
+| function | `_cmd_identity` | 1109 |
+| function | `_cmd_memory` | 1143 |
+| function | `_cmd_capture` | 1175 |
+| function | `_cmd_hook` | 1205 |
+| function | `_cmd_vector` | 1223 |
+| function | `_cmd_eval` | 1269 |
+| function | `_cmd_agent` | 1394 |
+| function | `_cmd_dashboard` | 1424 |
+| function | `build_parser` | 1435 |
+| function | `main` | 1864 |
 
 ## API Documentation
 
@@ -129,7 +129,7 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
-from okfoo.bench import benchmark, format_table
+from okfoo.bench import benchmark, budget_failures, format_table, load_budget
 from okfoo.cache import run_validate_cached
 from okfoo.capture import CaptureError, append_log, capture_feedback, capture_note
 from okfoo.dashboard import build_graph
@@ -145,6 +145,8 @@ from okfoo.eval import (
     evaluate_grouped,
 )
 from okfoo.generate import (
+    DEFAULT_API_MAX_PER_FILE,
+    DEFAULT_API_MIN_LINES,
     DEFAULT_OUTPUT,
     DEFAULT_STATE,
     generate,
@@ -204,6 +206,12 @@ profile:
       optional: [title, description, resource, tags, sources, generated, verified,
                  status, superseded_by, stale_after, okf_id,
                  x-okfoo-source-hash]
+      status_values: [draft, stable, deprecated]
+    API:
+      required: [type]
+      optional: [title, description, resource, tags, sources, generated, verified,
+                 status, superseded_by, stale_after, okf_id,
+                 x-okfoo-source-hash, x-okfoo-api-source, x-okfoo-api-symbol]
       status_values: [draft, stable, deprecated]
     Document:
       required: [type]
@@ -400,9 +408,9 @@ def _validate_full_vault(
             all_errors.extend(errors)
         else:
             for error in errors:
-                icon = "❌" if error.severity == "error" else "⚠️"
+                label = "error" if error.severity == "error" else "warning"
                 print(
-                    f"{icon} [{error.code}] [{bundle.path.name}] "
+                    f"{label}: [{error.code}] [{bundle.path.name}] "
                     f"{error.file} — {error.message}"
                 )
     if args.json_output:
@@ -414,7 +422,7 @@ def _validate_full_vault(
             )
         )
     elif max_code == 0:
-        print("✅ All files are OKF-conformant.")
+        print("OK: All files are OKF-conformant.")
     if getattr(args, "strict", False) and max_code == 0 and warning_count:
         if not args.json_output:
             print(f"Strict mode: {warning_count} warning(s) treated as failure.")
@@ -485,7 +493,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             icon = "❌" if error.severity == "error" else "⚠️"
             print(f"{icon} [{error.code}] {error.file} — {error.message}")
         if not errors:
-            print("✅ All files are OKF-conformant.")
+            print("OK: All files are OKF-conformant.")
         else:
             errs = sum(1 for e in errors if e.severity == "error")
             warns = sum(1 for e in errors if e.severity == "warning")
@@ -598,12 +606,4 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         print(
             "Error: Provide either --manifest, both --bundle and --vault, "
             "or --vault pointing to an okf-vault.json.",
-            file=sys.stderr,
-        )
-        return 2
-
-    try:
-        report = run_audit(bundle_paths, vault_paths, manifest=manifest_obj)
-    except AuditError as exc:
-        print(f"Audit error: {exc}", file=sys.stderr)
 ```

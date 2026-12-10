@@ -157,6 +157,10 @@ DEFAULT_MAX_BYTES = 1_000_000
 DEFAULT_MAX_EXCERPT_LINES = 500
 DEFAULT_MAX_EXCERPT_CHARS = 20_000
 DOCUMENT_MAX_EXCERPT_CHARS = 200_000
+API_CONCEPT_TYPE = "API"
+DEFAULT_API_MIN_LINES = 400
+DEFAULT_API_MAX_PER_FILE = 20
+API_SNIPPET_LINES = 24
 
 _STATE_VERSION = 1
 
@@ -605,6 +609,164 @@ def extract_documentation(
     return []
 
 
+@dataclass(frozen=True)
+class ApiSymbol:
+    """A symbol that can become a per-symbol ``API`` concept."""
+
+    kind: str
+    name: str
+    line: int
+    documentation: DocComment | None = None
+
+
+@beartype
+def _is_private_symbol(name: str) -> bool:
+    """Return True for names that are conventionally private."""
+    return name.rsplit(".", 1)[-1].startswith("_")
+
+
+@beartype
+def extract_api_symbols(
+    path: Path, *, max_symbols: int = DEFAULT_API_MAX_PER_FILE
+) -> list[ApiSymbol]:
+    """Extract public symbols and match them to their documentation.
+
+    Doc comments are matched by symbol name, which is how GoDoc, JSDoc and
+    Javadoc blocks line up with declarations. Python's ``Class.method`` names
+    match the equivalent docstring names. Private (``_``-prefixed) names are
+    skipped.
+
+    Args:
+        path: Source file.
+        max_symbols: Cap on returned symbols.
+
+    Returns:
+        Symbols in file order, with documentation when one was found.
+    """
+    docs: dict[str, DocComment] = {}
+    for doc in extract_documentation(path):
+        docs.setdefault(doc.name, doc)
+    symbols: list[ApiSymbol] = []
+    for kind, name, line in extract_symbols(path):
+        if _is_private_symbol(name):
+            continue
+        symbols.append(ApiSymbol(kind, name, line, docs.get(name)))
+        if len(symbols) >= max_symbols:
+            break
+    return symbols
+
+
+@beartype
+def _symbol_slug(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return slug[:60].rstrip("-") or "symbol"
+
+
+@beartype
+def api_concept_path_for(output: Path, source: SourceFile, symbol: ApiSymbol) -> Path:
+    """Return the deterministic concept path for one API symbol."""
+    filename = (
+        f"{source.relative.name}--{symbol.line:04d}-{_symbol_slug(symbol.name)}.md"
+    )
+    return output / "api" / source.relative.parent / filename
+
+
+@beartype
+def _symbol_snippet(
+    path: Path, line: int, *, max_lines: int = API_SNIPPET_LINES
+) -> str:
+    """Read a bounded source excerpt starting at ``line`` (1-based)."""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return ""
+    start = max(0, line - 1)
+    return "\n".join(lines[start : start + max_lines]).rstrip()
+
+
+@beartype
+def _fenced(text: str, language: str = "") -> str:
+    """Wrap ``text`` in a fence longer than any run of backticks it contains."""
+    longest = max((len(match) for match in re.findall(r"`+", text)), default=0)
+    fence = "`" * max(3, longest + 1)
+    return f"{fence}{language}\n{text}\n{fence}\n"
+
+
+@beartype
+def render_api_concept(
+    source: SourceFile,
+    symbol: ApiSymbol,
+    *,
+    generated_at: str | None = None,
+    snippet: str | None = None,
+    okf_id: str | None = None,
+    source_hash: str | None = None,
+) -> str:
+    """Render one per-symbol ``API`` concept.
+
+    The concept carries the symbol kind and location, its extracted
+    documentation (when available), a bounded source snippet, and provenance
+    back to the source file. It is intentionally smaller than the file
+    concept so a search hit points at a single function or type.
+
+    Args:
+        source: Scanned source file containing the symbol.
+        symbol: Symbol to render.
+        generated_at: Timestamp to reuse; defaults to now.
+        snippet: Precomputed source excerpt (read from the file when None).
+        okf_id: Existing stable identity to preserve.
+        source_hash: Source content hash for freshness checks.
+
+    Returns:
+        Serialized Markdown concept.
+    """
+    stamp = generated_at or datetime.now(UTC).replace(microsecond=0).isoformat()
+    relative = source.relative.as_posix()
+    body = (
+        f"# Overview\n\n"
+        f"`{symbol.kind}` `{symbol.name}` from `{relative}` "
+        f"(line {symbol.line}).\n"
+    )
+    documentation = (
+        symbol.documentation.text.strip() if symbol.documentation is not None else ""
+    )
+    if documentation:
+        body += f"\n## Documentation\n\n{_fenced(documentation, 'text')}"
+    if snippet is None:
+        snippet = _symbol_snippet(source.path, symbol.line)
+    if snippet:
+        language = source.language if source.language != "unknown" else ""
+        body += f"\n## Source\n\n{_fenced(snippet, language)}"
+    first_line = documentation.splitlines()[0].strip() if documentation else ""
+    description = first_line[:160] or (
+        f"{symbol.kind} `{symbol.name}` from {relative} ({source.language})."
+    )
+    concept = new_concept(
+        concept_type=API_CONCEPT_TYPE,
+        title=symbol.name,
+        description=description,
+        resource=f"/{relative}#{symbol.name}",
+        tags=(source.language, "api", symbol.kind),
+        body=body,
+    )
+    concept.frontmatter["generated"] = {"by": GENERATOR_ACTOR, "at": stamp}
+    concept.frontmatter["sources"] = [
+        {
+            "id": "source",
+            "resource": f"/{relative}",
+            "title": relative,
+            "last_modified": stamp,
+        }
+    ]
+    concept.frontmatter["x-okfoo-api-source"] = relative
+    concept.frontmatter["x-okfoo-api-symbol"] = symbol.name
+    if source_hash:
+        concept.frontmatter["x-okfoo-source-hash"] = source_hash
+    if okf_id:
+        concept.frontmatter["okf_id"] = okf_id
+    return serialize_concept(concept)
+
+
 @beartype
 def scan_files(
     repo: Path,
@@ -861,6 +1023,9 @@ def generate(
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
     jobs: int = 0,
+    api_concepts: bool = False,
+    api_min_lines: int = DEFAULT_API_MIN_LINES,
+    api_max_per_file: int = DEFAULT_API_MAX_PER_FILE,
 ) -> GenerateReport:
     """Generate or incrementally update a knowledge bundle from ``repo``.
 
@@ -874,6 +1039,9 @@ def generate(
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
         jobs: Worker threads (0 = CPU count, 1 = sequential).
+        api_concepts: Also emit per-symbol ``API`` concepts for large files.
+        api_min_lines: Minimum source line count for API concepts.
+        api_max_per_file: Cap on per-symbol concepts per source file.
 
     Returns:
         A :class:`GenerateReport`.
@@ -907,15 +1075,19 @@ def generate(
     )
     previous_files = state.get("files", {})
 
-    def _plan(source: SourceFile) -> tuple[SourceFile, Path, dict[str, Any], str]:
-        destination = concept_path_for(output_dir, source)
+    def _concept_ref(path: Path) -> str:
         try:
-            concept_ref = destination.relative_to(root).as_posix()
+            return path.relative_to(root).as_posix()
         except ValueError:
-            concept_ref = str(destination.resolve())
+            return str(path.resolve())
+
+    def _plan(
+        source: SourceFile,
+    ) -> tuple[SourceFile, Path, dict[str, Any], str, list[tuple[Path, str]]]:
+        destination = concept_path_for(output_dir, source)
         record = {
             "source": source.relative.as_posix(),
-            "concept": concept_ref,
+            "concept": _concept_ref(destination),
             "size": source.size,
             "lines": source.lines,
             "hash": source.content_hash,
@@ -951,7 +1123,35 @@ def generate(
             okf_id=preserved_id,
             source_hash=source.content_hash,
         )
-        return source, destination, record, content
+
+        api_entries: list[tuple[Path, str]] = []
+        api_refs: list[str] = []
+        if api_concepts and source.lines >= api_min_lines:
+            for symbol in extract_api_symbols(
+                source.path, max_symbols=api_max_per_file
+            ):
+                api_path = api_concept_path_for(output_dir, source, symbol)
+                existing_api = (
+                    parse_concept(api_path, root=output_dir)
+                    if api_path.exists()
+                    else None
+                )
+                api_entries.append(
+                    (
+                        api_path,
+                        render_api_concept(
+                            source,
+                            symbol,
+                            generated_at=file_stamp,
+                            okf_id=existing_api.okf_id if existing_api else None,
+                            source_hash=source.content_hash,
+                        ),
+                    )
+                )
+                api_refs.append(_concept_ref(api_path))
+        if api_refs:
+            record["api"] = api_refs
+        return source, destination, record, content, api_entries
 
     workers = max(1, jobs or (os.cpu_count() or 1))
     if workers == 1:
@@ -960,17 +1160,54 @@ def generate(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             plans = list(pool.map(_plan, sources))
 
-    for source, destination, record, content in plans:
-        new_records[source.relative.as_posix()] = record
+    def _write(destination: Path, content: str) -> None:
         if destination.exists() and destination.read_text(encoding="utf-8") == content:
             report.unchanged.append(destination)
-            continue
+            return
         if dry_run:
             report.written.append(destination)
-            continue
+            return
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(content, encoding="utf-8")
         report.written.append(destination)
+
+    current_api: set[Path] = set()
+    for source, destination, record, content, api_entries in plans:
+        new_records[source.relative.as_posix()] = record
+        _write(destination, content)
+        for api_path, api_content in api_entries:
+            current_api.add(api_path)
+            _write(api_path, api_content)
+
+    # Remove API concepts that were generated for a previous run but are no
+    # longer part of the plan: deleted symbols, files that dropped below the
+    # threshold, or an invocation with API concepts disabled.
+    previous_api: set[Path] = set()
+    previous_records = (
+        previous_files.values() if isinstance(previous_files, dict) else ()
+    )
+    for record in previous_records:
+        if not isinstance(record, dict):
+            continue
+        raw_api = record.get("api")
+        if not isinstance(raw_api, list):
+            continue
+        for raw_path in raw_api:
+            if not isinstance(raw_path, str):
+                continue
+            candidate = Path(raw_path)
+            previous_api.add(candidate if candidate.is_absolute() else root / candidate)
+    for api_file in sorted(previous_api - current_api):
+        if not api_file.exists():
+            continue
+        concept = parse_concept(api_file, root=output_dir)
+        if concept is None or concept.generated is None:
+            continue
+        if not concept.generated.by.startswith("okfoo/"):
+            continue
+        if not dry_run:
+            api_file.unlink()
+        report.pruned.append(api_file)
 
     # Prune generated concepts whose source no longer exists. Checking the
     # filesystem (rather than only the changed-set) also catches deletions,
@@ -1037,7 +1274,10 @@ def prune_orphans(
         raw = concept.frontmatter.get("resource")
         if not isinstance(raw, str):
             continue
-        source = root / raw.lstrip("/")
+        # Per-symbol API concepts point at `/path#symbol`; the fragment is not
+        # part of the filesystem path.
+        source_path = raw.split("#", 1)[0]
+        source = root / source_path.lstrip("/")
         if source.exists():
             continue
         if not dry_run:
@@ -1105,13 +1345,19 @@ def uninstall_hook(repo: Path, *, hook_type: str = "post-commit") -> bool:
 
 
 __all__ = [
+    "API_CONCEPT_TYPE",
+    "DEFAULT_API_MAX_PER_FILE",
+    "DEFAULT_API_MIN_LINES",
     "DEFAULT_OUTPUT",
     "DEFAULT_STATE",
+    "ApiSymbol",
     "DocComment",
     "GenerateReport",
     "SourceFile",
+    "api_concept_path_for",
     "classify",
     "concept_path_for",
+    "extract_api_symbols",
     "extract_documentation",
     "extract_symbols",
     "generate",
@@ -1121,6 +1367,7 @@ __all__ = [
     "install_hook",
     "load_state",
     "prune_orphans",
+    "render_api_concept",
     "render_source_concept",
     "save_state",
     "scan_files",

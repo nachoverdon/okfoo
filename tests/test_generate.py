@@ -2,22 +2,29 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from okfoo.generate import (
     DEFAULT_EXCLUDES,
+    ApiSymbol,
+    DocComment,
+    SourceFile,
+    api_concept_path_for,
     classify,
+    extract_api_symbols,
     extract_documentation,
     extract_symbols,
     generate,
     git_head,
     install_hook,
     prune_orphans,
+    render_api_concept,
     scan_files,
     uninstall_hook,
 )
-from okfoo.parser import load_bundle
+from okfoo.parser import load_bundle, parse_concept
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -131,6 +138,212 @@ def test_extract_documentation_rust(tmp_path: Path) -> None:
     assert docs[0].kind == "fn"
     assert docs[0].name == "run"
     assert "Runs the work" in docs[0].text
+
+
+def test_extract_api_symbols_matches_docs_and_skips_private(tmp_path: Path) -> None:
+    path = tmp_path / "app.py"
+    path.write_text(
+        '"""Module docs."""\n\n'
+        "def retry():\n"
+        '    """Retry with backoff."""\n'
+        "    pass\n\n"
+        "def _internal():\n"
+        '    """Private helper."""\n'
+        "    pass\n\n"
+        "class Client:\n"
+        '    """Client docs."""\n\n'
+        "    def send(self):\n"
+        '        """Send a request."""\n',
+        encoding="utf-8",
+    )
+    symbols = extract_api_symbols(path)
+    by_name = {symbol.name: symbol for symbol in symbols}
+    assert "retry" in by_name
+    assert "Client" in by_name
+    assert "Client.send" in by_name
+    assert "_internal" not in by_name
+    assert by_name["retry"].documentation is not None
+    assert "backoff" in by_name["retry"].documentation.text
+
+
+def test_extract_api_symbols_non_python(tmp_path: Path) -> None:
+    go = tmp_path / "a.go"
+    go.write_text(
+        "package a\n\n// Run does the work.\nfunc Run() {}\n\n"
+        "// Config holds settings.\ntype Config struct{}\n",
+        encoding="utf-8",
+    )
+    go_symbols = {symbol.name: symbol for symbol in extract_api_symbols(go)}
+    assert go_symbols["Run"].documentation is not None
+    assert "does the work" in go_symbols["Run"].documentation.text
+    assert go_symbols["Config"].documentation is not None
+
+    java = tmp_path / "Widget.java"
+    java.write_text(
+        "/** A widget. */\npublic class Widget {\n"
+        "    /** Runs it. */\n    public void run() {}\n}\n",
+        encoding="utf-8",
+    )
+    java_symbols = {symbol.name: symbol for symbol in extract_api_symbols(java)}
+    assert java_symbols["Widget"].documentation is not None
+    assert java_symbols["run"].documentation is not None
+
+    rust = tmp_path / "a.rs"
+    rust.write_text("/// Runs it.\npub fn run() {}\n", encoding="utf-8")
+    rust_symbols = {symbol.name: symbol for symbol in extract_api_symbols(rust)}
+    assert rust_symbols["run"].documentation is not None
+
+
+def test_render_api_concept_has_documentation_and_provenance(tmp_path: Path) -> None:
+    path = tmp_path / "app.py"
+    path.write_text("def retry():\n    pass\n", encoding="utf-8")
+    source = SourceFile(
+        path=path,
+        relative=PurePosixPath("pkg/app.py"),
+        concept_type="Source",
+        language="python",
+        size=path.stat().st_size,
+        lines=2,
+    )
+    symbol = ApiSymbol(
+        "function",
+        "retry",
+        1,
+        DocComment("function", "retry", 1, "Retry with backoff."),
+    )
+    content = render_api_concept(
+        source,
+        symbol,
+        generated_at="2026-01-01T00:00:00+00:00",
+        snippet="def retry():\n    pass",
+        source_hash="abc123",
+    )
+    concept_path = tmp_path / "api.md"
+    concept_path.write_text(content, encoding="utf-8")
+    concept = parse_concept(concept_path, root=tmp_path)
+    assert concept is not None
+    assert concept.type == "API"
+    assert concept.title == "retry"
+    assert concept.resource == "/pkg/app.py#retry"
+    assert "Retry with backoff." in concept.body
+    assert "def retry" in concept.body
+    assert concept.frontmatter["x-okfoo-api-source"] == "pkg/app.py"
+    assert concept.frontmatter["x-okfoo-api-symbol"] == "retry"
+    assert "okf_id" not in concept.frontmatter
+
+
+def test_api_concept_path_is_deterministic() -> None:
+    source = SourceFile(
+        path=Path("app.py"),
+        relative=PurePosixPath("pkg/app.py"),
+        concept_type="Source",
+        language="python",
+        size=1,
+        lines=1,
+    )
+    symbol = ApiSymbol("function", "Retry.Now", 3)
+    path = api_concept_path_for(Path("out"), source, symbol)
+    assert path == Path("out/api/pkg/app.py--0003-retry-now.md")
+
+
+def test_generate_api_concepts_for_large_files(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text(
+        '"""App module."""\n\n'
+        "def retry():\n"
+        '    """Retry with backoff."""\n'
+        "    pass\n\n"
+        "def _internal():\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    api_files = [p for p in report.written if "/api/" in p.as_posix()]
+    assert len(api_files) == 1
+    concepts = load_bundle(tmp_path / ".okf" / "knowledge")
+    api = [c for c in concepts if c.type == "API"]
+    assert [c.title for c in api] == ["retry"]
+    assert "Retry with backoff." in api[0].body
+
+    state = (tmp_path / ".okf" / "state.json").read_text(encoding="utf-8")
+    assert "api" in state
+
+
+def test_generate_api_concepts_respects_threshold(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=100,
+    )
+    assert not [p for p in report.written if "/api/" in p.as_posix()]
+
+
+def test_generate_prunes_stale_api_concepts(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    source = tmp_path / "app.py"
+    source.write_text(
+        "def first():\n    pass\n\ndef second():\n    pass\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    first_api = list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+    assert len(first_api) == 2
+
+    source.write_text("def first():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "remove second")
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    assert any("second" in p.name for p in report.pruned)
+    remaining = list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+    assert len(remaining) == 1
+    assert "first" in remaining[0].name
+
+
+def test_generate_api_concepts_can_be_disabled(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=False,
+        api_min_lines=1,
+    )
+    assert report.pruned
+    assert not list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
 
 
 def test_generated_concept_includes_documentation(tmp_path: Path) -> None:
@@ -252,8 +465,9 @@ def test_generate_to_external_output(tmp_path: Path) -> None:
     report = generate(repo, output=output, incremental=False, jobs=2)
     assert (output / "app.py.md").exists()
     assert report.written
-    state = (repo / ".okf" / "state.json").read_text(encoding="utf-8")
-    assert str(output / "app.py.md") in state
+    state = json.loads((repo / ".okf" / "state.json").read_text(encoding="utf-8"))
+    concepts = {Path(record["concept"]) for record in state["files"].values()}
+    assert (output / "app.py.md").resolve() in concepts
 
 
 def test_generate_creates_concepts(tmp_path: Path) -> None:
@@ -353,6 +567,37 @@ def test_prune_orphans_only_touches_generated(tmp_path: Path) -> None:
     assert generated in removed
     assert not generated.exists()
     assert authored.exists()
+
+
+def test_prune_orphans_keeps_api_concepts_with_live_source(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    api = bundle / "api.md"
+    api.write_text(
+        "---\ntype: API\nresource: /app.py#retry\n"
+        "generated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
+        encoding="utf-8",
+    )
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert removed == []
+    assert api.exists()
+
+
+def test_prune_orphans_removes_api_concepts_with_missing_source(
+    tmp_path: Path,
+) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    api = bundle / "api.md"
+    api.write_text(
+        "---\ntype: API\nresource: /gone.py#retry\n"
+        "generated: {by: okfoo/scanner, at: '2026-01-01'}\n---\n",
+        encoding="utf-8",
+    )
+    removed = prune_orphans(tmp_path, output=Path("bundle"))
+    assert removed == [api]
+    assert not api.exists()
 
 
 def test_git_hook_install_uninstall(tmp_path: Path) -> None:
