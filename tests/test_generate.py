@@ -3,21 +3,27 @@
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from okfoo.generate import (
     DEFAULT_EXCLUDES,
+    ApiSymbol,
+    DocComment,
+    SourceFile,
+    api_concept_path_for,
     classify,
+    extract_api_symbols,
     extract_documentation,
     extract_symbols,
     generate,
     git_head,
     install_hook,
     prune_orphans,
+    render_api_concept,
     scan_files,
     uninstall_hook,
 )
-from okfoo.parser import load_bundle
+from okfoo.parser import load_bundle, parse_concept
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -131,6 +137,84 @@ def test_extract_documentation_rust(tmp_path: Path) -> None:
     assert docs[0].kind == "fn"
     assert docs[0].name == "run"
     assert "Runs the work" in docs[0].text
+
+
+def test_extract_api_symbols_matches_docs_and_skips_private(tmp_path: Path) -> None:
+    path = tmp_path / "app.py"
+    path.write_text(
+        '"""Module docs."""\n\n'
+        "def retry():\n"
+        '    """Retry with backoff."""\n'
+        "    pass\n\n"
+        "def _internal():\n"
+        '    """Private helper."""\n'
+        "    pass\n\n"
+        "class Client:\n"
+        '    """Client docs."""\n\n'
+        "    def send(self):\n"
+        '        """Send a request."""\n',
+        encoding="utf-8",
+    )
+    symbols = extract_api_symbols(path)
+    by_name = {symbol.name: symbol for symbol in symbols}
+    assert "retry" in by_name
+    assert "Client" in by_name
+    assert "Client.send" in by_name
+    assert "_internal" not in by_name
+    assert by_name["retry"].documentation is not None
+    assert "backoff" in by_name["retry"].documentation.text
+
+
+def test_render_api_concept_has_documentation_and_provenance(tmp_path: Path) -> None:
+    path = tmp_path / "app.py"
+    path.write_text("def retry():\n    pass\n", encoding="utf-8")
+    source = SourceFile(
+        path=path,
+        relative=PurePosixPath("pkg/app.py"),
+        concept_type="Source",
+        language="python",
+        size=path.stat().st_size,
+        lines=2,
+    )
+    symbol = ApiSymbol(
+        "function",
+        "retry",
+        1,
+        DocComment("function", "retry", 1, "Retry with backoff."),
+    )
+    content = render_api_concept(
+        source,
+        symbol,
+        generated_at="2026-01-01T00:00:00+00:00",
+        snippet="def retry():\n    pass",
+        source_hash="abc123",
+    )
+    concept_path = tmp_path / "api.md"
+    concept_path.write_text(content, encoding="utf-8")
+    concept = parse_concept(concept_path, root=tmp_path)
+    assert concept is not None
+    assert concept.type == "API"
+    assert concept.title == "retry"
+    assert concept.resource == "/pkg/app.py#retry"
+    assert "Retry with backoff." in concept.body
+    assert "def retry" in concept.body
+    assert concept.frontmatter["x-okfoo-api-source"] == "pkg/app.py"
+    assert concept.frontmatter["x-okfoo-api-symbol"] == "retry"
+    assert "okf_id" not in concept.frontmatter
+
+
+def test_api_concept_path_is_deterministic() -> None:
+    source = SourceFile(
+        path=Path("app.py"),
+        relative=PurePosixPath("pkg/app.py"),
+        concept_type="Source",
+        language="python",
+        size=1,
+        lines=1,
+    )
+    symbol = ApiSymbol("function", "Retry.Now", 3)
+    path = api_concept_path_for(Path("out"), source, symbol)
+    assert path == Path("out/api/pkg/app.py--0003-retry-now.md")
 
 
 def test_generated_concept_includes_documentation(tmp_path: Path) -> None:
