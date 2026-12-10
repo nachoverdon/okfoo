@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:10:13+00:00'
+  at: '2026-12-10T10:32:15+00:00'
 sources:
 - id: source
   resource: /src/okfoo/importer.py
   title: src/okfoo/importer.py
-  last_modified: '2026-12-10T09:10:13+00:00'
-x-okfoo-source-hash: 672bdde67000fd521d4f35ee01d93119262b91355b7ceec7f95135a40759d962
+  last_modified: '2026-12-10T10:32:15+00:00'
+x-okfoo-source-hash: 4230baddf1f906ed39faf8b89a919e58afcdb3900ed4d9cac6eebd34975249f3
 okf_id: okf_9340cbf860cfa0cf32dea3a2f53b9b6f
 ---
 
@@ -29,38 +29,39 @@ Auto-generated concept for `src/okfoo/importer.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/importer.py` |
-| Bytes | 17122 |
-| Lines | 539 |
+| Bytes | 18927 |
+| Lines | 591 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ImportError_` | 51 |
-| class | `ImportResult` | 56 |
-| class | `_HTMLTextExtractor` | 70 |
-| method | `_HTMLTextExtractor.__init__` | 75 |
-| method | `_HTMLTextExtractor.handle_starttag` | 80 |
-| method | `_HTMLTextExtractor.handle_endtag` | 86 |
-| method | `_HTMLTextExtractor.handle_data` | 92 |
-| method | `_HTMLTextExtractor.text` | 96 |
-| function | `_convert_markdown` | 102 |
-| function | `_convert_text` | 115 |
-| function | `_convert_csv` | 121 |
-| function | `_escape_cell` | 140 |
-| function | `_convert_html` | 145 |
-| function | `_convert_pdf` | 166 |
-| function | `_convert_docx` | 182 |
-| function | `_convert_xlsx` | 196 |
-| function | `_convert_pptx` | 221 |
-| function | `_convert_ebook` | 239 |
-| function | `convert` | 291 |
-| function | `_first_heading` | 317 |
-| function | `chunk_markdown` | 326 |
-| function | `_target_for` | 375 |
-| function | `_render_document` | 386 |
-| function | `import_document` | 415 |
-| function | `import_documents` | 502 |
+| class | `ImportError_` | 54 |
+| class | `ImportResult` | 59 |
+| class | `_HTMLTextExtractor` | 73 |
+| method | `_HTMLTextExtractor.__init__` | 78 |
+| method | `_HTMLTextExtractor.handle_starttag` | 83 |
+| method | `_HTMLTextExtractor.handle_endtag` | 89 |
+| method | `_HTMLTextExtractor.handle_data` | 95 |
+| method | `_HTMLTextExtractor.text` | 99 |
+| function | `_convert_markdown` | 105 |
+| function | `_convert_text` | 118 |
+| function | `_convert_csv` | 124 |
+| function | `_escape_cell` | 143 |
+| function | `_convert_html` | 148 |
+| function | `_convert_pdf` | 169 |
+| function | `_convert_docx` | 185 |
+| function | `_convert_xlsx` | 199 |
+| function | `_convert_pptx` | 224 |
+| function | `_convert_ipynb` | 242 |
+| function | `_convert_ebook` | 290 |
+| function | `convert` | 343 |
+| function | `_first_heading` | 369 |
+| function | `chunk_markdown` | 378 |
+| function | `_target_for` | 427 |
+| function | `_render_document` | 438 |
+| function | `import_document` | 467 |
+| function | `import_documents` | 554 |
 
 ## API Documentation
 
@@ -88,6 +89,10 @@ Outcome of importing one document.
 [class] _HTMLTextExtractor
 
 Minimal HTML-to-text fallback when ``markdownify`` is unavailable.
+
+[function] _convert_ipynb
+
+Convert a Jupyter notebook to Markdown (markdown + code cells).
 
 [function] _convert_ebook
 
@@ -171,6 +176,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 import shutil
 import subprocess
@@ -200,6 +206,8 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
         ".mobi",
         ".azw",
         ".azw3",
+        ".epub",
+        ".ipynb",
     }
 )
 DEFAULT_CHUNK_WORDS = 2000
@@ -394,6 +402,54 @@ def _convert_pptx(path: Path) -> tuple[str, str, list[str]]:
 
 
 @beartype
+def _convert_ipynb(path: Path) -> tuple[str, str, list[str]]:
+    """Convert a Jupyter notebook to Markdown (markdown + code cells)."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, ValueError) as exc:
+        raise ImportError_(f"{path}: invalid notebook: {exc}") from exc
+    cells = payload.get("cells") if isinstance(payload, dict) else None
+    if not isinstance(cells, list):
+        raise ImportError_(f"{path}: notebook has no cells")
+
+    language = "python"
+    metadata = payload.get("metadata")
+    if isinstance(metadata, dict):
+        language_info = metadata.get("language_info")
+        if isinstance(language_info, dict):
+            name = language_info.get("name")
+            if isinstance(name, str) and name.strip():
+                language = name.strip()
+
+    parts: list[str] = []
+    title: str | None = None
+    for cell in cells:
+        if not isinstance(cell, dict):
+            continue
+        source = cell.get("source")
+        if isinstance(source, list):
+            text = "".join(str(part) for part in source)
+        elif isinstance(source, str):
+            text = source
+        else:
+            continue
+        if not text.strip():
+            continue
+        cell_type = cell.get("cell_type")
+        if cell_type == "markdown":
+            parts.append(text.strip())
+            if title is None:
+                title = _first_heading(text)
+        elif cell_type == "code":
+            parts.append(f"```{language}\n{text.rstrip()}\n```")
+
+    body = "\n\n".join(parts).strip()
+    if not body:
+        raise ImportError_(f"{path}: notebook has no text cells")
+    return body, title or path.stem, []
+
+
+@beartype
 def _convert_ebook(path: Path) -> tuple[str, str, list[str]]:
     """Convert MOBI/AZW via an external Calibre ``ebook-convert``.
 
@@ -442,6 +498,7 @@ _CONVERTERS = {
     ".mobi": _convert_ebook,
     ".azw": _convert_ebook,
     ".azw3": _convert_ebook,
+    ".ipynb": _convert_ipynb,
 }
 
 
@@ -604,54 +661,4 @@ def import_document(
     destination = _target_for(output, source, repo_root)
     try:
         resource = (
-            f"/{source.resolve().relative_to(repo_root.resolve()).as_posix()}"
-            if repo_root is not None
-            else str(source)
-        )
-    except ValueError:
-        resource = str(source)
-    written: list[Path] = [destination]
-
-    if not dry_run:
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(
-            _render_document(
-                markdown=markdown,
-                title=title,
-                source=source,
-                resource=resource,
-                stamp=stamp,
-            ),
-            encoding="utf-8",
-        )
-
-    word_count = len(markdown.split())
-    if word_count > chunk_words:
-        chunks = chunk_markdown(markdown)
-        for index, chunk in enumerate(chunks, start=1):
-            chunk_path = destination.with_name(f"{destination.stem}__c{index}.md")
-            written.append(chunk_path)
-            if dry_run:
-                continue
-            chunk_concept = new_concept(
-                concept_type="Document Chunk",
-                title=f"{title} — chunk {index}",
-                description=f"Derived chunk {index}/{len(chunks)} of {source.name}.",
-                resource=resource,
-                tags=("imported", "chunk"),
-                body=chunk,
-            )
-            chunk_concept.frontmatter["generated"] = {
-                "by": IMPORTER_ACTOR,
-                "at": stamp,
-            }
-            chunk_concept.frontmatter["derived"] = True
-            chunk_concept.frontmatter["derived_from"] = destination.relative_to(
-                output
-            ).as_posix()
-            chunk_path.write_text(serialize_concept(chunk_concept), encoding="utf-8")
-
-    return ImportResult(
-        source=source, concepts=tuple(written), title=title, warnings=tuple(warnings)
-    )
 ```

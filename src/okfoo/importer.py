@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 import shutil
 import subprocess
@@ -42,6 +43,8 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
         ".mobi",
         ".azw",
         ".azw3",
+        ".epub",
+        ".ipynb",
     }
 )
 DEFAULT_CHUNK_WORDS = 2000
@@ -236,6 +239,54 @@ def _convert_pptx(path: Path) -> tuple[str, str, list[str]]:
 
 
 @beartype
+def _convert_ipynb(path: Path) -> tuple[str, str, list[str]]:
+    """Convert a Jupyter notebook to Markdown (markdown + code cells)."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, ValueError) as exc:
+        raise ImportError_(f"{path}: invalid notebook: {exc}") from exc
+    cells = payload.get("cells") if isinstance(payload, dict) else None
+    if not isinstance(cells, list):
+        raise ImportError_(f"{path}: notebook has no cells")
+
+    language = "python"
+    metadata = payload.get("metadata")
+    if isinstance(metadata, dict):
+        language_info = metadata.get("language_info")
+        if isinstance(language_info, dict):
+            name = language_info.get("name")
+            if isinstance(name, str) and name.strip():
+                language = name.strip()
+
+    parts: list[str] = []
+    title: str | None = None
+    for cell in cells:
+        if not isinstance(cell, dict):
+            continue
+        source = cell.get("source")
+        if isinstance(source, list):
+            text = "".join(str(part) for part in source)
+        elif isinstance(source, str):
+            text = source
+        else:
+            continue
+        if not text.strip():
+            continue
+        cell_type = cell.get("cell_type")
+        if cell_type == "markdown":
+            parts.append(text.strip())
+            if title is None:
+                title = _first_heading(text)
+        elif cell_type == "code":
+            parts.append(f"```{language}\n{text.rstrip()}\n```")
+
+    body = "\n\n".join(parts).strip()
+    if not body:
+        raise ImportError_(f"{path}: notebook has no text cells")
+    return body, title or path.stem, []
+
+
+@beartype
 def _convert_ebook(path: Path) -> tuple[str, str, list[str]]:
     """Convert MOBI/AZW via an external Calibre ``ebook-convert``.
 
@@ -284,6 +335,7 @@ _CONVERTERS = {
     ".mobi": _convert_ebook,
     ".azw": _convert_ebook,
     ".azw3": _convert_ebook,
+    ".ipynb": _convert_ipynb,
 }
 
 

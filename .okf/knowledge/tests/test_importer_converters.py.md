@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:10:13+00:00'
+  at: '2026-12-10T10:32:15+00:00'
 sources:
 - id: source
   resource: /tests/test_importer_converters.py
   title: tests/test_importer_converters.py
-  last_modified: '2026-12-10T09:10:13+00:00'
-x-okfoo-source-hash: d63a235fc3c20e9216ab92858d6dc11843acb868cab6f76123125df56798d332
+  last_modified: '2026-12-10T10:32:15+00:00'
+x-okfoo-source-hash: 3e53dd70a63b37a00c217634a6937488718ffa732c8b78e729ebe39a6c6c729e
 okf_id: okf_209ee3930c7ab0fd1800e71e567e6a40
 ---
 
@@ -29,26 +29,28 @@ Auto-generated concept for `tests/test_importer_converters.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_importer_converters.py` |
-| Bytes | 5567 |
-| Lines | 183 |
+| Bytes | 6481 |
+| Lines | 214 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_fake` | 14 |
-| function | `test_convert_pdf` | 22 |
-| function | `test_convert_pdf_without_text` | 42 |
-| function | `test_convert_docx` | 54 |
-| function | `test_convert_xlsx` | 70 |
-| function | `test_convert_pptx` | 89 |
-| function | `test_convert_mobi_without_calibre` | 106 |
-| function | `test_convert_mobi_with_calibre` | 114 |
-| function | `test_convert_ebook_failure` | 131 |
-| function | `test_convert_html_fallback` | 146 |
-| function | `test_missing_optional_dependency` | 159 |
-| function | `test_unsupported_format` | 167 |
-| function | `test_import_documents_partial_failure` | 174 |
+| function | `_fake` | 15 |
+| function | `test_convert_pdf` | 23 |
+| function | `test_convert_pdf_without_text` | 43 |
+| function | `test_convert_docx` | 55 |
+| function | `test_convert_xlsx` | 71 |
+| function | `test_convert_pptx` | 90 |
+| function | `test_convert_mobi_without_calibre` | 107 |
+| function | `test_convert_mobi_with_calibre` | 115 |
+| function | `test_convert_ebook_failure` | 132 |
+| function | `test_convert_ipynb` | 147 |
+| function | `test_convert_ipynb_invalid` | 170 |
+| function | `test_convert_html_fallback` | 177 |
+| function | `test_missing_optional_dependency` | 190 |
+| function | `test_unsupported_format` | 198 |
+| function | `test_import_documents_partial_failure` | 205 |
 
 ## API Documentation
 
@@ -67,6 +69,7 @@ Excerpt of `tests/test_importer_converters.py` (captured at generation).
 
 from __future__ import annotations
 
+import json
 import sys
 import types
 from pathlib import Path
@@ -204,6 +207,36 @@ def test_convert_ebook_failure(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr("okfoo.importer.subprocess.run", fake_run)
     path = tmp_path / "book.azw3"
     path.write_bytes(b"azw3")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_ipynb(tmp_path: Path) -> None:
+    notebook = {
+        "metadata": {"language_info": {"name": "python"}},
+        "cells": [
+            {
+                "cell_type": "markdown",
+                "source": ["# Notebook title\n", "\n", "Intro text."],
+            },
+            {
+                "cell_type": "code",
+                "source": ["print('hello')\n"],
+            },
+        ],
+    }
+    path = tmp_path / "demo.ipynb"
+    path.write_text(json.dumps(notebook), encoding="utf-8")
+    markdown, title, _ = convert(path)
+    assert title == "Notebook title"
+    assert "Intro text." in markdown
+    assert "```python" in markdown
+    assert "print('hello')" in markdown
+
+
+def test_convert_ipynb_invalid(tmp_path: Path) -> None:
+    path = tmp_path / "bad.ipynb"
+    path.write_text("not json", encoding="utf-8")
     with pytest.raises(ImportError_):
         convert(path)
 

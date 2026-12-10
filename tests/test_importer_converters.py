@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import types
 from pathlib import Path
@@ -139,6 +140,36 @@ def test_convert_ebook_failure(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr("okfoo.importer.subprocess.run", fake_run)
     path = tmp_path / "book.azw3"
     path.write_bytes(b"azw3")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_ipynb(tmp_path: Path) -> None:
+    notebook = {
+        "metadata": {"language_info": {"name": "python"}},
+        "cells": [
+            {
+                "cell_type": "markdown",
+                "source": ["# Notebook title\n", "\n", "Intro text."],
+            },
+            {
+                "cell_type": "code",
+                "source": ["print('hello')\n"],
+            },
+        ],
+    }
+    path = tmp_path / "demo.ipynb"
+    path.write_text(json.dumps(notebook), encoding="utf-8")
+    markdown, title, _ = convert(path)
+    assert title == "Notebook title"
+    assert "Intro text." in markdown
+    assert "```python" in markdown
+    assert "print('hello')" in markdown
+
+
+def test_convert_ipynb_invalid(tmp_path: Path) -> None:
+    path = tmp_path / "bad.ipynb"
+    path.write_text("not json", encoding="utf-8")
     with pytest.raises(ImportError_):
         convert(path)
 

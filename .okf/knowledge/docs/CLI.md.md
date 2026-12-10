@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:30:59+00:00'
+  at: '2026-12-10T10:32:15+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T10:30:59+00:00'
-x-okfoo-source-hash: af052edd124ee111f01884f85b46f4bae3bf4d47fd00532b6c3e5191ed64ad20
+  last_modified: '2026-12-10T10:32:15+00:00'
+x-okfoo-source-hash: 7f5bdf2471c50db825d97776b6cd18ce0b9c5b8827de19202f83f123f4e7db24
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 11431 |
+| Bytes | 11438 |
 | Lines | 383 |
 
 ## Content
@@ -93,7 +93,7 @@ Poll the working tree and sync on change.
 
 ### `okfoo add FILES...`
 
-Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, MOBI, AZW or AZW3.
+Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, IPYNB, MOBI, AZW or AZW3.
 
 | Option | Description |
 | --- | --- |

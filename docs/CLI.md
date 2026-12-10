@@ -54,7 +54,7 @@ Poll the working tree and sync on change.
 
 ### `okfoo add FILES...`
 
-Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, MOBI, AZW or AZW3.
+Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, IPYNB, MOBI, AZW or AZW3.
 
 | Option | Description |
 | --- | --- |
