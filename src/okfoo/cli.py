@@ -37,6 +37,8 @@ from okfoo.eval import (
     evaluate_grouped,
 )
 from okfoo.generate import (
+    DEFAULT_API_MAX_PER_FILE,
+    DEFAULT_API_MIN_LINES,
     DEFAULT_OUTPUT,
     DEFAULT_STATE,
     generate,
@@ -604,6 +606,9 @@ def _cmd_sync(args: argparse.Namespace) -> int:
         max_files=args.max_files,
         max_bytes=args.max_bytes,
         jobs=args.jobs,
+        api_concepts=args.api_concepts,
+        api_min_lines=args.api_min_lines,
+        api_max_per_file=args.api_max_per_file,
     )
     if not args.quiet:
         print(f"Repository: {git_root(repo)}")
@@ -626,6 +631,9 @@ def _cmd_watch(args: argparse.Namespace) -> int:
         once=args.once,
         quiet=args.quiet,
         jobs=args.jobs,
+        api_concepts=args.api_concepts,
+        api_min_lines=args.api_min_lines,
+        api_max_per_file=args.api_max_per_file,
     )
     return 0
 
@@ -1437,6 +1445,23 @@ def build_parser() -> argparse.ArgumentParser:
         "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
     )
     p_sync.add_argument(
+        "--api-concepts",
+        action="store_true",
+        help="Emit per-symbol API concepts for large source files.",
+    )
+    p_sync.add_argument(
+        "--api-min-lines",
+        type=int,
+        default=DEFAULT_API_MIN_LINES,
+        help="Minimum source lines for API concepts.",
+    )
+    p_sync.add_argument(
+        "--api-max-per-file",
+        type=int,
+        default=DEFAULT_API_MAX_PER_FILE,
+        help="Maximum API concepts per source file.",
+    )
+    p_sync.add_argument(
         "--state",
         default=None,
         help="Incremental state file (default: .okf/state.json).",
@@ -1453,6 +1478,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_watch.add_argument("--quiet", action="store_true")
     p_watch.add_argument(
         "--jobs", type=int, default=0, help="Worker threads (0 = CPU count)."
+    )
+    p_watch.add_argument(
+        "--api-concepts",
+        action="store_true",
+        help="Emit per-symbol API concepts for large source files.",
+    )
+    p_watch.add_argument(
+        "--api-min-lines",
+        type=int,
+        default=DEFAULT_API_MIN_LINES,
+        help="Minimum source lines for API concepts.",
+    )
+    p_watch.add_argument(
+        "--api-max-per-file",
+        type=int,
+        default=DEFAULT_API_MAX_PER_FILE,
+        help="Maximum API concepts per source file.",
     )
     p_watch.set_defaults(func=_cmd_watch)
 

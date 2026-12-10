@@ -1023,6 +1023,9 @@ def generate(
     max_files: int = DEFAULT_MAX_FILES,
     max_bytes: int = DEFAULT_MAX_BYTES,
     jobs: int = 0,
+    api_concepts: bool = False,
+    api_min_lines: int = DEFAULT_API_MIN_LINES,
+    api_max_per_file: int = DEFAULT_API_MAX_PER_FILE,
 ) -> GenerateReport:
     """Generate or incrementally update a knowledge bundle from ``repo``.
 
@@ -1036,6 +1039,9 @@ def generate(
         max_files: Hard cap on emitted files.
         max_bytes: Per-file size cap.
         jobs: Worker threads (0 = CPU count, 1 = sequential).
+        api_concepts: Also emit per-symbol ``API`` concepts for large files.
+        api_min_lines: Minimum source line count for API concepts.
+        api_max_per_file: Cap on per-symbol concepts per source file.
 
     Returns:
         A :class:`GenerateReport`.
@@ -1069,15 +1075,19 @@ def generate(
     )
     previous_files = state.get("files", {})
 
-    def _plan(source: SourceFile) -> tuple[SourceFile, Path, dict[str, Any], str]:
-        destination = concept_path_for(output_dir, source)
+    def _concept_ref(path: Path) -> str:
         try:
-            concept_ref = destination.relative_to(root).as_posix()
+            return path.relative_to(root).as_posix()
         except ValueError:
-            concept_ref = str(destination.resolve())
+            return str(path.resolve())
+
+    def _plan(
+        source: SourceFile,
+    ) -> tuple[SourceFile, Path, dict[str, Any], str, list[tuple[Path, str]]]:
+        destination = concept_path_for(output_dir, source)
         record = {
             "source": source.relative.as_posix(),
-            "concept": concept_ref,
+            "concept": _concept_ref(destination),
             "size": source.size,
             "lines": source.lines,
             "hash": source.content_hash,
@@ -1113,7 +1123,35 @@ def generate(
             okf_id=preserved_id,
             source_hash=source.content_hash,
         )
-        return source, destination, record, content
+
+        api_entries: list[tuple[Path, str]] = []
+        api_refs: list[str] = []
+        if api_concepts and source.lines >= api_min_lines:
+            for symbol in extract_api_symbols(
+                source.path, max_symbols=api_max_per_file
+            ):
+                api_path = api_concept_path_for(output_dir, source, symbol)
+                existing_api = (
+                    parse_concept(api_path, root=output_dir)
+                    if api_path.exists()
+                    else None
+                )
+                api_entries.append(
+                    (
+                        api_path,
+                        render_api_concept(
+                            source,
+                            symbol,
+                            generated_at=file_stamp,
+                            okf_id=existing_api.okf_id if existing_api else None,
+                            source_hash=source.content_hash,
+                        ),
+                    )
+                )
+                api_refs.append(_concept_ref(api_path))
+        if api_refs:
+            record["api"] = api_refs
+        return source, destination, record, content, api_entries
 
     workers = max(1, jobs or (os.cpu_count() or 1))
     if workers == 1:
@@ -1122,17 +1160,54 @@ def generate(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             plans = list(pool.map(_plan, sources))
 
-    for source, destination, record, content in plans:
-        new_records[source.relative.as_posix()] = record
+    def _write(destination: Path, content: str) -> None:
         if destination.exists() and destination.read_text(encoding="utf-8") == content:
             report.unchanged.append(destination)
-            continue
+            return
         if dry_run:
             report.written.append(destination)
-            continue
+            return
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(content, encoding="utf-8")
         report.written.append(destination)
+
+    current_api: set[Path] = set()
+    for source, destination, record, content, api_entries in plans:
+        new_records[source.relative.as_posix()] = record
+        _write(destination, content)
+        for api_path, api_content in api_entries:
+            current_api.add(api_path)
+            _write(api_path, api_content)
+
+    # Remove API concepts that were generated for a previous run but are no
+    # longer part of the plan: deleted symbols, files that dropped below the
+    # threshold, or an invocation with API concepts disabled.
+    previous_api: set[Path] = set()
+    previous_records = (
+        previous_files.values() if isinstance(previous_files, dict) else ()
+    )
+    for record in previous_records:
+        if not isinstance(record, dict):
+            continue
+        raw_api = record.get("api")
+        if not isinstance(raw_api, list):
+            continue
+        for raw_path in raw_api:
+            if not isinstance(raw_path, str):
+                continue
+            candidate = Path(raw_path)
+            previous_api.add(candidate if candidate.is_absolute() else root / candidate)
+    for api_file in sorted(previous_api - current_api):
+        if not api_file.exists():
+            continue
+        concept = parse_concept(api_file, root=output_dir)
+        if concept is None or concept.generated is None:
+            continue
+        if not concept.generated.by.startswith("okfoo/"):
+            continue
+        if not dry_run:
+            api_file.unlink()
+        report.pruned.append(api_file)
 
     # Prune generated concepts whose source no longer exists. Checking the
     # filesystem (rather than only the changed-set) also catches deletions,

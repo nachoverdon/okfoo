@@ -217,6 +217,106 @@ def test_api_concept_path_is_deterministic() -> None:
     assert path == Path("out/api/pkg/app.py--0003-retry-now.md")
 
 
+def test_generate_api_concepts_for_large_files(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text(
+        '"""App module."""\n\n'
+        "def retry():\n"
+        '    """Retry with backoff."""\n'
+        "    pass\n\n"
+        "def _internal():\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    api_files = [p for p in report.written if "/api/" in p.as_posix()]
+    assert len(api_files) == 1
+    concepts = load_bundle(tmp_path / ".okf" / "knowledge")
+    api = [c for c in concepts if c.type == "API"]
+    assert [c.title for c in api] == ["retry"]
+    assert "Retry with backoff." in api[0].body
+
+    state = (tmp_path / ".okf" / "state.json").read_text(encoding="utf-8")
+    assert "api" in state
+
+
+def test_generate_api_concepts_respects_threshold(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=100,
+    )
+    assert not [p for p in report.written if "/api/" in p.as_posix()]
+
+
+def test_generate_prunes_stale_api_concepts(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    source = tmp_path / "app.py"
+    source.write_text(
+        "def first():\n    pass\n\ndef second():\n    pass\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    first_api = list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+    assert len(first_api) == 2
+
+    source.write_text("def first():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "remove second")
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    assert any("second" in p.name for p in report.pruned)
+    remaining = list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+    assert len(remaining) == 1
+    assert "first" in remaining[0].name
+
+
+def test_generate_api_concepts_can_be_disabled(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    (tmp_path / "app.py").write_text("def retry():\n    pass\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "init")
+    generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=True,
+        api_min_lines=1,
+    )
+    report = generate(
+        tmp_path,
+        output=Path(".okf/knowledge"),
+        api_concepts=False,
+        api_min_lines=1,
+    )
+    assert report.pruned
+    assert not list((tmp_path / ".okf" / "knowledge" / "api").rglob("*.md"))
+
+
 def test_generated_concept_includes_documentation(tmp_path: Path) -> None:
     _init_repo(tmp_path)
     (tmp_path / "app.py").write_text(
