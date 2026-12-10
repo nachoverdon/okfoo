@@ -242,12 +242,23 @@ Measure scan, render, validate, vector and search performance.
 | `--runs N` | Repetitions per benchmark (default 3). |
 | `--jobs N` | Worker threads for scan/render (0 = CPU count). |
 | `--query TEXT` | Query used for the search benchmark. |
+| `--budget FILE` | Fail with exit 1 when a benchmark exceeds the JSON budget. |
 | `--json` | Machine-readable results. |
 
 ```bash
 okfoo bench --runs 5
 okfoo bench --runs 5 --jobs 1
+okfoo bench --runs 1 --budget benchmarks/budgets.json
 ```
+
+A budget maps benchmark names to `max_median_seconds` and `max_peak_mb`:
+
+```json
+{"scan": {"max_median_seconds": 10, "max_peak_mb": 200}}
+```
+
+Unknown benchmark names and negative values are rejected. CI runs the
+self-bundle budget on Linux/Python 3.12 as a regression guard.
 
 ---
 

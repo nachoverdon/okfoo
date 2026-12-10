@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:21:29+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /src/okfoo/bench.py
   title: src/okfoo/bench.py
-  last_modified: '2026-12-09T23:21:29+00:00'
-x-okfoo-source-hash: 7bf03a47cd8c7063084e151034b77cc5f94a96852cb96e93ca20a7d99d529048
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: c4c2f05eace38dfc1fe6a6b22e7f7b6fe1682be430a926ff23f37574461f2639
 ---
 
 # Overview
@@ -28,18 +28,21 @@ Auto-generated concept for `src/okfoo/bench.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/bench.py` |
-| Bytes | 5050 |
-| Lines | 185 |
+| Bytes | 8145 |
+| Lines | 278 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `BenchResult` | 30 |
-| function | `_measure` | 42 |
-| function | `_bench` | 54 |
-| function | `benchmark` | 78 |
-| function | `format_table` | 165 |
+| class | `BenchResult` | 31 |
+| class | `Budget` | 43 |
+| function | `load_budget` | 51 |
+| function | `budget_failures` | 91 |
+| function | `_measure` | 128 |
+| function | `_bench` | 140 |
+| function | `benchmark` | 164 |
+| function | `format_table` | 251 |
 
 ## API Documentation
 
@@ -56,6 +59,42 @@ allocation via :mod:`tracemalloc` (not RSS).
 [class] BenchResult
 
 Result of one benchmarked operation.
+
+[class] Budget
+
+Maximum allowed median time and peak allocation for one benchmark.
+
+[function] load_budget
+
+Load a JSON performance budget.
+
+The file maps benchmark names to ``max_median_seconds`` and
+``max_peak_mb`` values, for example::
+
+    {"scan": {"max_median_seconds": 10, "max_peak_mb": 200}}
+
+Args:
+    path: Budget JSON file.
+
+Returns:
+    Parsed budgets keyed by benchmark name.
+
+Raises:
+    ValueError: If the file is not a mapping of valid budgets.
+
+[function] budget_failures
+
+Return human-readable budget violations.
+
+Unknown budget names are reported so a typo cannot silently disable a
+gate. Skipped benchmarks (``runs == 0``) are ignored.
+
+Args:
+    results: Benchmark results.
+    budgets: Budgets loaded by :func:`load_budget`.
+
+Returns:
+    One message per violation; empty when every budget passes.
 
 [function] benchmark
 
@@ -93,10 +132,11 @@ allocation via :mod:`tracemalloc` (not RSS).
 from __future__ import annotations
 
 import gc
+import json
 import statistics
 import time
 import tracemalloc
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -120,6 +160,91 @@ class BenchResult:
     min_seconds: float
     peak_mb: float
     detail: str = ""
+
+
+@dataclass(frozen=True)
+class Budget:
+    """Maximum allowed median time and peak allocation for one benchmark."""
+
+    max_median_seconds: float
+    max_peak_mb: float
+
+
+@beartype
+def load_budget(path: Path) -> dict[str, Budget]:
+    """Load a JSON performance budget.
+
+    The file maps benchmark names to ``max_median_seconds`` and
+    ``max_peak_mb`` values, for example::
+
+        {"scan": {"max_median_seconds": 10, "max_peak_mb": 200}}
+
+    Args:
+        path: Budget JSON file.
+
+    Returns:
+        Parsed budgets keyed by benchmark name.
+
+    Raises:
+        ValueError: If the file is not a mapping of valid budgets.
+    """
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{path}: cannot read performance budget: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: budget must be a JSON object")
+    budgets: dict[str, Budget] = {}
+    for name, entry in raw.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"{path}: budget for {name!r} must be an object")
+        seconds = entry.get("max_median_seconds")
+        peak = entry.get("max_peak_mb")
+        if not isinstance(seconds, (int, float)) or isinstance(seconds, bool):
+            raise ValueError(f"{path}: {name!r} needs max_median_seconds")
+        if not isinstance(peak, (int, float)) or isinstance(peak, bool):
+            raise ValueError(f"{path}: {name!r} needs max_peak_mb")
+        if seconds < 0 or peak < 0:
+            raise ValueError(f"{path}: {name!r} budget values must be >= 0")
+        budgets[str(name)] = Budget(float(seconds), float(peak))
+    return budgets
+
+
+@beartype
+def budget_failures(
+    results: Sequence[BenchResult], budgets: Mapping[str, Budget]
+) -> list[str]:
+    """Return human-readable budget violations.
+
+    Unknown budget names are reported so a typo cannot silently disable a
+    gate. Skipped benchmarks (``runs == 0``) are ignored.
+
+    Args:
+        results: Benchmark results.
+        budgets: Budgets loaded by :func:`load_budget`.
+
+    Returns:
+        One message per violation; empty when every budget passes.
+    """
+    by_name = {result.name: result for result in results}
+    failures: list[str] = []
+    for name in sorted(set(budgets) - set(by_name)):
+        failures.append(f"{name}: budget names an unknown benchmark")
+    for result in results:
+        budget = budgets.get(result.name)
+        if budget is None or result.runs == 0:
+            continue
+        if result.median_seconds > budget.max_median_seconds:
+            failures.append(
+                f"{result.name}: median {result.median_seconds:.3f}s "
+                f"> {budget.max_median_seconds:.3f}s"
+            )
+        if result.peak_mb > budget.max_peak_mb:
+            failures.append(
+                f"{result.name}: peak {result.peak_mb:.1f} MB "
+                f"> {budget.max_peak_mb:.1f} MB"
+            )
+    return failures
 
 
 @beartype
@@ -266,5 +391,12 @@ def format_table(results: list[BenchResult]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["BenchResult", "benchmark", "format_table"]
+__all__ = [
+    "BenchResult",
+    "Budget",
+    "benchmark",
+    "budget_failures",
+    "format_table",
+    "load_budget",
+]
 ```

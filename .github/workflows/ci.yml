@@ -46,3 +46,7 @@ jobs:
 
       - name: Retrieval quality gate (lexical)
         run: okfoo eval --golden benchmarks/golden_self.json --min-recall 0.9 --min-mrr 0.9 --min-ndcg 0.85
+
+      - name: Performance budget
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: okfoo bench --runs 1 --budget benchmarks/budgets.json

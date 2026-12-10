@@ -21,7 +21,7 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
-from okfoo.bench import benchmark, format_table
+from okfoo.bench import benchmark, budget_failures, format_table, load_budget
 from okfoo.cache import run_validate_cached
 from okfoo.capture import CaptureError, append_log, capture_feedback, capture_note
 from okfoo.dashboard import build_graph
@@ -966,6 +966,17 @@ def _cmd_bench(args: argparse.Namespace) -> int:
         )
     else:
         print(format_table(results))
+    if args.budget:
+        try:
+            budgets = load_budget(Path(args.budget))
+        except ValueError as exc:
+            print(f"Budget error: {exc}", file=sys.stderr)
+            return 2
+        failures = budget_failures(results, budgets)
+        if failures:
+            for failure in failures:
+                print(f"Budget exceeded: {failure}", file=sys.stderr)
+            return 1
     return 0
 
 
@@ -1623,6 +1634,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--runs", type=int, default=3)
     p_bench.add_argument("--jobs", type=int, default=0)
     p_bench.add_argument("--query", default="knowledge")
+    p_bench.add_argument(
+        "--budget", default=None, help="Fail when a benchmark exceeds this JSON budget."
+    )
     p_bench.add_argument("--json", dest="json_output", action="store_true")
     p_bench.set_defaults(func=_cmd_bench)
 

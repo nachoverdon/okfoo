@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:22:05+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /tests/data/public_api.json
   title: tests/data/public_api.json
-  last_modified: '2026-12-10T13:22:05+00:00'
-x-okfoo-source-hash: e128b846ca9ed15e2501a6289e58ca6b18acb27a705b51da8b1fb0ebc01765b4
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: 613aca3fce36188c5c6aa12a22e6b58490d42188d76c3f9efa203df67b872e03
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `tests/data/public_api.json`.
 | Type | Configuration |
 | Language | json |
 | Path | `tests/data/public_api.json` |
-| Bytes | 5912 |
-| Lines | 312 |
+| Bytes | 5968 |
+| Lines | 315 |
 
 ## Content
 
@@ -63,8 +63,11 @@ Excerpt of `tests/data/public_api.json` (captured at generation).
   ],
   "okfoo.bench": [
     "BenchResult",
+    "Budget",
     "benchmark",
-    "format_table"
+    "budget_failures",
+    "format_table",
+    "load_budget"
   ],
   "okfoo.cache": [
     "CACHE_VERSION",

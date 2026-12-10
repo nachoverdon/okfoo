@@ -22,7 +22,7 @@ live in the `okfoo` package and ship `py.typed`.
 | `okfoo` | `__okf_version__`, `__version__` |
 | `okfoo.agent` | `ALL_CLIENTS`, `Action`, `ActionKind`, `Client`, `Clients`, `apply`, `plan`, `remove`, `status` |
 | `okfoo.audit` | `AuditError`, `FileReport`, `OkfStatus`, `analyze_file`, `compute_stats`, `get_okf_status`, `run_audit` |
-| `okfoo.bench` | `BenchResult`, `benchmark`, `format_table` |
+| `okfoo.bench` | `BenchResult`, `Budget`, `benchmark`, `budget_failures`, `format_table`, `load_budget` |
 | `okfoo.cache` | `CACHE_VERSION`, `ValidationCache`, `cache_key`, `run_validate_cached` |
 | `okfoo.capture` | `CAPTURE_ACTOR`, `CaptureError`, `CaptureResult`, `append_log`, `capture_feedback`, `capture_note`, `slugify` |
 | `okfoo.cohesion` | `CohesionResult`, `Component`, `Section`, `analyze_cohesion`, `build_similarity_matrix`, `compute_tfidf_vectors`, `find_components`, `merge_micro_sections`, `split_into_sections`, `tokenize` |

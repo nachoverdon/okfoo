@@ -25,8 +25,11 @@
   ],
   "okfoo.bench": [
     "BenchResult",
+    "Budget",
     "benchmark",
-    "format_table"
+    "budget_failures",
+    "format_table",
+    "load_budget"
   ],
   "okfoo.cache": [
     "CACHE_VERSION",
