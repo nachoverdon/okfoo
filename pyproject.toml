@@ -84,6 +84,10 @@ dev = [
   "types-PyYAML>=6.0",
   "pre-commit>=4.0",
   "numpy>=1.26",
+  "build>=1.2",
+  "diff-cover>=9.0",
+  "pip-audit>=2.8",
+  "zizmor>=1.5",
 ]
 
 [tool.ruff]
@@ -103,10 +107,11 @@ line-ending = "auto"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-q"
+addopts = "-q --strict-config --strict-markers"
 
 [tool.coverage.run]
 source = ["okfoo"]
+branch = true
 
 [tool.coverage.report]
 show_missing = true

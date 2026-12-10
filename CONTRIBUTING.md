@@ -26,11 +26,16 @@ All four must pass before a pull request:
 uv run ruff format --check src tests
 uv run ruff check src tests
 uv run mypy src
-uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
+uv run pytest --cov=okfoo --cov-branch --cov-report=term-missing --cov-fail-under=85
 ```
 
-The CI coverage floor is **85%** (statements). Lowering it requires an explicit
-decision in the pull request; raising it is always welcome.
+The CI coverage floor is **85%** (statement + branch total). Pull requests also
+require **90% coverage of changed lines** via `diff-cover`. Lowering either
+budget requires an explicit decision; raising them is always welcome.
+
+The `quality` CI job also builds and installs the wheel in a clean venv, runs
+`actionlint`, `zizmor` and `pip-audit`, and checks the bundle, retrieval gate
+and performance budget. The platform matrix runs the test suite only.
 
 `tests/test_properties.py` uses Hypothesis for parser/spec invariants
 (timestamps, slugs, concept round-trips). Add a property when a change touches

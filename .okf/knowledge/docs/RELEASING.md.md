@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:38:09+00:00'
+  at: '2026-12-10T16:11:25+00:00'
 sources:
 - id: source
   resource: /docs/RELEASING.md
   title: docs/RELEASING.md
-  last_modified: '2026-12-10T13:38:09+00:00'
-x-okfoo-source-hash: 5d953dae629ca160375f13129e49eb87f0fc0dd98bec2cc98218639a954afe4c
+  last_modified: '2026-12-10T16:11:25+00:00'
+x-okfoo-source-hash: 7696a23b31ad8a4b9c34cc593bdf2de56798d0b4fec2938ab1cde1f4b5020454
 ---
 
 # Overview
@@ -28,7 +28,7 @@ Auto-generated concept for `docs/RELEASING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/RELEASING.md` |
-| Bytes | 3208 |
+| Bytes | 3221 |
 | Lines | 96 |
 
 ## Content
@@ -86,7 +86,7 @@ No `PYPI_API_TOKEN` secret is required.
    ```bash
    uv run ruff check src tests
    uv run mypy src
-   uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
+   uv run pytest --cov=okfoo --cov-branch --cov-report=term-missing --cov-fail-under=85
    okfoo validate --strict --manifest okf-base.yaml
    okfoo bench --runs 1 --budget benchmarks/budgets.json
    ```

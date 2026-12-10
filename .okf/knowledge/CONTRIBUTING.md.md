@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:36:24+00:00'
+  at: '2026-12-10T16:11:25+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-10T13:36:24+00:00'
-x-okfoo-source-hash: d138b8ba4bb1fc352b612c9abdf72d37cdb54408156b49e394a1bc0599fc84fe
+  last_modified: '2026-12-10T16:11:25+00:00'
+x-okfoo-source-hash: 589ae6f633cc6fe92d78b99a7d9aa0a5b70b630871919603ce49bf20856beb7e
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 3231 |
-| Lines | 89 |
+| Bytes | 3557 |
+| Lines | 94 |
 
 ## Content
 
@@ -65,11 +65,16 @@ All four must pass before a pull request:
 uv run ruff format --check src tests
 uv run ruff check src tests
 uv run mypy src
-uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
+uv run pytest --cov=okfoo --cov-branch --cov-report=term-missing --cov-fail-under=85
 ```
 
-The CI coverage floor is **85%** (statements). Lowering it requires an explicit
-decision in the pull request; raising it is always welcome.
+The CI coverage floor is **85%** (statement + branch total). Pull requests also
+require **90% coverage of changed lines** via `diff-cover`. Lowering either
+budget requires an explicit decision; raising them is always welcome.
+
+The `quality` CI job also builds and installs the wheel in a clean venv, runs
+`actionlint`, `zizmor` and `pip-audit`, and checks the bundle, retrieval gate
+and performance budget. The platform matrix runs the test suite only.
 
 `tests/test_properties.py` uses Hypothesis for parser/spec invariants
 (timestamps, slugs, concept round-trips). Add a property when a change touches

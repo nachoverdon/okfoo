@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:55:14+00:00'
+  at: '2026-12-10T16:11:25+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-10T14:55:14+00:00'
-x-okfoo-source-hash: 3720595811b77ee2fdb7c254cac1c889126a009d8a59a9c9251d202e2d9f0415
+  last_modified: '2026-12-10T16:11:25+00:00'
+x-okfoo-source-hash: ec9c4ae76c7b3d2575aa43cf40564c790c9d60602f96e4e11e5c4058deaaf93e
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `pyproject.toml`.
 | Type | Configuration |
 | Language | toml |
 | Path | `pyproject.toml` |
-| Bytes | 2905 |
-| Lines | 138 |
+| Bytes | 3026 |
+| Lines | 143 |
 
 ## Content
 
@@ -123,6 +123,10 @@ dev = [
   "types-PyYAML>=6.0",
   "pre-commit>=4.0",
   "numpy>=1.26",
+  "build>=1.2",
+  "diff-cover>=9.0",
+  "pip-audit>=2.8",
+  "zizmor>=1.5",
 ]
 
 [tool.ruff]
@@ -142,10 +146,11 @@ line-ending = "auto"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-q"
+addopts = "-q --strict-config --strict-markers"
 
 [tool.coverage.run]
 source = ["okfoo"]
+branch = true
 
 [tool.coverage.report]
 show_missing = true
