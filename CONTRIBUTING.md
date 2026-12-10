@@ -36,6 +36,10 @@ decision in the pull request; raising it is always welcome.
 (timestamps, slugs, concept round-trips). Add a property when a change touches
 those normalization boundaries.
 
+CI runs the same checks on Linux (Python 3.12 and 3.13), macOS and Windows
+(3.12). Keep new code path- and newline-agnostic; `.gitattributes` pins LF in
+the repository.
+
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
 ## Design rules

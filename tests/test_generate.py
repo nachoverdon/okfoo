@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path, PurePosixPath
 
@@ -464,8 +465,9 @@ def test_generate_to_external_output(tmp_path: Path) -> None:
     report = generate(repo, output=output, incremental=False, jobs=2)
     assert (output / "app.py.md").exists()
     assert report.written
-    state = (repo / ".okf" / "state.json").read_text(encoding="utf-8")
-    assert str(output / "app.py.md") in state
+    state = json.loads((repo / ".okf" / "state.json").read_text(encoding="utf-8"))
+    concepts = {Path(record["concept"]) for record in state["files"].values()}
+    assert (output / "app.py.md").resolve() in concepts
 
 
 def test_generate_creates_concepts(tmp_path: Path) -> None:

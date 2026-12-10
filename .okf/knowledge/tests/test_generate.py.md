@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:22:22+00:00'
+  at: '2026-12-10T13:30:37+00:00'
 sources:
 - id: source
   resource: /tests/test_generate.py
   title: tests/test_generate.py
-  last_modified: '2026-12-10T12:22:22+00:00'
-x-okfoo-source-hash: d64ca664c149f8ee9766b612a5424629313db590720f0481184eea4c7fb8ce19
+  last_modified: '2026-12-10T13:30:37+00:00'
+x-okfoo-source-hash: ab51090fb846c55e28e1e400c6b6473a21f8bf303bd046038b6deb887684689e
 okf_id: okf_385a6c4f079b09ed0e28cc1018934903
 ---
 
@@ -29,49 +29,49 @@ Auto-generated concept for `tests/test_generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_generate.py` |
-| Bytes | 21307 |
-| Lines | 624 |
+| Bytes | 21420 |
+| Lines | 626 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_git` | 29 |
-| function | `_init_repo` | 38 |
-| function | `test_classify` | 44 |
-| function | `test_extract_symbols_python` | 50 |
-| function | `test_extract_symbols_go` | 62 |
-| function | `test_extract_documentation_python` | 72 |
-| function | `test_extract_documentation_go` | 93 |
-| function | `test_extract_documentation_jsdoc` | 106 |
-| function | `test_extract_documentation_javadoc` | 118 |
-| function | `test_extract_documentation_rust` | 130 |
-| function | `test_extract_api_symbols_matches_docs_and_skips_private` | 142 |
-| function | `test_extract_api_symbols_non_python` | 168 |
-| function | `test_render_api_concept_has_documentation_and_provenance` | 196 |
-| function | `test_api_concept_path_is_deterministic` | 234 |
-| function | `test_generate_api_concepts_for_large_files` | 248 |
-| function | `test_generate_api_concepts_respects_threshold` | 279 |
-| function | `test_generate_prunes_stale_api_concepts` | 294 |
-| function | `test_generate_api_concepts_can_be_disabled` | 327 |
-| function | `test_generated_concept_includes_documentation` | 348 |
-| function | `test_generated_concept_includes_symbols` | 364 |
-| function | `test_scan_files_respects_excludes` | 375 |
-| function | `test_scan_files_skips_hidden_paths` | 387 |
-| function | `test_scan_files_parallel_matches_sequential` | 396 |
-| function | `test_generate_parallel_matches_sequential` | 408 |
-| function | `test_generate_to_external_output` | 455 |
-| function | `test_generate_creates_concepts` | 471 |
-| function | `test_generate_is_incremental_and_prunes` | 485 |
-| function | `test_generate_is_idempotent` | 506 |
-| function | `test_generate_is_idempotent_without_state` | 517 |
-| function | `test_generate_preserves_okf_id` | 531 |
-| function | `test_prune_orphans_only_touches_generated` | 554 |
-| function | `test_prune_orphans_keeps_api_concepts_with_live_source` | 570 |
-| function | `test_prune_orphans_removes_api_concepts_with_missing_source` | 585 |
-| function | `test_git_hook_install_uninstall` | 601 |
-| function | `test_pre_commit_hook_validates` | 610 |
-| function | `test_git_head` | 618 |
+| function | `_git` | 30 |
+| function | `_init_repo` | 39 |
+| function | `test_classify` | 45 |
+| function | `test_extract_symbols_python` | 51 |
+| function | `test_extract_symbols_go` | 63 |
+| function | `test_extract_documentation_python` | 73 |
+| function | `test_extract_documentation_go` | 94 |
+| function | `test_extract_documentation_jsdoc` | 107 |
+| function | `test_extract_documentation_javadoc` | 119 |
+| function | `test_extract_documentation_rust` | 131 |
+| function | `test_extract_api_symbols_matches_docs_and_skips_private` | 143 |
+| function | `test_extract_api_symbols_non_python` | 169 |
+| function | `test_render_api_concept_has_documentation_and_provenance` | 197 |
+| function | `test_api_concept_path_is_deterministic` | 235 |
+| function | `test_generate_api_concepts_for_large_files` | 249 |
+| function | `test_generate_api_concepts_respects_threshold` | 280 |
+| function | `test_generate_prunes_stale_api_concepts` | 295 |
+| function | `test_generate_api_concepts_can_be_disabled` | 328 |
+| function | `test_generated_concept_includes_documentation` | 349 |
+| function | `test_generated_concept_includes_symbols` | 365 |
+| function | `test_scan_files_respects_excludes` | 376 |
+| function | `test_scan_files_skips_hidden_paths` | 388 |
+| function | `test_scan_files_parallel_matches_sequential` | 397 |
+| function | `test_generate_parallel_matches_sequential` | 409 |
+| function | `test_generate_to_external_output` | 456 |
+| function | `test_generate_creates_concepts` | 473 |
+| function | `test_generate_is_incremental_and_prunes` | 487 |
+| function | `test_generate_is_idempotent` | 508 |
+| function | `test_generate_is_idempotent_without_state` | 519 |
+| function | `test_generate_preserves_okf_id` | 533 |
+| function | `test_prune_orphans_only_touches_generated` | 556 |
+| function | `test_prune_orphans_keeps_api_concepts_with_live_source` | 572 |
+| function | `test_prune_orphans_removes_api_concepts_with_missing_source` | 587 |
+| function | `test_git_hook_install_uninstall` | 603 |
+| function | `test_pre_commit_hook_validates` | 612 |
+| function | `test_git_head` | 620 |
 
 ## API Documentation
 
@@ -94,6 +94,7 @@ Excerpt of `tests/test_generate.py` (captured at generation).
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path, PurePosixPath
 
@@ -556,8 +557,9 @@ def test_generate_to_external_output(tmp_path: Path) -> None:
     report = generate(repo, output=output, incremental=False, jobs=2)
     assert (output / "app.py.md").exists()
     assert report.written
-    state = (repo / ".okf" / "state.json").read_text(encoding="utf-8")
-    assert str(output / "app.py.md") in state
+    state = json.loads((repo / ".okf" / "state.json").read_text(encoding="utf-8"))
+    concepts = {Path(record["concept"]) for record in state["files"].values()}
+    assert (output / "app.py.md").resolve() in concepts
 
 
 def test_generate_creates_concepts(tmp_path: Path) -> None:
@@ -587,7 +589,4 @@ def test_generate_is_incremental_and_prunes(tmp_path: Path) -> None:
     report = generate(tmp_path, output=Path(".okf/knowledge"))
     assert any(p.name == "b.py.md" for p in report.written)
     assert not any(p.name == "a.py.md" for p in report.written)
-
-    (tmp_path / "b.py").unlink()
-    _git(tmp_path, "add", "-A")
 ```
