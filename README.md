@@ -208,6 +208,8 @@ The bundle is regenerated from the tracked source tree; internal state
 - [Documentation site](https://nachoverdon.github.io/okfoo/) — rendered HTML
   version of these guides.
 - [`docs/CLI.md`](docs/CLI.md) — full command and flag reference.
+- [`docs/API.md`](docs/API.md) — stable library surface.
+- [`docs/DEPRECATION.md`](docs/DEPRECATION.md) — deprecation windows and mechanics.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map and data flow.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — benchmarks, caches and tuning.
 - [`docs/SCALING.md`](docs/SCALING.md) — measured scale envelope and decisions.
