@@ -9,6 +9,81 @@ permissions:
   contents: read
 
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+      - name: Lint
+        run: ruff check src tests
+      - name: Type-check
+        run: mypy src
+
+      - name: Test with coverage
+        run: |
+          pytest -q \
+            --cov=okfoo \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=85
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage
+          path: coverage.xml
+
+      - name: Changed-line coverage (PR)
+        if: github.event_name == 'pull_request'
+        run: diff-cover coverage.xml --compare-branch=origin/master --fail-under=90
+
+      - name: Validate knowledge bundle
+        run: okfoo validate --strict --manifest okf-base.yaml
+
+      - name: Check knowledge bundle is current
+        run: |
+          okfoo sync --full --quiet
+          git diff --exit-code -- .okf/knowledge
+
+      - name: Retrieval quality gate (lexical)
+        run: okfoo eval --golden benchmarks/golden_self.json --min-recall 0.9 --min-mrr 0.9 --min-ndcg 0.85
+
+      - name: Performance budget
+        run: okfoo bench --runs 1 --budget benchmarks/budgets.json
+
+      - name: Build and install wheel
+        run: |
+          python -m build
+          python -m venv /tmp/okfoo-smoke
+          /tmp/okfoo-smoke/bin/python -m pip install --upgrade pip
+          /tmp/okfoo-smoke/bin/pip install dist/*.whl
+          /tmp/okfoo-smoke/bin/okfoo --version
+          mkdir -p /tmp/okfoo-smoke/repo
+          printf 'def retry():\n    pass\n' > /tmp/okfoo-smoke/repo/app.py
+          cd /tmp/okfoo-smoke/repo
+          /tmp/okfoo-smoke/bin/okfoo init
+          /tmp/okfoo-smoke/bin/okfoo sync --full
+          /tmp/okfoo-smoke/bin/okfoo validate --strict
+
+      - name: Workflow lint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
+
+      - name: Workflow security audit
+        run: zizmor --min-severity low --format=github .github/workflows
+
+      - name: Dependency audit
+        run: pip-audit --local
+
   test:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -34,24 +109,5 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e '.[dev]'
-      - name: Lint
-        run: ruff check src tests
-      - name: Type-check
-        run: mypy src
       - name: Test
-        run: pytest -q --cov=okfoo --cov-report=term-missing --cov-fail-under=85
-
-      - name: Validate knowledge bundle
-        run: okfoo validate --strict --manifest okf-base.yaml
-
-      - name: Check knowledge bundle is current
-        run: |
-          okfoo sync --full --quiet
-          git diff --exit-code -- .okf/knowledge
-
-      - name: Retrieval quality gate (lexical)
-        run: okfoo eval --golden benchmarks/golden_self.json --min-recall 0.9 --min-mrr 0.9 --min-ndcg 0.85
-
-      - name: Performance budget
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
-        run: okfoo bench --runs 1 --budget benchmarks/budgets.json
+        run: pytest -q

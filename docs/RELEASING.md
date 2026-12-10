@@ -48,7 +48,7 @@ No `PYPI_API_TOKEN` secret is required.
    ```bash
    uv run ruff check src tests
    uv run mypy src
-   uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
+   uv run pytest --cov=okfoo --cov-branch --cov-report=term-missing --cov-fail-under=85
    okfoo validate --strict --manifest okf-base.yaml
    okfoo bench --runs 1 --budget benchmarks/budgets.json
    ```
