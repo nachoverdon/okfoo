@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:52:33+00:00'
+  at: '2026-12-10T14:55:14+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T13:52:33+00:00'
-x-okfoo-source-hash: e09d42eceb85e037366bc3e22bb654b4d4eb6f6656386f9278921f57938e83e5
+  last_modified: '2026-12-10T14:55:14+00:00'
+x-okfoo-source-hash: 309720a621794c13a835fc0abe75405e4b82b7d730f9f07cb4c354bf28b5ada7
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 11334 |
-| Lines | 243 |
+| Bytes | 12645 |
+| Lines | 273 |
 
 ## Content
 
@@ -42,6 +42,36 @@ Excerpt of `CHANGELOG.md` (captured at generation).
 All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
+
+## [1.1.0] — 2026-12-10
+
+Sync now respects repository ignore rules, filter patterns are configurable,
+binary artifacts are skipped by content, and agent skill files are discoverable.
+
+### Added
+
+- **Sync filters** — repeatable `--exclude` and `--include` flags, plus
+  `--no-gitignore`; `base.roots[].exclude_patterns` from `okf-base.yaml` also
+  filters sync. Path excludes now match descendants without a trailing `/**`.
+- **Verbose skips** — `okfoo sync --verbose` and `okfoo watch --verbose` list
+  skipped paths.
+- **Antigravity skill** — `agent apply --client antigravity` writes
+  `.agents/skills/okfoo/SKILL.md` alongside the MCP config.
+- **Agent Skills frontmatter** — generated Claude/Antigravity skill files and
+  the MCP `skill://` resource start with `name`/`description` YAML frontmatter.
+
+### Changed
+
+- **Gitignore by default** — in Git work trees, `sync` lists tracked files and
+  untracked files allowed by `.gitignore`; ignored untracked files are no
+  longer mirrored. Use `--no-gitignore` to opt out.
+- **Binary detection** — files with a NUL byte in the first 8 KiB are skipped
+  even when their extension is unknown (fixes binary `.slp`, `.gct`, `.log`
+  artifacts polluting the bundle).
+
+### Fixed
+
+- Binary, ignore and skill-discovery issues reported as #8, #9 and #10.
 
 ## [1.0.0] — 2026-12-10
 

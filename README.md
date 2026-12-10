@@ -95,7 +95,7 @@ okfoo mcp --http --port 8766       # streamable HTTP + /health
 | Command | What it does |
 | --- | --- |
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
-| `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default; `--api-concepts` for per-symbol concepts. |
+| `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; honors `.gitignore`; `--exclude`/`--include`/`--api-concepts`. |
 | `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
 | `okfoo add <files> \| --url URL` | Import local documents or an http(s) URL. |
 | `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |

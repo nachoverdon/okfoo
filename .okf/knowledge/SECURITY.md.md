@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:52:33+00:00'
+  at: '2026-12-10T14:55:14+00:00'
 sources:
 - id: source
   resource: /SECURITY.md
   title: SECURITY.md
-  last_modified: '2026-12-10T13:52:33+00:00'
-x-okfoo-source-hash: 33d058b11dccfffbc10d77233a7f91d88776eebb324e771ef5be001fb036933c
+  last_modified: '2026-12-10T14:55:14+00:00'
+x-okfoo-source-hash: 9268b114e975a9bf1e997df4763c118f42ceb365229dc42f27f5d383d4f33830
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `SECURITY.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `SECURITY.md` |
-| Bytes | 2561 |
-| Lines | 65 |
+| Bytes | 2588 |
+| Lines | 66 |
 
 ## Content
 
@@ -42,7 +42,8 @@ Excerpt of `SECURITY.md` (captured at generation).
 
 | Version | Supported |
 | --- | --- |
-| 1.0.x | ✅ |
+| 1.1.x | ✅ |
+| 1.0.x | security fixes |
 | < 1.0 | best effort |
 
 The latest minor release receives fixes and security updates; the previous

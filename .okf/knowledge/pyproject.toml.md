@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:52:33+00:00'
+  at: '2026-12-10T14:55:14+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-10T13:52:33+00:00'
-x-okfoo-source-hash: f08dfa6c133372243a382ac7453224b79d693cebc82ccf2e264ab43de79a6dc4
+  last_modified: '2026-12-10T14:55:14+00:00'
+x-okfoo-source-hash: 3720595811b77ee2fdb7c254cac1c889126a009d8a59a9c9251d202e2d9f0415
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -43,7 +43,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "okfoo"
-version = "1.0.0"
+version = "1.1.0"
 description = "OKF v0.3 knowledge base generator, validator and search for Python."
 readme = "README.md"
 license = "MIT"

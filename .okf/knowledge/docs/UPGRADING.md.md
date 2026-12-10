@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:38:09+00:00'
+  at: '2026-12-10T14:55:14+00:00'
 sources:
 - id: source
   resource: /docs/UPGRADING.md
   title: docs/UPGRADING.md
-  last_modified: '2026-12-10T13:38:09+00:00'
-x-okfoo-source-hash: 5e9721bf5a2a8984e512f41879075faa6e2e30e18634396390aa016ee8446329
+  last_modified: '2026-12-10T14:55:14+00:00'
+x-okfoo-source-hash: f4b401cd6e61e040d228c06d688a6e56ea7f32549b038614066c2d6697b0a5b1
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/UPGRADING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/UPGRADING.md` |
-| Bytes | 4063 |
-| Lines | 107 |
+| Bytes | 4764 |
+| Lines | 123 |
 
 ## Content
 
@@ -92,6 +92,22 @@ Action required: none for normal CLI/bundle use. Notes:
   supported. Existing client configs do not need changes.
 - **Docs site** — deployed from `master`; the Roadmap page carries the current
   release marker.
+
+## Upgrading from 1.0 to 1.1
+
+No stable library API changed. Sync behavior is safer by default:
+
+- **Gitignore is honored** in Git work trees. If a workflow depended on
+  scanning ignored untracked files, pass `--no-gitignore` or an explicit
+  `--include PATH`.
+- **Additional filters** are available through repeatable `--exclude` and
+  `--include` flags and through `base.roots[].exclude_patterns` in
+  `okf-base.yaml`.
+- **Binary files** with a NUL byte in the first 8 KiB are skipped. Use
+  `--verbose` to see what was skipped.
+- **Agent skills** now carry YAML frontmatter. Re-run `okfoo agent apply` to
+  update Claude Code's skill and to add
+  `.agents/skills/okfoo/SKILL.md` for Antigravity.
 
 ## Upgrading from 0.5 to 0.6
 

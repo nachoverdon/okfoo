@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:38:09+00:00'
+  at: '2026-12-10T14:55:14+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T13:38:09+00:00'
-x-okfoo-source-hash: 2f9f26a7463bb2569706408e1edffd82b319338de7805640acf8228e0307dc36
+  last_modified: '2026-12-10T14:55:14+00:00'
+x-okfoo-source-hash: 9f4c8f5eee8f86d126915bedb4cf9850630303ca1f0b6e2faf280ccbbf812b62
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10789 |
+| Bytes | 10786 |
 | Lines | 257 |
 
 ## Content
@@ -134,7 +134,7 @@ okfoo mcp --http --port 8766       # streamable HTTP + /health
 | Command | What it does |
 | --- | --- |
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
-| `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default; `--api-concepts` for per-symbol concepts. |
+| `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; honors `.gitignore`; `--exclude`/`--include`/`--api-concepts`. |
 | `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
 | `okfoo add <files> \| --url URL` | Import local documents or an http(s) URL. |
 | `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |
