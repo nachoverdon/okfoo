@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:32:15+00:00'
+  at: '2026-12-10T10:33:27+00:00'
 sources:
 - id: source
   resource: /tests/test_importer_converters.py
   title: tests/test_importer_converters.py
-  last_modified: '2026-12-10T10:32:15+00:00'
-x-okfoo-source-hash: 3e53dd70a63b37a00c217634a6937488718ffa732c8b78e729ebe39a6c6c729e
+  last_modified: '2026-12-10T10:33:27+00:00'
+x-okfoo-source-hash: 68ee511f36b8f3eb4dbe72a05647df9b8dbda0180ac7273d72a16404687dfb43
 okf_id: okf_209ee3930c7ab0fd1800e71e567e6a40
 ---
 
@@ -29,28 +29,30 @@ Auto-generated concept for `tests/test_importer_converters.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_importer_converters.py` |
-| Bytes | 6481 |
-| Lines | 214 |
+| Bytes | 7895 |
+| Lines | 256 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_fake` | 15 |
-| function | `test_convert_pdf` | 23 |
-| function | `test_convert_pdf_without_text` | 43 |
-| function | `test_convert_docx` | 55 |
-| function | `test_convert_xlsx` | 71 |
-| function | `test_convert_pptx` | 90 |
-| function | `test_convert_mobi_without_calibre` | 107 |
-| function | `test_convert_mobi_with_calibre` | 115 |
-| function | `test_convert_ebook_failure` | 132 |
-| function | `test_convert_ipynb` | 147 |
-| function | `test_convert_ipynb_invalid` | 170 |
-| function | `test_convert_html_fallback` | 177 |
-| function | `test_missing_optional_dependency` | 190 |
-| function | `test_unsupported_format` | 198 |
-| function | `test_import_documents_partial_failure` | 205 |
+| function | `_fake` | 16 |
+| function | `test_convert_pdf` | 24 |
+| function | `test_convert_pdf_without_text` | 44 |
+| function | `test_convert_docx` | 56 |
+| function | `test_convert_xlsx` | 72 |
+| function | `test_convert_pptx` | 91 |
+| function | `test_convert_mobi_without_calibre` | 108 |
+| function | `test_convert_mobi_with_calibre` | 116 |
+| function | `test_convert_ebook_failure` | 133 |
+| function | `test_convert_ipynb` | 148 |
+| function | `test_convert_ipynb_invalid` | 171 |
+| function | `test_convert_epub` | 178 |
+| function | `test_convert_epub_missing_container` | 211 |
+| function | `test_convert_html_fallback` | 219 |
+| function | `test_missing_optional_dependency` | 232 |
+| function | `test_unsupported_format` | 240 |
+| function | `test_import_documents_partial_failure` | 247 |
 
 ## API Documentation
 
@@ -72,6 +74,7 @@ from __future__ import annotations
 import json
 import sys
 import types
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -237,6 +240,47 @@ def test_convert_ipynb(tmp_path: Path) -> None:
 def test_convert_ipynb_invalid(tmp_path: Path) -> None:
     path = tmp_path / "bad.ipynb"
     path.write_text("not json", encoding="utf-8")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_epub(tmp_path: Path) -> None:
+    container = """\
+<?xml version="1.0"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+"""
+    opf = """\
+<?xml version="1.0"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>Example book</dc:title>
+  </metadata>
+  <manifest>
+    <item id="c1" href="chapter1.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine><itemref idref="c1"/></spine>
+</package>
+"""
+    chapter = "<html><body><h1>Chapter</h1><p>Hello EPUB.</p></body></html>"
+    path = tmp_path / "book.epub"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("META-INF/container.xml", container)
+        archive.writestr("OEBPS/content.opf", opf)
+        archive.writestr("OEBPS/chapter1.xhtml", chapter)
+    markdown, title, _ = convert(path)
+    assert title == "Example book"
+    assert "Chapter" in markdown
+    assert "Hello EPUB." in markdown
+
+
+def test_convert_epub_missing_container(tmp_path: Path) -> None:
+    path = tmp_path / "bad.epub"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("other.txt", "x")
     with pytest.raises(ImportError_):
         convert(path)
 

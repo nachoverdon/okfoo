@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:32:15+00:00'
+  at: '2026-12-10T10:33:27+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T10:32:15+00:00'
-x-okfoo-source-hash: 82d26254b7bc13b140f447d28de9721e8d1644dfffe831b3365454bd0d0de0e1
+  last_modified: '2026-12-10T10:33:27+00:00'
+x-okfoo-source-hash: 440156195909f2ab783951505d0384345e736f2900070a04dcccea90036c5ae0
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 7316 |
-| Lines | 150 |
+| Bytes | 7431 |
+| Lines | 152 |
 
 ## Content
 
@@ -61,6 +61,8 @@ semantic versioning.
   `ebook-convert`; no unmaintained or license-unclear parser is bundled.
 - **IPYNB import** — Jupyter notebooks become Markdown with code cells in
   fenced blocks.
+- **EPUB import** — spine XHTML is extracted with the standard library
+  (`zipfile` + XML), no extra dependency.
 - **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
   measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
 

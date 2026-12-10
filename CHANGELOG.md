@@ -22,6 +22,8 @@ semantic versioning.
   `ebook-convert`; no unmaintained or license-unclear parser is bundled.
 - **IPYNB import** — Jupyter notebooks become Markdown with code cells in
   fenced blocks.
+- **EPUB import** — spine XHTML is extracted with the standard library
+  (`zipfile` + XML), no extra dependency.
 - **Scale harness** — `scripts/scale-bench.sh` and `docs/SCALING.md` with
   measured results on 90, 208 and 5,000-concept trees, plus the HNSW decision.
 

@@ -14,14 +14,18 @@ from __future__ import annotations
 import csv
 import io
 import json
+import posixpath
 import re
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 from beartype import beartype
 
@@ -239,6 +243,102 @@ def _convert_pptx(path: Path) -> tuple[str, str, list[str]]:
 
 
 @beartype
+def _html_string_to_markdown(raw: str) -> str:
+    try:
+        from markdownify import markdownify as _markdownify  # type: ignore[import-not-found]
+    except ImportError:
+        parser = _HTMLTextExtractor()
+        parser.feed(raw)
+        return parser.text()
+    return _markdownify(raw, heading_style="ATX", strip=["script", "style"]).strip()
+
+
+@beartype
+def _convert_epub(path: Path) -> tuple[str, str, list[str]]:
+    """Extract spine XHTML from an EPUB archive (standard library only)."""
+    try:
+        archive = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise ImportError_(f"{path}: invalid EPUB: {exc}") from exc
+
+    with archive:
+        try:
+            container = archive.read("META-INF/container.xml")
+        except KeyError as exc:
+            raise ImportError_(f"{path}: missing META-INF/container.xml") from exc
+        try:
+            container_root = ET.fromstring(container)
+        except ET.ParseError as exc:
+            raise ImportError_(f"{path}: invalid container.xml: {exc}") from exc
+
+        opf_path = next(
+            (
+                element.get("full-path")
+                for element in container_root.iter()
+                if element.tag.endswith("rootfile")
+            ),
+            None,
+        )
+        if not opf_path:
+            raise ImportError_(f"{path}: container.xml has no rootfile")
+
+        try:
+            opf = ET.fromstring(archive.read(opf_path))
+        except KeyError as exc:
+            raise ImportError_(f"{path}: missing OPF package {opf_path}") from exc
+        except ET.ParseError as exc:
+            raise ImportError_(f"{path}: invalid OPF package: {exc}") from exc
+
+        title: str | None = None
+        for element in opf.iter():
+            if element.tag.endswith("title") and element.text and title is None:
+                title = element.text.strip()
+
+        manifest: dict[str, tuple[str, str]] = {}
+        for element in opf.iter():
+            if not element.tag.endswith("item"):
+                continue
+            item_id = element.get("id")
+            href = element.get("href")
+            media_type = element.get("media-type", "")
+            if item_id and href:
+                manifest[item_id] = (href, media_type)
+
+        spine_ids = [
+            element.get("idref")
+            for element in opf.iter()
+            if element.tag.endswith("itemref")
+        ]
+        base = posixpath.dirname(opf_path)
+        parts: list[str] = []
+        total = 0
+        for idref in spine_ids:
+            if not idref or idref not in manifest:
+                continue
+            href, media_type = manifest[idref]
+            if media_type not in {"application/xhtml+xml", "text/html"}:
+                continue
+            epub_path = posixpath.normpath(
+                posixpath.join(base, unquote(href)) if base else unquote(href)
+            )
+            try:
+                raw = archive.read(epub_path).decode("utf-8", errors="replace")
+            except KeyError:
+                continue
+            text = _html_string_to_markdown(raw)
+            if text:
+                parts.append(text)
+                total += len(text)
+            if len(parts) >= 500 or total >= 5_000_000:
+                break
+
+    body = "\n\n".join(parts).strip()
+    if not body:
+        raise ImportError_(f"{path}: EPUB has no readable text")
+    return body, title or path.stem, []
+
+
+@beartype
 def _convert_ipynb(path: Path) -> tuple[str, str, list[str]]:
     """Convert a Jupyter notebook to Markdown (markdown + code cells)."""
     try:
@@ -336,6 +436,7 @@ _CONVERTERS = {
     ".azw": _convert_ebook,
     ".azw3": _convert_ebook,
     ".ipynb": _convert_ipynb,
+    ".epub": _convert_epub,
 }
 
 

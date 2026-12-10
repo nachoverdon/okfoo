@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:32:15+00:00'
+  at: '2026-12-10T10:33:27+00:00'
 sources:
 - id: source
   resource: /src/okfoo/importer.py
   title: src/okfoo/importer.py
-  last_modified: '2026-12-10T10:32:15+00:00'
-x-okfoo-source-hash: 4230baddf1f906ed39faf8b89a919e58afcdb3900ed4d9cac6eebd34975249f3
+  last_modified: '2026-12-10T10:33:27+00:00'
+x-okfoo-source-hash: 784ab298e0f75494d90ee422bee03d4d55b94f860d5afa9a3828d3bbee034a4f
 okf_id: okf_9340cbf860cfa0cf32dea3a2f53b9b6f
 ---
 
@@ -29,39 +29,41 @@ Auto-generated concept for `src/okfoo/importer.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/importer.py` |
-| Bytes | 18927 |
-| Lines | 591 |
+| Bytes | 22495 |
+| Lines | 692 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ImportError_` | 54 |
-| class | `ImportResult` | 59 |
-| class | `_HTMLTextExtractor` | 73 |
-| method | `_HTMLTextExtractor.__init__` | 78 |
-| method | `_HTMLTextExtractor.handle_starttag` | 83 |
-| method | `_HTMLTextExtractor.handle_endtag` | 89 |
-| method | `_HTMLTextExtractor.handle_data` | 95 |
-| method | `_HTMLTextExtractor.text` | 99 |
-| function | `_convert_markdown` | 105 |
-| function | `_convert_text` | 118 |
-| function | `_convert_csv` | 124 |
-| function | `_escape_cell` | 143 |
-| function | `_convert_html` | 148 |
-| function | `_convert_pdf` | 169 |
-| function | `_convert_docx` | 185 |
-| function | `_convert_xlsx` | 199 |
-| function | `_convert_pptx` | 224 |
-| function | `_convert_ipynb` | 242 |
-| function | `_convert_ebook` | 290 |
-| function | `convert` | 343 |
-| function | `_first_heading` | 369 |
-| function | `chunk_markdown` | 378 |
-| function | `_target_for` | 427 |
-| function | `_render_document` | 438 |
-| function | `import_document` | 467 |
-| function | `import_documents` | 554 |
+| class | `ImportError_` | 58 |
+| class | `ImportResult` | 63 |
+| class | `_HTMLTextExtractor` | 77 |
+| method | `_HTMLTextExtractor.__init__` | 82 |
+| method | `_HTMLTextExtractor.handle_starttag` | 87 |
+| method | `_HTMLTextExtractor.handle_endtag` | 93 |
+| method | `_HTMLTextExtractor.handle_data` | 99 |
+| method | `_HTMLTextExtractor.text` | 103 |
+| function | `_convert_markdown` | 109 |
+| function | `_convert_text` | 122 |
+| function | `_convert_csv` | 128 |
+| function | `_escape_cell` | 147 |
+| function | `_convert_html` | 152 |
+| function | `_convert_pdf` | 173 |
+| function | `_convert_docx` | 189 |
+| function | `_convert_xlsx` | 203 |
+| function | `_convert_pptx` | 228 |
+| function | `_html_string_to_markdown` | 246 |
+| function | `_convert_epub` | 257 |
+| function | `_convert_ipynb` | 342 |
+| function | `_convert_ebook` | 390 |
+| function | `convert` | 444 |
+| function | `_first_heading` | 470 |
+| function | `chunk_markdown` | 479 |
+| function | `_target_for` | 528 |
+| function | `_render_document` | 539 |
+| function | `import_document` | 568 |
+| function | `import_documents` | 655 |
 
 ## API Documentation
 
@@ -89,6 +91,10 @@ Outcome of importing one document.
 [class] _HTMLTextExtractor
 
 Minimal HTML-to-text fallback when ``markdownify`` is unavailable.
+
+[function] _convert_epub
+
+Extract spine XHTML from an EPUB archive (standard library only).
 
 [function] _convert_ipynb
 
@@ -177,14 +183,18 @@ from __future__ import annotations
 import csv
 import io
 import json
+import posixpath
 import re
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 from beartype import beartype
 
@@ -402,6 +412,102 @@ def _convert_pptx(path: Path) -> tuple[str, str, list[str]]:
 
 
 @beartype
+def _html_string_to_markdown(raw: str) -> str:
+    try:
+        from markdownify import markdownify as _markdownify  # type: ignore[import-not-found]
+    except ImportError:
+        parser = _HTMLTextExtractor()
+        parser.feed(raw)
+        return parser.text()
+    return _markdownify(raw, heading_style="ATX", strip=["script", "style"]).strip()
+
+
+@beartype
+def _convert_epub(path: Path) -> tuple[str, str, list[str]]:
+    """Extract spine XHTML from an EPUB archive (standard library only)."""
+    try:
+        archive = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise ImportError_(f"{path}: invalid EPUB: {exc}") from exc
+
+    with archive:
+        try:
+            container = archive.read("META-INF/container.xml")
+        except KeyError as exc:
+            raise ImportError_(f"{path}: missing META-INF/container.xml") from exc
+        try:
+            container_root = ET.fromstring(container)
+        except ET.ParseError as exc:
+            raise ImportError_(f"{path}: invalid container.xml: {exc}") from exc
+
+        opf_path = next(
+            (
+                element.get("full-path")
+                for element in container_root.iter()
+                if element.tag.endswith("rootfile")
+            ),
+            None,
+        )
+        if not opf_path:
+            raise ImportError_(f"{path}: container.xml has no rootfile")
+
+        try:
+            opf = ET.fromstring(archive.read(opf_path))
+        except KeyError as exc:
+            raise ImportError_(f"{path}: missing OPF package {opf_path}") from exc
+        except ET.ParseError as exc:
+            raise ImportError_(f"{path}: invalid OPF package: {exc}") from exc
+
+        title: str | None = None
+        for element in opf.iter():
+            if element.tag.endswith("title") and element.text and title is None:
+                title = element.text.strip()
+
+        manifest: dict[str, tuple[str, str]] = {}
+        for element in opf.iter():
+            if not element.tag.endswith("item"):
+                continue
+            item_id = element.get("id")
+            href = element.get("href")
+            media_type = element.get("media-type", "")
+            if item_id and href:
+                manifest[item_id] = (href, media_type)
+
+        spine_ids = [
+            element.get("idref")
+            for element in opf.iter()
+            if element.tag.endswith("itemref")
+        ]
+        base = posixpath.dirname(opf_path)
+        parts: list[str] = []
+        total = 0
+        for idref in spine_ids:
+            if not idref or idref not in manifest:
+                continue
+            href, media_type = manifest[idref]
+            if media_type not in {"application/xhtml+xml", "text/html"}:
+                continue
+            epub_path = posixpath.normpath(
+                posixpath.join(base, unquote(href)) if base else unquote(href)
+            )
+            try:
+                raw = archive.read(epub_path).decode("utf-8", errors="replace")
+            except KeyError:
+                continue
+            text = _html_string_to_markdown(raw)
+            if text:
+                parts.append(text)
+                total += len(text)
+            if len(parts) >= 500 or total >= 5_000_000:
+                break
+
+    body = "\n\n".join(parts).strip()
+    if not body:
+        raise ImportError_(f"{path}: EPUB has no readable text")
+    return body, title or path.stem, []
+
+
+@beartype
 def _convert_ipynb(path: Path) -> tuple[str, str, list[str]]:
     """Convert a Jupyter notebook to Markdown (markdown + code cells)."""
     try:
@@ -499,6 +605,7 @@ _CONVERTERS = {
     ".azw": _convert_ebook,
     ".azw3": _convert_ebook,
     ".ipynb": _convert_ipynb,
+    ".epub": _convert_epub,
 }
 
 
@@ -560,105 +667,4 @@ def chunk_markdown(content: str, *, max_chars: int = MAX_CHUNK_CHARS) -> list[st
     def flush() -> None:
         nonlocal current, current_len
         text = "\n".join(current).strip()
-        if text:
-            chunks.append(text)
-        current = []
-        current_len = 0
-
-    for line in lines:
-        stripped = line.lstrip()
-        if stripped.startswith("```") or stripped.startswith("~~~"):
-            in_fence = not in_fence
-        is_heading = not in_fence and re.match(r"^#{1,6}\s+", line) is not None
-        is_table_row = not in_fence and line.lstrip().startswith("|")
-        if is_heading and current and current_len + len(line) > max_chars:
-            flush()
-        current.append(line)
-        current_len += len(line) + 1
-        if current_len > max_chars and not in_fence and not is_table_row:
-            flush()
-    flush()
-    return chunks
-
-
-# ---------------------------------------------------------------------------
-# Import
-# ---------------------------------------------------------------------------
-
-
-@beartype
-def _target_for(output: Path, source: Path, repo_root: Path | None) -> Path:
-    if repo_root is not None:
-        try:
-            relative = source.resolve().relative_to(repo_root.resolve())
-            return output / f"{relative.as_posix()}.md"
-        except ValueError:
-            pass
-    return output / f"{source.stem}.md"
-
-
-@beartype
-def _render_document(
-    *,
-    markdown: str,
-    title: str,
-    source: Path,
-    resource: str,
-    stamp: str,
-) -> str:
-    concept = new_concept(
-        concept_type="Document",
-        title=title,
-        description=f"Imported document {source.name}.",
-        resource=resource,
-        tags=("imported", source.suffix.lstrip(".").lower()),
-        body=markdown,
-    )
-    concept.frontmatter["generated"] = {"by": IMPORTER_ACTOR, "at": stamp}
-    concept.frontmatter["sources"] = [
-        {
-            "id": "document",
-            "resource": resource,
-            "title": source.name,
-            "last_modified": stamp,
-        }
-    ]
-    return serialize_concept(concept)
-
-
-@beartype
-def import_document(
-    source: Path,
-    *,
-    output: Path,
-    repo_root: Path | None = None,
-    chunk_words: int = DEFAULT_CHUNK_WORDS,
-    dry_run: bool = False,
-) -> ImportResult:
-    """Import one document, optionally emitting derived chunk concepts.
-
-    Args:
-        source: Document to import.
-        output: Bundle output directory.
-        repo_root: Repository root used for bundle-relative paths.
-        chunk_words: Word count above which derived ``__cN`` concepts are
-            written.
-        dry_run: Compute the plan without writing.
-
-    Returns:
-        An :class:`ImportResult`.
-
-    Raises:
-        ImportError_: If conversion fails or a dependency is missing.
-    """
-    if not source.is_file():
-        raise ImportError_(f"{source}: not a file")
-    markdown, title, warnings = convert(source)
-    if not markdown.strip():
-        raise ImportError_(f"{source}: conversion produced no text")
-    stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
-
-    destination = _target_for(output, source, repo_root)
-    try:
-        resource = (
 ```

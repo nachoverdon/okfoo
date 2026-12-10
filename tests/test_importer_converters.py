@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import types
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -170,6 +171,47 @@ def test_convert_ipynb(tmp_path: Path) -> None:
 def test_convert_ipynb_invalid(tmp_path: Path) -> None:
     path = tmp_path / "bad.ipynb"
     path.write_text("not json", encoding="utf-8")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_epub(tmp_path: Path) -> None:
+    container = """\
+<?xml version="1.0"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+"""
+    opf = """\
+<?xml version="1.0"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>Example book</dc:title>
+  </metadata>
+  <manifest>
+    <item id="c1" href="chapter1.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine><itemref idref="c1"/></spine>
+</package>
+"""
+    chapter = "<html><body><h1>Chapter</h1><p>Hello EPUB.</p></body></html>"
+    path = tmp_path / "book.epub"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("META-INF/container.xml", container)
+        archive.writestr("OEBPS/content.opf", opf)
+        archive.writestr("OEBPS/chapter1.xhtml", chapter)
+    markdown, title, _ = convert(path)
+    assert title == "Example book"
+    assert "Chapter" in markdown
+    assert "Hello EPUB." in markdown
+
+
+def test_convert_epub_missing_container(tmp_path: Path) -> None:
+    path = tmp_path / "bad.epub"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("other.txt", "x")
     with pytest.raises(ImportError_):
         convert(path)
 

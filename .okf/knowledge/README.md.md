@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:32:15+00:00'
+  at: '2026-12-10T10:33:27+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T10:32:15+00:00'
-x-okfoo-source-hash: a45a16c74093e6f92aea4d56f05b5c5275a603989a164c216cecc8fd637ae827
+  last_modified: '2026-12-10T10:33:27+00:00'
+x-okfoo-source-hash: bcaf9d8c3b313cc7bd7764ed409e3bf6e8a6b6256881ca82a4941e6fff976336
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9982 |
+| Bytes | 9988 |
 | Lines | 247 |
 
 ## Content
@@ -149,7 +149,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
 | `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default. |
 | `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
-| `okfoo add <files>` | Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, IPYNB, MOBI/AZW. |
+| `okfoo add <files>` | Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, EPUB, IPYNB, MOBI/AZW. |
 | `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |
 | `okfoo prune` | Remove generated concepts whose source file disappeared. |
 | `okfoo validate` / `okfoo lint` | Normative v0.3 conformance gate (exit 0/1). |
