@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:55:14+00:00'
+  at: '2026-12-10T16:56:28+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T14:55:14+00:00'
-x-okfoo-source-hash: 309720a621794c13a835fc0abe75405e4b82b7d730f9f07cb4c354bf28b5ada7
+  last_modified: '2026-12-10T16:56:28+00:00'
+x-okfoo-source-hash: aecc2c3d98359c873aa38b69e8b80b541c096f1c9069afa26ecb2573ca9bb785
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 12645 |
-| Lines | 273 |
+| Bytes | 13167 |
+| Lines | 285 |
 
 ## Content
 
@@ -42,6 +42,18 @@ Excerpt of `CHANGELOG.md` (captured at generation).
 All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
+
+## [Unreleased]
+
+### Changed
+
+- **CI hardening** — the quality job now runs branch coverage with an 85%
+  floor and 90% changed-line coverage, builds/installs the wheel in a clean
+  venv, and runs `actionlint`, `zizmor` and `pip-audit`. Platform tests run in a
+  separate matrix; Docker builds on relevant pull requests; nightly benchmarks
+  enforce `benchmarks/budgets.json`; actions are pinned to commit SHAs.
+- **Coverage** — statement coverage is 88.5% and branch coverage 85.8%, up from
+  84.3% branch coverage.
 
 ## [1.1.0] — 2026-12-10
 
