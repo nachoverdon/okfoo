@@ -65,7 +65,10 @@ okf-base.yaml (manifest) ──► validator profile
 
 ### Generation
 
-1. `git diff` (or `ls-files`) selects candidates; a full scan is the fallback.
+1. `git diff` (or `ls-files`) selects candidates; in Git work trees a full scan
+   also uses `git ls-files` so `.gitignore` is respected, with `--no-gitignore`
+   as an escape hatch. Explicit `--include` paths override ignore/exclude
+   rules.
 2. Files are classified by extension, filtered (dot-paths, binaries, excludes,
    size caps) and rendered as concepts with metadata, symbols, extracted doc
    comments and a bounded excerpt.

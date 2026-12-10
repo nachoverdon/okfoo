@@ -36,11 +36,22 @@ Generate or update concepts from the Git tree.
 | `--quiet` | Suppress the summary. |
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
+| `--exclude PATTERN` | Additional exclude pattern (repeatable). |
+| `--include PATTERN` | Force-include a path/glob, even if ignored (repeatable). |
+| `--no-gitignore` | Scan ignored untracked files too. |
+| `--verbose` | List skipped paths (including skipped binaries). |
 | `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
 | `--api-concepts` | Also emit per-symbol `API` concepts for large source files. |
 | `--api-min-lines N` | Minimum source lines for API concepts (default 400). |
 | `--api-max-per-file N` | Maximum API concepts per source file (default 20). |
 | `--state FILE` | Incremental state file (default `.okf/state.json`). |
+
+In Git work trees, `sync` lists tracked files plus untracked files allowed by
+`.gitignore`; ignored untracked files are not mirrored. Patterns from
+`base.roots[].exclude_patterns` in `okf-base.yaml` are added to the excludes.
+`--exclude` adds patterns (bare names, paths and globs such as `*.tmp` or
+`vendor/**`); `--include` overrides both gitignore and excludes for an explicit
+path or glob. `--no-gitignore` falls back to a full filesystem walk.
 
 Files at or above `--api-min-lines` additionally get one concept per public
 symbol when `--api-concepts` is set:
@@ -69,6 +80,10 @@ Poll the working tree and sync on change.
 | `--interval SEC` | Poll interval (default 1.0). |
 | `--once` | Run a single cycle and exit (CI-friendly). |
 | `--quiet` | Suppress per-cycle output. |
+| `--exclude PATTERN` | Additional exclude pattern (repeatable). |
+| `--include PATTERN` | Force-include a path/glob (repeatable). |
+| `--no-gitignore` | Scan ignored untracked files too. |
+| `--verbose` | List skipped paths. |
 | `--jobs N` | Worker threads (0 = CPU count). |
 | `--api-concepts` | Also emit per-symbol `API` concepts. |
 | `--api-min-lines N` | Minimum source lines for API concepts. |
