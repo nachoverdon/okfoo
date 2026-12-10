@@ -28,6 +28,36 @@ produce one `API` concept per public symbol.
 - **Docs site freshness** — the roadmap and index pages now track the current
   release, per-symbol API concepts and the client matrix.
 
+## [Unreleased]
+
+1.0 stabilization: freeze the public API, enforce quality budgets and support
+all three desktop platforms.
+
+### Added
+
+- **Public API contract** — `docs/API.md`, `docs/DEPRECATION.md` and
+  `tests/data/public_api.json` freeze stable names and plugin API version `1`.
+- **Property-based tests** — Hypothesis checks timestamp parsing, slug safety,
+  actor parsing and concept round-trips.
+- **Performance budgets** — `okfoo bench --budget FILE` plus
+  `benchmarks/budgets.json`; CI fails on order-of-magnitude regressions.
+- **Cross-platform CI** — Linux (3.12/3.13), macOS and Windows (3.12), with
+  LF-normalized checkouts.
+- **Documentation audit** — tests check local links, mkdocs navigation and CLI
+  command coverage.
+- **Upgrade and release policy** — `docs/UPGRADING.md` and a support/cadence
+  section in `docs/RELEASING.md`.
+
+### Changed
+
+- **Coverage gate** — CI requires 85% statement coverage.
+- **Unsupported versions** — `SECURITY.md` now names the 0.6.x line.
+
+### Fixed
+
+- **Slug truncation** — `slugify` no longer leaves a trailing hyphen when a
+  long input is cut at 64 characters.
+
 ## [0.6.1] — 2026-12-10
 
 ### Fixed

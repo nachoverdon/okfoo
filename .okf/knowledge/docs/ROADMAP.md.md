@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:25:49+00:00'
+  at: '2026-12-10T13:38:09+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T12:25:49+00:00'
-x-okfoo-source-hash: 9b1b17bfd8cd551770b78faafb573beac8d148f2966ad55a79da5e6c4084d5ec
+  last_modified: '2026-12-10T13:38:09+00:00'
+x-okfoo-source-hash: 4fcb0c15a72347c3295f883dcb889df56637e61b445e3eabb54568a273849136
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 5270 |
-| Lines | 139 |
+| Bytes | 5750 |
+| Lines | 147 |
 
 ## Content
 
@@ -162,6 +162,14 @@ SPDX SBOM workflow, Dependabot and `SECURITY.md` implemented.
 - Performance and coverage budgets in CI; property-based parser/spec tests.
 - Cross-platform CI (macOS/Windows) and a docs audit.
 - Security policy, release cadence and upgrade guide.
+
+Status (1.0): the stable names are frozen by `tests/data/public_api.json` and
+documented in `docs/API.md`; `docs/DEPRECATION.md` defines the compatibility
+window. CI enforces an 85% coverage floor and
+`benchmarks/budgets.json`, runs Hypothesis parser/spec properties, and exercises
+Linux, macOS and Windows; `tests/test_docs.py` audits links, navigation and CLI
+coverage. `SECURITY.md`, `docs/RELEASING.md` and `docs/UPGRADING.md` cover the
+security, cadence and upgrade policy.
 
 ## Stage 7 — Ecosystem and domain packs (post-1.0)
 
