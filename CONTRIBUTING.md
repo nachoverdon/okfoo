@@ -29,7 +29,7 @@ uv run mypy src
 uv run pytest
 ```
 
-`pre-commit install` wires ruff, mypy and pytest into Git.
+`pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
 ## Design rules
 

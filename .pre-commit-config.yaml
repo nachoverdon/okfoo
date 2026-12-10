@@ -11,21 +11,21 @@ repos:
     hooks:
       - id: mypy
         name: mypy
-        entry: mypy src
+        entry: bash scripts/mypy.sh
         language: system
         pass_filenames: false
         types: [python]
 
       - id: pytest
         name: pytest
-        entry: pytest -q -p no:warnings
+        entry: bash scripts/pytest.sh
         language: system
         pass_filenames: false
         types: [python]
 
       - id: okfoo-validate
         name: okfoo validate
-        entry: okfoo validate --strict --manifest okf-base.yaml
+        entry: bash scripts/okfoo-validate.sh
         language: system
         pass_filenames: false
         always_run: true

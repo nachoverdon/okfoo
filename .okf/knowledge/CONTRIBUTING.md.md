@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T09:03:54+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 8126291d257cf29505f934b63a09ce43e24664216b1b808ad0d2352ce7100d80
+  last_modified: '2026-12-10T09:03:54+00:00'
+x-okfoo-source-hash: b2caf9eef3b3579c00c2dc89badf5c08e6032ce48121ea4791cb581390a4391c
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 2515 |
+| Bytes | 2533 |
 | Lines | 75 |
 
 ## Content
@@ -68,7 +68,7 @@ uv run mypy src
 uv run pytest
 ```
 
-`pre-commit install` wires ruff, mypy and pytest into Git.
+`pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
 ## Design rules
 
