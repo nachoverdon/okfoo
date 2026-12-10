@@ -120,7 +120,9 @@ def test_modern_resources(bundle: Path) -> None:
     assert listing["result"]["resources"][0]["uri"] == SKILL_URI
 
     read = _modern(bundle, "resources/read", {"uri": SKILL_URI})
-    assert "okfoo agent skill" in read["result"]["contents"][0]["text"]
+    skill_text = read["result"]["contents"][0]["text"]
+    assert skill_text.startswith("---\nname: okfoo\n")
+    assert "okfoo agent skill" in skill_text
 
     unsupported = _modern(bundle, "resources/read", {"uri": "file:///etc/passwd"})
     assert unsupported["error"]["code"] == -32602

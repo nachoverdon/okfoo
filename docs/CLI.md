@@ -386,7 +386,10 @@ Append a dated entry to `log.md`.
 ### `okfoo agent plan|apply|status|remove`
 
 Install project-local MCP config for Cursor, Claude Code, Codex, Antigravity
-and OpenCode.
+and OpenCode, plus Agent Skills files for Claude Code
+(`.claude/skills/okfoo/SKILL.md`) and Antigravity
+(`.agents/skills/okfoo/SKILL.md`). Skill files start with YAML frontmatter
+(`name`, `description`) for progressive discovery.
 
 | Option | Description |
 | --- | --- |

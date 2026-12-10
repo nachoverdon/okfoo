@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /tests/test_agent_dashboard.py
   title: tests/test_agent_dashboard.py
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: 3b46c5c8d15ac33659704dec5eb82b269897adca5b31fbb89d39148d156be36a
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: 323fbd96f6eb0c6b8af2f3db020a40757a945cab288554f62f2faa4e2ceb077e
 okf_id: okf_f12d838a8a14939d2a1b5b187a36d1da
 ---
 
@@ -29,19 +29,20 @@ Auto-generated concept for `tests/test_agent_dashboard.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_agent_dashboard.py` |
-| Bytes | 3757 |
-| Lines | 96 |
+| Bytes | 4425 |
+| Lines | 110 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
 | function | `test_agent_plan_apply_idempotent_and_remove` | 13 |
-| function | `test_agent_preserves_unknown_keys` | 40 |
-| function | `test_agent_conflict_is_not_overwritten` | 50 |
-| function | `test_agent_opencode_preserves_other_servers` | 61 |
-| function | `test_agent_agents_md_block_preserved` | 75 |
-| function | `test_dashboard_graph_and_status` | 87 |
+| function | `test_agent_preserves_unknown_keys` | 42 |
+| function | `test_agent_conflict_is_not_overwritten` | 52 |
+| function | `test_agent_opencode_preserves_other_servers` | 63 |
+| function | `test_agent_agents_md_block_preserved` | 77 |
+| function | `test_dashboard_graph_and_status` | 89 |
+| function | `test_agent_skill_files_have_agent_skills_frontmatter` | 101 |
 
 ## API Documentation
 
@@ -81,6 +82,7 @@ def test_agent_plan_apply_idempotent_and_remove(tmp_path: Path) -> None:
     assert (tmp_path / ".cursor" / "mcp.json").exists()
     assert (tmp_path / ".codex" / "config.toml").exists()
     assert (tmp_path / ".agents" / "mcp_config.json").exists()
+    assert (tmp_path / ".agents" / "skills" / "okfoo" / "SKILL.md").exists()
     assert (tmp_path / "opencode.json").exists()
     assert "OKFOO_MANAGED" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
 
@@ -92,6 +94,7 @@ def test_agent_plan_apply_idempotent_and_remove(tmp_path: Path) -> None:
     assert not (tmp_path / ".mcp.json").exists()
     assert not (tmp_path / ".cursor" / "mcp.json").exists()
     assert not (tmp_path / ".agents" / "mcp_config.json").exists()
+    assert not (tmp_path / ".agents" / "skills" / "okfoo" / "SKILL.md").exists()
     assert not (tmp_path / "opencode.json").exists()
 
 
@@ -152,4 +155,16 @@ def test_dashboard_graph_and_status(bundle: Path) -> None:
     stats = build_status(concepts, bundle)
     assert stats["concepts"] == 2
     assert stats["edges"] >= 1
+
+
+def test_agent_skill_files_have_agent_skills_frontmatter(tmp_path: Path) -> None:
+    agent.apply(tmp_path, clients=("claude", "antigravity"))
+    for path in (
+        tmp_path / ".claude" / "skills" / "okfoo" / "SKILL.md",
+        tmp_path / ".agents" / "skills" / "okfoo" / "SKILL.md",
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert text.startswith("---\nname: okfoo\n")
+        assert "OKFOO_MANAGED=agentconfig-v1" in text
+        assert "description:" in text.split("---", 2)[1]
 ```

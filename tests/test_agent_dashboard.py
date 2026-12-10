@@ -23,6 +23,7 @@ def test_agent_plan_apply_idempotent_and_remove(tmp_path: Path) -> None:
     assert (tmp_path / ".cursor" / "mcp.json").exists()
     assert (tmp_path / ".codex" / "config.toml").exists()
     assert (tmp_path / ".agents" / "mcp_config.json").exists()
+    assert (tmp_path / ".agents" / "skills" / "okfoo" / "SKILL.md").exists()
     assert (tmp_path / "opencode.json").exists()
     assert "OKFOO_MANAGED" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
 
@@ -34,6 +35,7 @@ def test_agent_plan_apply_idempotent_and_remove(tmp_path: Path) -> None:
     assert not (tmp_path / ".mcp.json").exists()
     assert not (tmp_path / ".cursor" / "mcp.json").exists()
     assert not (tmp_path / ".agents" / "mcp_config.json").exists()
+    assert not (tmp_path / ".agents" / "skills" / "okfoo" / "SKILL.md").exists()
     assert not (tmp_path / "opencode.json").exists()
 
 
@@ -94,3 +96,15 @@ def test_dashboard_graph_and_status(bundle: Path) -> None:
     stats = build_status(concepts, bundle)
     assert stats["concepts"] == 2
     assert stats["edges"] >= 1
+
+
+def test_agent_skill_files_have_agent_skills_frontmatter(tmp_path: Path) -> None:
+    agent.apply(tmp_path, clients=("claude", "antigravity"))
+    for path in (
+        tmp_path / ".claude" / "skills" / "okfoo" / "SKILL.md",
+        tmp_path / ".agents" / "skills" / "okfoo" / "SKILL.md",
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert text.startswith("---\nname: okfoo\n")
+        assert "OKFOO_MANAGED=agentconfig-v1" in text
+        assert "description:" in text.split("---", 2)[1]

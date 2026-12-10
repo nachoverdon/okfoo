@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:08+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /tests/test_mcp_modern.py
   title: tests/test_mcp_modern.py
-  last_modified: '2026-12-10T08:14:08+00:00'
-x-okfoo-source-hash: 475479945bcb1cbf60a92ab9b375a81b877b0605ea93b56b459c8b8719e318cd
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: a6cbbab1da4260c04e196a7111aab9f72fdf0d285793e48d8d58769ffa498355
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `tests/test_mcp_modern.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_mcp_modern.py` |
-| Bytes | 5684 |
-| Lines | 173 |
+| Bytes | 5767 |
+| Lines | 175 |
 
 ## Symbols
 
@@ -43,9 +43,9 @@ Auto-generated concept for `tests/test_mcp_modern.py`.
 | function | `test_modern_meta_validation` | 75 |
 | function | `test_modern_skills_extension` | 101 |
 | function | `test_modern_resources` | 118 |
-| function | `test_modern_unimplemented_and_unknown` | 132 |
-| function | `test_dual_era_rejection` | 144 |
-| function | `test_modern_notification_returns_none` | 165 |
+| function | `test_modern_unimplemented_and_unknown` | 134 |
+| function | `test_dual_era_rejection` | 146 |
+| function | `test_modern_notification_returns_none` | 167 |
 
 ## API Documentation
 
@@ -182,7 +182,9 @@ def test_modern_resources(bundle: Path) -> None:
     assert listing["result"]["resources"][0]["uri"] == SKILL_URI
 
     read = _modern(bundle, "resources/read", {"uri": SKILL_URI})
-    assert "okfoo agent skill" in read["result"]["contents"][0]["text"]
+    skill_text = read["result"]["contents"][0]["text"]
+    assert skill_text.startswith("---\nname: okfoo\n")
+    assert "okfoo agent skill" in skill_text
 
     unsupported = _modern(bundle, "resources/read", {"uri": "file:///etc/passwd"})
     assert unsupported["error"]["code"] == -32602

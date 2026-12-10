@@ -74,6 +74,11 @@ class ServerState:
 
 
 SKILL_MARKDOWN = """\
+---
+name: okfoo
+description: >-
+  Agent workflow for consuming an OKF v0.3 knowledge bundle with okfoo.
+---
 # okfoo agent skill
 
 Use the okfoo MCP server to consult this repository's OKF v0.3 bundle.

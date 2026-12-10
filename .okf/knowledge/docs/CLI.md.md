@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T14:50:57+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T14:50:57+00:00'
-x-okfoo-source-hash: 44c8a60c9bc2e4d868ef76426442e98434d63a2393120cef7bb7659e3f24babe
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: 5a029eafd056a8cca27063c93bfc35a9cc095a685008345e9d7de436960e12af
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 15723 |
-| Lines | 462 |
+| Bytes | 15939 |
+| Lines | 465 |
 
 ## Content
 
@@ -425,7 +425,10 @@ Append a dated entry to `log.md`.
 ### `okfoo agent plan|apply|status|remove`
 
 Install project-local MCP config for Cursor, Claude Code, Codex, Antigravity
-and OpenCode.
+and OpenCode, plus Agent Skills files for Claude Code
+(`.claude/skills/okfoo/SKILL.md`) and Antigravity
+(`.agents/skills/okfoo/SKILL.md`). Skill files start with YAML frontmatter
+(`name`, `description`) for progressive discovery.
 
 | Option | Description |
 | --- | --- |

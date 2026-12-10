@@ -66,6 +66,12 @@ def _json_payload() -> dict[str, object]:
 
 def _skill_markdown() -> str:
     return (
+        "---\n"
+        "name: okfoo\n"
+        "description: >-\n"
+        "  Consult and validate this repository's OKF v0.3 knowledge bundle\n"
+        "  via the okfoo MCP server.\n"
+        "---\n"
         f"{MD_MARKER}\n"
         "# okfoo knowledge base\n\n"
         "Use the `okfoo` MCP server to consult this repository's OKF bundle.\n\n"
@@ -313,6 +319,14 @@ def plan(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
             actions.append(
                 _plan_json(repo / ".agents" / "mcp_config.json", "antigravity")
             )
+            actions.append(
+                _plan_markdown(
+                    repo / ".agents" / "skills" / "okfoo" / "SKILL.md",
+                    "antigravity",
+                    _skill_markdown(),
+                    "Antigravity skill",
+                )
+            )
         elif client == "opencode":
             actions.append(_plan_opencode(repo / "opencode.json", "opencode"))
         else:
@@ -372,6 +386,12 @@ def remove(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
         elif client == "antigravity":
             removed.append(
                 _remove_json(repo / ".agents" / "mcp_config.json", "antigravity")
+            )
+            removed.append(
+                _remove_markdown(
+                    repo / ".agents" / "skills" / "okfoo" / "SKILL.md",
+                    "antigravity",
+                )
             )
         elif client == "opencode":
             removed.append(_remove_opencode(repo / "opencode.json", "opencode"))

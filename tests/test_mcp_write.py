@@ -155,7 +155,9 @@ def test_mcp_skill_resource(bundle: Path) -> None:
         },
     )
     assert read is not None
-    assert "okfoo agent skill" in read["result"]["contents"][0]["text"]
+    skill_text = read["result"]["contents"][0]["text"]
+    assert skill_text.startswith("---\nname: okfoo\n")
+    assert "okfoo agent skill" in skill_text
 
     missing = handle_request(
         bundle,

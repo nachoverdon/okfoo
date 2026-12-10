@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /docs/COMPATIBILITY.md
   title: docs/COMPATIBILITY.md
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: aa1a762c68911980da18e3ddb69c5ffd042cffc9f5f34f5969498bdfb397371e
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: 83364c311b7c20f624a4397edb1b765af03a417c33c80cbe2830644609579fe2
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/COMPATIBILITY.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/COMPATIBILITY.md` |
-| Bytes | 2797 |
-| Lines | 71 |
+| Bytes | 3068 |
+| Lines | 73 |
 
 ## Content
 
@@ -48,9 +48,9 @@ okfoo mcp --bundle .okf/knowledge
 | Client | Project config | Shape | Agent support |
 | --- | --- | --- | --- |
 | Cursor | `.cursor/mcp.json` | `mcpServers.okfoo` (JSON) | `agent apply --client cursor` |
-| Claude Code | `.mcp.json` | `mcpServers.okfoo` (JSON) | `agent apply --client claude` |
+| Claude Code | `.mcp.json` + `.claude/skills/okfoo/SKILL.md` | `mcpServers.okfoo` (JSON) + Agent Skill | `agent apply --client claude` |
 | Codex | `.codex/config.toml` + `AGENTS.md` | `[mcp_servers.okfoo]` (TOML) | `agent apply --client codex` |
-| Antigravity | `.agents/mcp_config.json` | `mcpServers.okfoo` (JSON) | `agent apply --client antigravity` |
+| Antigravity | `.agents/mcp_config.json` + `.agents/skills/okfoo/SKILL.md` | `mcpServers.okfoo` (JSON) + Agent Skill | `agent apply --client antigravity` |
 | OpenCode | `opencode.json` | `mcp.okfoo` (local command array) | `agent apply --client opencode` |
 
 Use `--client all` (default) to write every adapter. `plan` is read-only,
@@ -87,7 +87,9 @@ installed version and are tracked in Stage 5.1.
 
 Antigravity 2.x uses a workspace file at `.agents/mcp_config.json` (or the
 global `~/.gemini/config/mcp_config.json`). The workspace adapter writes the
-`mcpServers` map and preserves other keys.
+`mcpServers` map and preserves other keys. It also installs the project skill
+at `.agents/skills/okfoo/SKILL.md`, with Agent Skills YAML frontmatter
+(`name`, `description`) on line 1 and the ownership marker after it.
 
 ## OpenCode notes
 
