@@ -8,13 +8,13 @@ tags:
 - configuration
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:26:23+00:00'
+  at: '2026-12-10T13:52:33+00:00'
 sources:
 - id: source
   resource: /pyproject.toml
   title: pyproject.toml
-  last_modified: '2026-12-10T13:26:23+00:00'
-x-okfoo-source-hash: a0b65fcd483c0c8ab7a246e616f8a6150fe473c67a5440c6cfd4b3047fd1f417
+  last_modified: '2026-12-10T13:52:33+00:00'
+x-okfoo-source-hash: f08dfa6c133372243a382ac7453224b79d693cebc82ccf2e264ab43de79a6dc4
 okf_id: okf_d9649bd6444a64bfd4755b3837069f49
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `pyproject.toml`.
 | Type | Configuration |
 | Language | toml |
 | Path | `pyproject.toml` |
-| Bytes | 2893 |
+| Bytes | 2905 |
 | Lines | 138 |
 
 ## Content
@@ -43,7 +43,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "okfoo"
-version = "0.6.1"
+version = "1.0.0"
 description = "OKF v0.3 knowledge base generator, validator and search for Python."
 readme = "README.md"
 license = "MIT"
@@ -66,7 +66,7 @@ keywords = [
   "mcp",
 ]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",

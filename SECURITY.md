@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 0.6.x | ✅ |
-| < 0.6 | best effort |
+| 1.0.x | ✅ |
+| < 1.0 | best effort |
 
 The latest minor release receives fixes and security updates; the previous
 minor receives security fixes for at least 90 days. See the
