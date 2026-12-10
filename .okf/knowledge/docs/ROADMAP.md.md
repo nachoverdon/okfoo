@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:52:33+00:00'
+  at: '2026-12-10T14:55:14+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T13:52:33+00:00'
-x-okfoo-source-hash: ba1c292530b2bebfe22a58e19078b9faf62699644e93fedc31f1ddcbf1d31f67
+  last_modified: '2026-12-10T14:55:14+00:00'
+x-okfoo-source-hash: 884527bc5d8baf93040e5d31dba591969dfc69e404f7e6cfb7110470b8e69073
 ---
 
 # Overview
@@ -28,7 +28,7 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 5744 |
+| Bytes | 5751 |
 | Lines | 147 |
 
 ## Content
@@ -38,7 +38,7 @@ Excerpt of `docs/ROADMAP.md` (captured at generation).
 ```markdown
 # Roadmap
 
-Current release: **v1.0.0** (OKF v0.3, stable public API, HTTP MCP, docs site).
+Current release: **v1.1.0** (OKF v0.3, sync filters, agent skills, stable public API).
 
 This page records the planned stages. It is a direction, not a contract; items
 move between releases as measurements and feedback dictate.

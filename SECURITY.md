@@ -4,7 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 1.0.x | ✅ |
+| 1.1.x | ✅ |
+| 1.0.x | security fixes |
 | < 1.0 | best effort |
 
 The latest minor release receives fixes and security updates; the previous

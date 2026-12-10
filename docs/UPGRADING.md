@@ -55,6 +55,22 @@ Action required: none for normal CLI/bundle use. Notes:
 - **Docs site** — deployed from `master`; the Roadmap page carries the current
   release marker.
 
+## Upgrading from 1.0 to 1.1
+
+No stable library API changed. Sync behavior is safer by default:
+
+- **Gitignore is honored** in Git work trees. If a workflow depended on
+  scanning ignored untracked files, pass `--no-gitignore` or an explicit
+  `--include PATH`.
+- **Additional filters** are available through repeatable `--exclude` and
+  `--include` flags and through `base.roots[].exclude_patterns` in
+  `okf-base.yaml`.
+- **Binary files** with a NUL byte in the first 8 KiB are skipped. Use
+  `--verbose` to see what was skipped.
+- **Agent skills** now carry YAML frontmatter. Re-run `okfoo agent apply` to
+  update Claude Code's skill and to add
+  `.agents/skills/okfoo/SKILL.md` for Antigravity.
+
 ## Upgrading from 0.5 to 0.6
 
 - `okfoo sync --api-concepts` can emit per-symbol `API` concepts. It is

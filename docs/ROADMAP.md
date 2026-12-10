@@ -1,6 +1,6 @@
 # Roadmap
 
-Current release: **v1.0.0** (OKF v0.3, stable public API, HTTP MCP, docs site).
+Current release: **v1.1.0** (OKF v0.3, sync filters, agent skills, stable public API).
 
 This page records the planned stages. It is a direction, not a contract; items
 move between releases as measurements and feedback dictate.
