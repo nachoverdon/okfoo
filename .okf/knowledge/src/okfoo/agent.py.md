@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /src/okfoo/agent.py
   title: src/okfoo/agent.py
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: e25a97ca767e8f3061099be92dd0de1676b691afc9eee0b361e9d649bc944144
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: ea13b9cf94853744d3133fa200895ec8880f10ebb2f4a4ef4c8c1bcad9017bcb
 okf_id: okf_669ad51229bb6924af38369b837728db
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/agent.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/agent.py` |
-| Bytes | 15470 |
-| Lines | 446 |
+| Bytes | 16153 |
+| Lines | 466 |
 
 ## Symbols
 
@@ -41,23 +41,23 @@ Auto-generated concept for `src/okfoo/agent.py`.
 | function | `_opencode_entry` | 52 |
 | function | `_json_payload` | 60 |
 | function | `_skill_markdown` | 67 |
-| function | `_rules_markdown` | 79 |
-| function | `_codex_config` | 89 |
-| function | `_agents_block` | 99 |
-| function | `_plan_json` | 111 |
-| function | `_plan_markdown` | 147 |
-| function | `_plan_block` | 160 |
-| function | `_plan_codex` | 189 |
-| function | `_plan_agents_md` | 194 |
-| function | `_plan_opencode` | 199 |
-| function | `_remove_opencode` | 250 |
-| function | `plan` | 276 |
-| function | `apply` | 324 |
-| function | `remove` | 343 |
-| function | `_remove_json` | 382 |
-| function | `_remove_markdown` | 403 |
-| function | `_remove_block` | 414 |
-| function | `status` | 431 |
+| function | `_rules_markdown` | 85 |
+| function | `_codex_config` | 95 |
+| function | `_agents_block` | 105 |
+| function | `_plan_json` | 117 |
+| function | `_plan_markdown` | 153 |
+| function | `_plan_block` | 166 |
+| function | `_plan_codex` | 195 |
+| function | `_plan_agents_md` | 200 |
+| function | `_plan_opencode` | 205 |
+| function | `_remove_opencode` | 256 |
+| function | `plan` | 282 |
+| function | `apply` | 338 |
+| function | `remove` | 357 |
+| function | `_remove_json` | 402 |
+| function | `_remove_markdown` | 423 |
+| function | `_remove_block` | 434 |
+| function | `status` | 451 |
 
 ## API Documentation
 
@@ -185,6 +185,12 @@ def _json_payload() -> dict[str, object]:
 
 def _skill_markdown() -> str:
     return (
+        "---\n"
+        "name: okfoo\n"
+        "description: >-\n"
+        "  Consult and validate this repository's OKF v0.3 knowledge bundle\n"
+        "  via the okfoo MCP server.\n"
+        "---\n"
         f"{MD_MARKER}\n"
         "# okfoo knowledge base\n\n"
         "Use the `okfoo` MCP server to consult this repository's OKF bundle.\n\n"
@@ -432,6 +438,14 @@ def plan(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
             actions.append(
                 _plan_json(repo / ".agents" / "mcp_config.json", "antigravity")
             )
+            actions.append(
+                _plan_markdown(
+                    repo / ".agents" / "skills" / "okfoo" / "SKILL.md",
+                    "antigravity",
+                    _skill_markdown(),
+                    "Antigravity skill",
+                )
+            )
         elif client == "opencode":
             actions.append(_plan_opencode(repo / "opencode.json", "opencode"))
         else:
@@ -491,6 +505,12 @@ def remove(repo: Path, clients: Clients = ALL_CLIENTS) -> list[Action]:
         elif client == "antigravity":
             removed.append(
                 _remove_json(repo / ".agents" / "mcp_config.json", "antigravity")
+            )
+            removed.append(
+                _remove_markdown(
+                    repo / ".agents" / "skills" / "okfoo" / "SKILL.md",
+                    "antigravity",
+                )
             )
         elif client == "opencode":
             removed.append(_remove_opencode(repo / "opencode.json", "opencode"))

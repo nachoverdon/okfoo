@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:50:03+00:00'
+  at: '2026-12-10T14:52:59+00:00'
 sources:
 - id: source
   resource: /src/okfoo/mcp.py
   title: src/okfoo/mcp.py
-  last_modified: '2026-12-10T11:50:03+00:00'
-x-okfoo-source-hash: 835afc47992ce7e2355986207e186026944ec87e4110a0b6e9b31401a9521add
+  last_modified: '2026-12-10T14:52:59+00:00'
+x-okfoo-source-hash: 21620754538ca2c8fb8fcd5bf48593b2df04a2b4c7b910118a70b8e5f6b81677
 okf_id: okf_31e741b0ec46b1b710b57f12c9c5c94f
 ---
 
@@ -29,37 +29,37 @@ Auto-generated concept for `src/okfoo/mcp.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/mcp.py` |
-| Bytes | 28131 |
-| Lines | 866 |
+| Bytes | 28239 |
+| Lines | 871 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
 | class | `ServerState` | 70 |
-| class | `Tool` | 97 |
-| class | `Prompt` | 106 |
-| function | `_json_ready` | 231 |
-| function | `_tool_status` | 242 |
-| function | `_tool_search` | 252 |
-| function | `_tool_context` | 279 |
-| function | `_tool_manifest` | 301 |
-| function | `_tool_validate` | 328 |
-| function | `_tool_note` | 346 |
-| function | `_tool_feedback` | 364 |
-| function | `_tool_log` | 382 |
-| function | `_tool_definitions` | 409 |
-| function | `_tool_handlers` | 422 |
-| function | `_bundle_map` | 430 |
-| function | `_select_bundle` | 437 |
-| function | `_tool_dict` | 453 |
-| function | `_skill_resource` | 472 |
-| function | `_skill_descriptor` | 482 |
-| function | `_modern_result` | 498 |
-| function | `_has_modern_meta` | 516 |
-| function | `_has_skills_capability` | 521 |
-| function | `handle_request` | 530 |
-| function | `serve` | 812 |
+| class | `Tool` | 102 |
+| class | `Prompt` | 111 |
+| function | `_json_ready` | 236 |
+| function | `_tool_status` | 247 |
+| function | `_tool_search` | 257 |
+| function | `_tool_context` | 284 |
+| function | `_tool_manifest` | 306 |
+| function | `_tool_validate` | 333 |
+| function | `_tool_note` | 351 |
+| function | `_tool_feedback` | 369 |
+| function | `_tool_log` | 387 |
+| function | `_tool_definitions` | 414 |
+| function | `_tool_handlers` | 427 |
+| function | `_bundle_map` | 435 |
+| function | `_select_bundle` | 442 |
+| function | `_tool_dict` | 458 |
+| function | `_skill_resource` | 477 |
+| function | `_skill_descriptor` | 487 |
+| function | `_modern_result` | 503 |
+| function | `_has_modern_meta` | 521 |
+| function | `_has_skills_capability` | 526 |
+| function | `handle_request` | 535 |
+| function | `serve` | 817 |
 
 ## API Documentation
 
@@ -204,6 +204,11 @@ class ServerState:
 
 
 SKILL_MARKDOWN = """\
+---
+name: okfoo
+description: >-
+  Agent workflow for consuming an OKF v0.3 knowledge bundle with okfoo.
+---
 # okfoo agent skill
 
 Use the okfoo MCP server to consult this repository's OKF v0.3 bundle.
@@ -622,10 +627,4 @@ def _skill_descriptor() -> dict[str, Any]:
             }
         ],
     }
-
-
-@beartype
-def _modern_result(data: dict[str, Any], *, cacheable: bool) -> dict[str, Any]:
-    result: dict[str, Any] = {
-        "resultType": "complete",
 ```
