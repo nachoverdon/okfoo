@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:03:54+00:00'
+  at: '2026-12-10T13:23:51+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-10T09:03:54+00:00'
-x-okfoo-source-hash: b2caf9eef3b3579c00c2dc89badf5c08e6032ce48121ea4791cb581390a4391c
+  last_modified: '2026-12-10T13:23:51+00:00'
+x-okfoo-source-hash: aaec0d7b5ae2a6bd531d2a52a0ca615414c843d553803bb5787d92ae505c6129
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 2533 |
-| Lines | 75 |
+| Bytes | 2732 |
+| Lines | 78 |
 
 ## Content
 
@@ -65,8 +65,11 @@ All four must pass before a pull request:
 uv run ruff format --check src tests
 uv run ruff check src tests
 uv run mypy src
-uv run pytest
+uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
 ```
+
+The CI coverage floor is **85%** (statements). Lowering it requires an explicit
+decision in the pull request; raising it is always welcome.
 
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 

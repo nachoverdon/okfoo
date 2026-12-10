@@ -1,3 +1,4 @@
+- [data/](data/index.md)
 - [upstream/](upstream/index.md)
 - [conftest.py](conftest.py.md) — Source file tests/conftest.py (python).
 - [test_agent_dashboard.py](test_agent_dashboard.py.md) — Source file tests/test_agent_dashboard.py (python).
@@ -21,6 +22,7 @@
 - [test_memory.py](test_memory.py.md) — Source file tests/test_memory.py (python).
 - [test_parser.py](test_parser.py.md) — Source file tests/test_parser.py (python).
 - [test_plugins.py](test_plugins.py.md) — Source file tests/test_plugins.py (python).
+- [test_public_api.py](test_public_api.py.md) — Source file tests/test_public_api.py (python).
 - [test_search.py](test_search.py.md) — Source file tests/test_search.py (python).
 - [test_spec.py](test_spec.py.md) — Source file tests/test_spec.py (python).
 - [test_tool.py](test_tool.py.md) — Source file tests/test_tool.py (python).
