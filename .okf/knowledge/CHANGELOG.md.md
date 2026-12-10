@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:20:48+00:00'
+  at: '2026-12-10T08:14:19+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T00:20:48+00:00'
-x-okfoo-source-hash: 16b1f5f249009dca2698ff3a979d381927edf4ef28204a1d4ca3bfab6613cb93
+  last_modified: '2026-12-10T08:14:19+00:00'
+x-okfoo-source-hash: 5afdca2d73952e9e333918d268bdfee7de6ffcd041771f033fb5307d464dc62a
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 5775 |
-| Lines | 119 |
+| Bytes | 6093 |
+| Lines | 124 |
 
 ## Content
 
@@ -43,7 +43,7 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
-## [Unreleased]
+## [0.3.0] — 2026-12-10
 
 ### Added
 
@@ -52,6 +52,11 @@ semantic versioning.
 - **MCP prompts** — `okfoo-query` and `okfoo-workflow`, exposed via
   `prompts/list` and `prompts/get`, alongside the existing tools and skill
   resource.
+- **Modern MCP era** — stateless `2026-07-28` requests with per-request
+  `_meta`, `server/discover`, the modern tool subset, the static Skill
+  resource, and `skills/list`/`skills/get` behind the Skills extension
+  capability. The legacy `2024-11-05` era is retained, with explicit mixed-era
+  rejection.
 
 ## [0.2.0] — 2026-12-10
 

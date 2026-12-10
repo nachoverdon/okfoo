@@ -4,7 +4,7 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
-## [Unreleased]
+## [0.3.0] — 2026-12-10
 
 ### Added
 
@@ -13,6 +13,11 @@ semantic versioning.
 - **MCP prompts** — `okfoo-query` and `okfoo-workflow`, exposed via
   `prompts/list` and `prompts/get`, alongside the existing tools and skill
   resource.
+- **Modern MCP era** — stateless `2026-07-28` requests with per-request
+  `_meta`, `server/discover`, the modern tool subset, the static Skill
+  resource, and `skills/list`/`skills/get` behind the Skills extension
+  capability. The legacy `2024-11-05` era is retained, with explicit mixed-era
+  rejection.
 
 ## [0.2.0] — 2026-12-10
 

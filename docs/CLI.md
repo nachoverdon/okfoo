@@ -337,16 +337,30 @@ overwritten.
 
 ### `okfoo mcp`
 
-Serve the bundle over MCP on stdio.
+Serve the bundle over MCP on stdio. Two protocol eras are supported; the first
+request selects one.
 
 | Option | Description |
 | --- | --- |
 | `--bundle DIR` | Bundle root. |
 
+**Legacy `2024-11-05`:** start with `initialize`, then `tools/list`/`tools/call`,
+`resources/list`/`resources/read`, `prompts/list`/`prompts/get`, and `ping`.
+
+**Modern `2026-07-28`:** every request carries `params._meta` with
+`io.modelcontextprotocol/protocolVersion`,
+`io.modelcontextprotocol/clientCapabilities` and optional
+`io.modelcontextprotocol/clientInfo`. Supports `server/discover`, `tools/*`,
+`resources/*`, and `skills/list`/`skills/get` (Skills extension). Success
+results include `resultType: "complete"` and a serverInfo `_meta`; cacheable
+results add `ttlMs`/`cacheScope`. Missing or wrong-version `_meta` returns
+`-32602` / `-32022`; missing Skills capability returns `-32021`. Prompts and
+`ping` are legacy-only.
+
 Read tools: `okfoo_status`, `okfoo_search`, `okfoo_context`, `okfoo_manifest`,
 `okfoo_validate`. Capture tools: `okfoo_note`, `okfoo_feedback`, `okfoo_log`
 (bounded, idempotent). A `skill://okfoo/SKILL.md` resource renders the agent
-workflow. Prompts: `okfoo-query` (question) and `okfoo-workflow`.
+workflow. Legacy prompts: `okfoo-query` (question) and `okfoo-workflow`.
 
 ### `okfoo dashboard`
 

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:20:48+00:00'
+  at: '2026-12-10T08:14:08+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T00:20:48+00:00'
-x-okfoo-source-hash: dd7454016e58250344db86ca7adbeb01566f1632f60a2b0d9d59715c16fe0a2c
+  last_modified: '2026-12-10T08:14:08+00:00'
+x-okfoo-source-hash: fadba7b614c5acebcd8419c0a99f85fbe51d456aa453199b22a0351b1a4da5cd
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 10176 |
-| Lines | 362 |
+| Bytes | 10980 |
+| Lines | 376 |
 
 ## Content
 
@@ -376,16 +376,30 @@ overwritten.
 
 ### `okfoo mcp`
 
-Serve the bundle over MCP on stdio.
+Serve the bundle over MCP on stdio. Two protocol eras are supported; the first
+request selects one.
 
 | Option | Description |
 | --- | --- |
 | `--bundle DIR` | Bundle root. |
 
+**Legacy `2024-11-05`:** start with `initialize`, then `tools/list`/`tools/call`,
+`resources/list`/`resources/read`, `prompts/list`/`prompts/get`, and `ping`.
+
+**Modern `2026-07-28`:** every request carries `params._meta` with
+`io.modelcontextprotocol/protocolVersion`,
+`io.modelcontextprotocol/clientCapabilities` and optional
+`io.modelcontextprotocol/clientInfo`. Supports `server/discover`, `tools/*`,
+`resources/*`, and `skills/list`/`skills/get` (Skills extension). Success
+results include `resultType: "complete"` and a serverInfo `_meta`; cacheable
+results add `ttlMs`/`cacheScope`. Missing or wrong-version `_meta` returns
+`-32602` / `-32022`; missing Skills capability returns `-32021`. Prompts and
+`ping` are legacy-only.
+
 Read tools: `okfoo_status`, `okfoo_search`, `okfoo_context`, `okfoo_manifest`,
 `okfoo_validate`. Capture tools: `okfoo_note`, `okfoo_feedback`, `okfoo_log`
 (bounded, idempotent). A `skill://okfoo/SKILL.md` resource renders the agent
-workflow. Prompts: `okfoo-query` (question) and `okfoo-workflow`.
+workflow. Legacy prompts: `okfoo-query` (question) and `okfoo-workflow`.
 
 ### `okfoo dashboard`
 

@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:20:48+00:00'
+  at: '2026-12-10T08:14:08+00:00'
 sources:
 - id: source
   resource: /tests/test_mcp_write.py
   title: tests/test_mcp_write.py
-  last_modified: '2026-12-10T00:20:48+00:00'
-x-okfoo-source-hash: cbc2ea0aa82f4ecd57d12b46204897501d13c2e65bbcb2ef06af1907d23cf14b
+  last_modified: '2026-12-10T08:14:08+00:00'
+x-okfoo-source-hash: 2bc00fc559f1edf462df82833cdb763ceb7df976e637b6db3fd4a6166c646348
 okf_id: okf_3eb8d1fad635295fdd033514f7cca0f2
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_mcp_write.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_mcp_write.py` |
-| Bytes | 6023 |
-| Lines | 216 |
+| Bytes | 6185 |
+| Lines | 220 |
 
 ## Symbols
 
@@ -44,8 +44,8 @@ Auto-generated concept for `tests/test_mcp_write.py`.
 | function | `test_mcp_notification_returns_none` | 86 |
 | function | `test_mcp_unknown_method_and_tool` | 96 |
 | function | `test_mcp_serve_stdio` | 116 |
-| function | `test_mcp_skill_resource` | 130 |
-| function | `test_mcp_prompts` | 169 |
+| function | `test_mcp_skill_resource` | 134 |
+| function | `test_mcp_prompts` | 173 |
 
 ## Content
 
@@ -171,14 +171,18 @@ def test_mcp_serve_stdio(bundle: Path, monkeypatch) -> None:
     monkeypatch.setattr(
         sys,
         "stdin",
-        io.StringIO('{"jsonrpc":"2.0","id":1,"method":"ping"}\n\nnot-json\n'),
+        io.StringIO(
+            '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n'
+            '{"jsonrpc":"2.0","id":2,"method":"ping"}\n\nnot-json\n'
+        ),
     )
     out = io.StringIO()
     monkeypatch.setattr(sys, "stdout", out)
     serve(bundle)
     lines = out.getvalue().strip().splitlines()
-    assert json.loads(lines[0])["result"] == {}
-    assert json.loads(lines[1])["error"]["code"] == -32700
+    assert json.loads(lines[0])["result"]["protocolVersion"] == "2024-11-05"
+    assert json.loads(lines[1])["result"] == {}
+    assert json.loads(lines[2])["error"]["code"] == -32700
 
 
 def test_mcp_skill_resource(bundle: Path) -> None:

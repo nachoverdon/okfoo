@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:19:12+00:00'
+  at: '2026-12-10T08:14:08+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T00:19:12+00:00'
-x-okfoo-source-hash: 34123caef28067d2440adea03fc0b06fd3e1245a855641b5cd4cc0906913ccb6
+  last_modified: '2026-12-10T08:14:08+00:00'
+x-okfoo-source-hash: b2b2bf99945fe339b7806f3efbc28cda3d2b69ddd66be8812188d33bcd731a8a
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9666 |
+| Bytes | 9664 |
 | Lines | 243 |
 
 ## Content
@@ -163,7 +163,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo context --refs <ids>` | Read full concepts by stable ID or path. |
 | `okfoo graph` | Export the bundle graph as JSON, DOT or Mermaid. |
 | `okfoo export` | Export concepts as JSON or JSONL. |
-| `okfoo mcp` | Stdio MCP server: read tools, durable capture, `skill://` resource. |
+| `okfoo mcp` | Dual-era MCP server: legacy + modern tools, resources and skills. |
 | `okfoo dashboard` | Local read-only web dashboard + JSON API. |
 | `okfoo agent plan\|apply\|status\|remove` | Project-local MCP config for Cursor/Claude/Codex. |
 | `okfoo hook` | Install/remove a hook: `post-commit` syncs, `pre-commit` validates. |

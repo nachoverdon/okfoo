@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T00:21:22+00:00'
+  at: '2026-12-10T08:14:08+00:00'
 sources:
 - id: source
   resource: /src/okfoo/mcp.py
   title: src/okfoo/mcp.py
-  last_modified: '2026-12-10T00:21:22+00:00'
-x-okfoo-source-hash: c1b99235482df920798c470ae0c889cfdf404e0ef60f82e15100df4dec794046
+  last_modified: '2026-12-10T08:14:08+00:00'
+x-okfoo-source-hash: e9c74143b79b8cb8655b3fae56f54954f0a4b68405a4ff0eb84c7a90a20978f2
 okf_id: okf_31e741b0ec46b1b710b57f12c9c5c94f
 ---
 
@@ -29,37 +29,52 @@ Auto-generated concept for `src/okfoo/mcp.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/mcp.py` |
-| Bytes | 16407 |
-| Lines | 540 |
+| Bytes | 26482 |
+| Lines | 814 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `Tool` | 54 |
-| class | `Prompt` | 63 |
-| function | `_json_ready` | 188 |
-| function | `_tool_status` | 199 |
-| function | `_tool_search` | 209 |
-| function | `_tool_context` | 236 |
-| function | `_tool_manifest` | 258 |
-| function | `_tool_validate` | 285 |
-| function | `_tool_note` | 303 |
-| function | `_tool_feedback` | 321 |
-| function | `_tool_log` | 339 |
-| function | `handle_request` | 366 |
-| function | `serve` | 502 |
+| class | `ServerState` | 66 |
+| class | `Tool` | 93 |
+| class | `Prompt` | 102 |
+| function | `_json_ready` | 227 |
+| function | `_tool_status` | 238 |
+| function | `_tool_search` | 248 |
+| function | `_tool_context` | 275 |
+| function | `_tool_manifest` | 297 |
+| function | `_tool_validate` | 324 |
+| function | `_tool_note` | 342 |
+| function | `_tool_feedback` | 360 |
+| function | `_tool_log` | 378 |
+| function | `_skill_resource` | 405 |
+| function | `_skill_descriptor` | 415 |
+| function | `_modern_result` | 431 |
+| function | `_has_modern_meta` | 449 |
+| function | `_has_skills_capability` | 454 |
+| function | `handle_request` | 463 |
+| function | `serve` | 764 |
 
 ## Content
 
 Excerpt of `src/okfoo/mcp.py` (captured at generation).
 
 ```python
-"""Minimal Model Context Protocol server for an OKF bundle.
+"""Model Context Protocol server for an OKF bundle.
 
 A dependency-free stdio JSON-RPC server exposing the tools an agent needs to
 consume a bundle (status, search, context, manifest, validate) plus explicit,
 bounded durable-capture tools (note, feedback, log).
+
+Supports dual protocol eras:
+
+* **legacy ``2024-11-05``** — ``initialize`` then ``tools/*``, ``resources/*``,
+  ``prompts/*`` and ``ping``.
+* **modern ``2026-07-28``** — stateless requests carrying a per-request
+  ``_meta`` object, ``server/discover``, a modern tool subset, the static
+  Skill resource, and ``skills/list`` / ``skills/get`` behind the Skills
+  extension capability.
 
 Messages are newline-delimited JSON-RPC 2.0, matching the MCP stdio transport.
 Capture writes never accept a caller-supplied path, require an idempotency key,
@@ -73,19 +88,49 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from beartype import beartype
 
+from okfoo import __version__
 from okfoo.capture import append_log, capture_feedback, capture_note
 from okfoo.parser import load_bundle
 from okfoo.search import search as search_concepts
 from okfoo.validate import run_validate
 
 SERVER_NAME = "okfoo"
-SERVER_VERSION = "0.1.0"
-PROTOCOL_VERSION = "2024-11-05"
+SERVER_VERSION = __version__
+LEGACY_PROTOCOL_VERSION = "2024-11-05"
+MODERN_PROTOCOL_VERSION = "2026-07-28"
+#: Backwards-compatible alias for the legacy version.
+PROTOCOL_VERSION = LEGACY_PROTOCOL_VERSION
 SKILL_URI = "skill://okfoo/SKILL.md"
+SKILLS_EXTENSION_ID = "io.modelcontextprotocol/skills"
+UNSUPPORTED_PROTOCOL_VERSION_CODE = -32022
+MISSING_CLIENT_CAPABILITY_CODE = -32021
+MODERN_ONLY_METHODS: frozenset[str] = frozenset(
+    {"server/discover", "skills/list", "skills/get"}
+)
+MODERN_TOOL_NAMES: frozenset[str] = frozenset(
+    {
+        "okfoo_context",
+        "okfoo_feedback",
+        "okfoo_log",
+        "okfoo_manifest",
+        "okfoo_note",
+        "okfoo_search",
+        "okfoo_status",
+        "okfoo_validate",
+    }
+)
+
+
+@dataclass
+class ServerState:
+    """Per-process era selection for dual-era MCP."""
+
+    era: Literal["legacy", "modern"] | None = None
+
 
 SKILL_MARKDOWN = """\
 # okfoo agent skill
@@ -420,13 +465,94 @@ _HANDLERS: dict[str, Callable[[Path, dict[str, Any]], dict[str, Any]]] = {
 
 
 @beartype
-def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | None:
-    """Handle one JSON-RPC request, returning a response or None for notifications."""
+def _skill_resource() -> dict[str, Any]:
+    return {
+        "uri": SKILL_URI,
+        "name": "okfoo skill",
+        "description": "Agent workflow for consuming an OKF bundle.",
+        "mimeType": "text/markdown",
+    }
+
+
+@beartype
+def _skill_descriptor() -> dict[str, Any]:
+    return {
+        "uri": SKILL_URI,
+        "name": "okfoo",
+        "description": "Agent workflow for consuming an OKF bundle.",
+        "resources": [
+            {
+                "uri": SKILL_URI,
+                "name": "okfoo skill",
+                "mimeType": "text/markdown",
+            }
+        ],
+    }
+
+
+@beartype
+def _modern_result(data: dict[str, Any], *, cacheable: bool) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "resultType": "complete",
+        "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+                "name": SERVER_NAME,
+                "version": SERVER_VERSION,
+            }
+        },
+    }
+    if cacheable:
+        result["ttlMs"] = 300000
+        result["cacheScope"] = "private"
+    result.update(data)
+    return result
+
+
+@beartype
+def _has_modern_meta(params: Any) -> bool:
+    return isinstance(params, dict) and "_meta" in params
+
+
+@beartype
+def _has_skills_capability(meta: dict[str, Any]) -> bool:
+    capabilities = meta.get("io.modelcontextprotocol/clientCapabilities")
+    if not isinstance(capabilities, dict):
+        return False
+    extensions = capabilities.get("extensions")
+    return isinstance(extensions, dict) and SKILLS_EXTENSION_ID in extensions
+
+
+@beartype
+def handle_request(
+    bundle: Path,
+    request: dict[str, Any],
+    *,
+    state: ServerState | None = None,
+) -> dict[str, Any] | None:
+    """Handle one JSON-RPC request, returning a response or None for notifications.
+
+    Args:
+        bundle: Bundle root exposed to the agent.
+        request: Parsed JSON-RPC request.
+        state: Optional process-lifetime era state. When omitted, each request
+            is handled independently (legacy unless modern ``_meta`` is
+            present), which keeps direct library calls convenient. ``serve``
+            passes a shared state and enforces strict era selection.
+
+    Returns:
+        A JSON-RPC response, or None for notifications.
+    """
+    provided_state = state is not None
+    if state is None:
+        state = ServerState()
     method = request.get("method")
+    method_name = str(method)
     request_id = request.get("id")
     params = request.get("params") or {}
+    if not isinstance(params, dict):
+        params = {}
 
-    if request_id is None and str(method).startswith("notifications/"):
+    if request_id is None and method_name.startswith("notifications/"):
         return None
 
     def ok(result: Any) -> dict[str, Any]:
@@ -435,122 +561,4 @@ def handle_request(bundle: Path, request: dict[str, Any]) -> dict[str, Any] | No
     def error(code: int, message: str) -> dict[str, Any]:
         return {
             "jsonrpc": "2.0",
-            "id": request_id,
-            "error": {"code": code, "message": message},
-        }
-
-    if method == "initialize":
-        return ok(
-            {
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
-                "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
-            }
-        )
-    if method == "ping":
-        return ok({})
-    if method == "prompts/list":
-        return ok(
-            {
-                "prompts": [
-                    {
-                        "name": prompt.name,
-                        "description": prompt.description,
-                        "arguments": list(prompt.arguments),
-                    }
-                    for prompt in PROMPTS
-                ]
-            }
-        )
-    if method == "prompts/get":
-        name = str(params.get("name", ""))
-        arguments = params.get("arguments") or {}
-        if name == "okfoo-query":
-            question = str(arguments.get("question", "")).strip()
-            if not question:
-                return error(-32602, "okfoo-query requires a question")
-            text = (
-                "Use okfoo_search to find relevant concepts, then okfoo_context "
-                f"to read them in full before answering: {question}"
-            )
-            description = "Answer a question from the bundle."
-        elif name == "okfoo-workflow":
-            text = SKILL_MARKDOWN
-            description = "Run the standard okfoo agent workflow."
-        else:
-            return error(-32602, f"unknown prompt: {name}")
-        return ok(
-            {
-                "description": description,
-                "messages": [
-                    {"role": "user", "content": {"type": "text", "text": text}}
-                ],
-            }
-        )
-    if method == "resources/list":
-        return ok(
-            {
-                "resources": [
-                    {
-                        "uri": SKILL_URI,
-                        "name": "okfoo skill",
-                        "description": "Agent workflow for consuming an OKF bundle.",
-                        "mimeType": "text/markdown",
-                    }
-                ]
-            }
-        )
-    if method == "resources/read":
-        uri = str(params.get("uri", ""))
-        if uri != SKILL_URI:
-            return error(-32602, f"unknown resource: {uri}")
-        return ok(
-            {
-                "contents": [
-                    {
-                        "uri": SKILL_URI,
-                        "mimeType": "text/markdown",
-                        "text": SKILL_MARKDOWN,
-                    }
-                ]
-            }
-        )
-    if method == "tools/list":
-        return ok(
-            {
-                "tools": [
-                    {
-                        "name": t.name,
-                        "description": t.description,
-                        "inputSchema": t.input_schema,
-                    }
-                    for t in TOOLS
-                ]
-            }
-        )
-    if method == "tools/call":
-        tool_name = params.get("name")
-        arguments = params.get("arguments") or {}
-        handler = _HANDLERS.get(str(tool_name))
-        if handler is None:
-            return error(-32602, f"unknown tool: {tool_name}")
-        try:
-            result = handler(bundle, arguments)
-        except Exception as exc:  # noqa: BLE001 - surface as tool error
-            return ok(
-                {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
-            )
-        return ok(
-            {
-                "content": [
-                    {
-                        "type": "text",
-                        "text": json.dumps(
-                            _json_ready(result), indent=2, ensure_ascii=False
-                        ),
-                    }
-                ]
-            }
-        )
-    return error(-32601, f"method not found: {method}")
 ```

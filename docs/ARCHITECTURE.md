@@ -40,7 +40,7 @@ and index engine of `okflint` (Python).
 | `identity.py` | Deterministic `okf_id` migration and `okf://concept/<id>` resolution. |
 | `memory.py` | Temporal current/all/history views and compare-and-set review. |
 | `tool.py` | Metadata manifest, context lookup, `code_refs`, duplicate detection. |
-| `mcp.py` | Stdio JSON-RPC server: read tools, bounded capture, skill resource, prompts. |
+| `mcp.py` | Dual-era (legacy/modern) MCP server: tools, resources, prompts, skills. |
 | `agent.py` | Project-local Cursor/Claude/Codex configuration. |
 | `dashboard.py` | Read-only HTTP UI and JSON API. |
 | `doctor.py` | Manifest/bundle/conformance/index health checks. |

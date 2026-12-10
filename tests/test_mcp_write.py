@@ -117,14 +117,18 @@ def test_mcp_serve_stdio(bundle: Path, monkeypatch) -> None:
     monkeypatch.setattr(
         sys,
         "stdin",
-        io.StringIO('{"jsonrpc":"2.0","id":1,"method":"ping"}\n\nnot-json\n'),
+        io.StringIO(
+            '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n'
+            '{"jsonrpc":"2.0","id":2,"method":"ping"}\n\nnot-json\n'
+        ),
     )
     out = io.StringIO()
     monkeypatch.setattr(sys, "stdout", out)
     serve(bundle)
     lines = out.getvalue().strip().splitlines()
-    assert json.loads(lines[0])["result"] == {}
-    assert json.loads(lines[1])["error"]["code"] == -32700
+    assert json.loads(lines[0])["result"]["protocolVersion"] == "2024-11-05"
+    assert json.loads(lines[1])["result"] == {}
+    assert json.loads(lines[2])["error"]["code"] == -32700
 
 
 def test_mcp_skill_resource(bundle: Path) -> None:
