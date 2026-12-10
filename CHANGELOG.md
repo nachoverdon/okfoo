@@ -4,6 +4,18 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [Unreleased]
+
+### Changed
+
+- **CI hardening** — the quality job now runs branch coverage with an 85%
+  floor and 90% changed-line coverage, builds/installs the wheel in a clean
+  venv, and runs `actionlint`, `zizmor` and `pip-audit`. Platform tests run in a
+  separate matrix; Docker builds on relevant pull requests; nightly benchmarks
+  enforce `benchmarks/budgets.json`; actions are pinned to commit SHAs.
+- **Coverage** — statement coverage is 88.5% and branch coverage 85.8%, up from
+  84.3% branch coverage.
+
 ## [1.1.0] — 2026-12-10
 
 Sync now respects repository ignore rules, filter patterns are configurable,
