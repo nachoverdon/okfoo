@@ -300,9 +300,9 @@ def _validate_full_vault(
             all_errors.extend(errors)
         else:
             for error in errors:
-                icon = "❌" if error.severity == "error" else "⚠️"
+                label = "error" if error.severity == "error" else "warning"
                 print(
-                    f"{icon} [{error.code}] [{bundle.path.name}] "
+                    f"{label}: [{error.code}] [{bundle.path.name}] "
                     f"{error.file} — {error.message}"
                 )
     if args.json_output:
@@ -314,7 +314,7 @@ def _validate_full_vault(
             )
         )
     elif max_code == 0:
-        print("✅ All files are OKF-conformant.")
+        print("OK: All files are OKF-conformant.")
     if getattr(args, "strict", False) and max_code == 0 and warning_count:
         if not args.json_output:
             print(f"Strict mode: {warning_count} warning(s) treated as failure.")
@@ -385,7 +385,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             icon = "❌" if error.severity == "error" else "⚠️"
             print(f"{icon} [{error.code}] {error.file} — {error.message}")
         if not errors:
-            print("✅ All files are OKF-conformant.")
+            print("OK: All files are OKF-conformant.")
         else:
             errs = sum(1 for e in errors if e.severity == "error")
             warns = sum(1 for e in errors if e.severity == "warning")
