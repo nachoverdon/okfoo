@@ -94,7 +94,7 @@ jobs:
             python-version: "3.12"
           - os: ubuntu-latest
             python-version: "3.13"
-          - os: macos-15
+          - os: macos-15-intel
             python-version: "3.12"
           - os: windows-latest
             python-version: "3.12"
