@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:30:37+00:00'
+  at: '2026-12-10T13:36:24+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-10T13:30:37+00:00'
-x-okfoo-source-hash: 565d828166e5202f44e724f9817f8dec16facf6880fcb2e74df597d620ab884e
+  last_modified: '2026-12-10T13:36:24+00:00'
+x-okfoo-source-hash: d138b8ba4bb1fc352b612c9abdf72d37cdb54408156b49e394a1bc0599fc84fe
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 3084 |
-| Lines | 86 |
+| Bytes | 3231 |
+| Lines | 89 |
 
 ## Content
 
@@ -78,6 +78,9 @@ those normalization boundaries.
 CI runs the same checks on Linux (Python 3.12 and 3.13), macOS and Windows
 (3.12). Keep new code path- and newline-agnostic; `.gitattributes` pins LF in
 the repository.
+
+`tests/test_docs.py` audits local Markdown links, mkdocs navigation and CLI
+command coverage. Add new commands and pages there when you add docs.
 
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
