@@ -40,6 +40,9 @@ CI runs the same checks on Linux (Python 3.12 and 3.13), macOS and Windows
 (3.12). Keep new code path- and newline-agnostic; `.gitattributes` pins LF in
 the repository.
 
+`tests/test_docs.py` audits local Markdown links, mkdocs navigation and CLI
+command coverage. Add new commands and pages there when you add docs.
+
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
 ## Design rules

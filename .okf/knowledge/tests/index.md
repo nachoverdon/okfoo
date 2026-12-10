@@ -8,6 +8,7 @@
 - [test_cli.py](test_cli.py.md) — Source file tests/test_cli.py (python).
 - [test_cli_extra.py](test_cli_extra.py.md) — Source file tests/test_cli_extra.py (python).
 - [test_dashboard_http.py](test_dashboard_http.py.md) — Source file tests/test_dashboard_http.py (python).
+- [test_docs.py](test_docs.py.md) — Source file tests/test_docs.py (python).
 - [test_doctor.py](test_doctor.py.md) — Source file tests/test_doctor.py (python).
 - [test_embeddings.py](test_embeddings.py.md) — Source file tests/test_embeddings.py (python).
 - [test_generate.py](test_generate.py.md) — Source file tests/test_generate.py (python).
