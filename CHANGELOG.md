@@ -4,6 +4,24 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [0.5.0] — 2026-12-10
+
+Operational hardening: more clients, HTTP transport, multi-bundle serving and
+release/supply-chain operations.
+
+### Added
+
+- **MCP client matrix** — agent config adapters for Antigravity
+  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
+  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
+  and OpenCode.
+- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
+  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
+- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
+  optional `bundle` argument and default to the first bundle.
+- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
+  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
+
 ## [0.4.0] — 2026-12-10
 
 ### Added
@@ -37,16 +55,6 @@ semantic versioning.
   dashboard and containers.
 - **Doctor extras/cache checks** — reports available optional backends and
   whether the ONNX model is cached.
-- **MCP client matrix** — agent config adapters for Antigravity
-  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
-  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
-  and OpenCode.
-- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
-  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
-- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
-  optional `bundle` argument and default to the first bundle.
-- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
-  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
 
 ### Fixed
 

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T11:55:20+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: d66e5639c1bf22a26c68363474135d0d7bbe2b0c46054d115d221a216e0e6650
+  last_modified: '2026-12-10T11:55:20+00:00'
+x-okfoo-source-hash: 4ba90dd715b13c717a27a07cccec87a8973209afe758b2d6b5ae50c8e41f87db
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8741 |
-| Lines | 173 |
+| Bytes | 8892 |
+| Lines | 181 |
 
 ## Content
 
@@ -42,6 +42,24 @@ Excerpt of `CHANGELOG.md` (captured at generation).
 All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
+
+## [0.5.0] — 2026-12-10
+
+Operational hardening: more clients, HTTP transport, multi-bundle serving and
+release/supply-chain operations.
+
+### Added
+
+- **MCP client matrix** — agent config adapters for Antigravity
+  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
+  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
+  and OpenCode.
+- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
+  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
+- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
+  optional `bundle` argument and default to the first bundle.
+- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
+  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
 
 ## [0.4.0] — 2026-12-10
 
@@ -76,16 +94,6 @@ semantic versioning.
   dashboard and containers.
 - **Doctor extras/cache checks** — reports available optional backends and
   whether the ONNX model is cached.
-- **MCP client matrix** — agent config adapters for Antigravity
-  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
-  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
-  and OpenCode.
-- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
-  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
-- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
-  optional `bundle` argument and default to the first bundle.
-- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
-  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
 
 ### Fixed
 
