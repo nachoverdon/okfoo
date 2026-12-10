@@ -9,10 +9,11 @@ allocation via :mod:`tracemalloc` (not RSS).
 from __future__ import annotations
 
 import gc
+import json
 import statistics
 import time
 import tracemalloc
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,6 +37,91 @@ class BenchResult:
     min_seconds: float
     peak_mb: float
     detail: str = ""
+
+
+@dataclass(frozen=True)
+class Budget:
+    """Maximum allowed median time and peak allocation for one benchmark."""
+
+    max_median_seconds: float
+    max_peak_mb: float
+
+
+@beartype
+def load_budget(path: Path) -> dict[str, Budget]:
+    """Load a JSON performance budget.
+
+    The file maps benchmark names to ``max_median_seconds`` and
+    ``max_peak_mb`` values, for example::
+
+        {"scan": {"max_median_seconds": 10, "max_peak_mb": 200}}
+
+    Args:
+        path: Budget JSON file.
+
+    Returns:
+        Parsed budgets keyed by benchmark name.
+
+    Raises:
+        ValueError: If the file is not a mapping of valid budgets.
+    """
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{path}: cannot read performance budget: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: budget must be a JSON object")
+    budgets: dict[str, Budget] = {}
+    for name, entry in raw.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"{path}: budget for {name!r} must be an object")
+        seconds = entry.get("max_median_seconds")
+        peak = entry.get("max_peak_mb")
+        if not isinstance(seconds, (int, float)) or isinstance(seconds, bool):
+            raise ValueError(f"{path}: {name!r} needs max_median_seconds")
+        if not isinstance(peak, (int, float)) or isinstance(peak, bool):
+            raise ValueError(f"{path}: {name!r} needs max_peak_mb")
+        if seconds < 0 or peak < 0:
+            raise ValueError(f"{path}: {name!r} budget values must be >= 0")
+        budgets[str(name)] = Budget(float(seconds), float(peak))
+    return budgets
+
+
+@beartype
+def budget_failures(
+    results: Sequence[BenchResult], budgets: Mapping[str, Budget]
+) -> list[str]:
+    """Return human-readable budget violations.
+
+    Unknown budget names are reported so a typo cannot silently disable a
+    gate. Skipped benchmarks (``runs == 0``) are ignored.
+
+    Args:
+        results: Benchmark results.
+        budgets: Budgets loaded by :func:`load_budget`.
+
+    Returns:
+        One message per violation; empty when every budget passes.
+    """
+    by_name = {result.name: result for result in results}
+    failures: list[str] = []
+    for name in sorted(set(budgets) - set(by_name)):
+        failures.append(f"{name}: budget names an unknown benchmark")
+    for result in results:
+        budget = budgets.get(result.name)
+        if budget is None or result.runs == 0:
+            continue
+        if result.median_seconds > budget.max_median_seconds:
+            failures.append(
+                f"{result.name}: median {result.median_seconds:.3f}s "
+                f"> {budget.max_median_seconds:.3f}s"
+            )
+        if result.peak_mb > budget.max_peak_mb:
+            failures.append(
+                f"{result.name}: peak {result.peak_mb:.1f} MB "
+                f"> {budget.max_peak_mb:.1f} MB"
+            )
+    return failures
 
 
 @beartype
@@ -182,4 +268,11 @@ def format_table(results: list[BenchResult]) -> str:
     return "\n".join(lines)
 
 
-__all__ = ["BenchResult", "benchmark", "format_table"]
+__all__ = [
+    "BenchResult",
+    "Budget",
+    "benchmark",
+    "budget_failures",
+    "format_table",
+    "load_budget",
+]

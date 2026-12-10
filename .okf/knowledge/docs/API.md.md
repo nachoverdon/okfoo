@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:22:05+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /docs/API.md
   title: docs/API.md
-  last_modified: '2026-12-10T13:22:05+00:00'
-x-okfoo-source-hash: d5a7c716f991ec2118d86ac417ac48261c7df4d94a39eb0520db2314bdb96839
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: 8312f6ab7464eef88d5d3e797d8ac3b76ac849c5f72c152a70f52519d53dea8a
 ---
 
 # Overview
@@ -28,7 +28,7 @@ Auto-generated concept for `docs/API.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/API.md` |
-| Bytes | 6213 |
+| Bytes | 6257 |
 | Lines | 69 |
 
 ## Content
@@ -60,7 +60,7 @@ live in the `okfoo` package and ship `py.typed`.
 | `okfoo` | `__okf_version__`, `__version__` |
 | `okfoo.agent` | `ALL_CLIENTS`, `Action`, `ActionKind`, `Client`, `Clients`, `apply`, `plan`, `remove`, `status` |
 | `okfoo.audit` | `AuditError`, `FileReport`, `OkfStatus`, `analyze_file`, `compute_stats`, `get_okf_status`, `run_audit` |
-| `okfoo.bench` | `BenchResult`, `benchmark`, `format_table` |
+| `okfoo.bench` | `BenchResult`, `Budget`, `benchmark`, `budget_failures`, `format_table`, `load_budget` |
 | `okfoo.cache` | `CACHE_VERSION`, `ValidationCache`, `cache_key`, `run_validate_cached` |
 | `okfoo.capture` | `CAPTURE_ACTOR`, `CaptureError`, `CaptureResult`, `append_log`, `capture_feedback`, `capture_note`, `slugify` |
 | `okfoo.cohesion` | `CohesionResult`, `Component`, `Section`, `analyze_cohesion`, `build_similarity_matrix`, `compute_tfidf_vectors`, `find_components`, `merge_micro_sections`, `split_into_sections`, `tokenize` |

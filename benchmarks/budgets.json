@@ -1,0 +1,22 @@
+{
+  "scan": {
+    "max_median_seconds": 10.0,
+    "max_peak_mb": 200.0
+  },
+  "sync (render)": {
+    "max_median_seconds": 120.0,
+    "max_peak_mb": 500.0
+  },
+  "validate": {
+    "max_median_seconds": 60.0,
+    "max_peak_mb": 300.0
+  },
+  "vector (hash)": {
+    "max_median_seconds": 120.0,
+    "max_peak_mb": 500.0
+  },
+  "search (BM25)": {
+    "max_median_seconds": 60.0,
+    "max_peak_mb": 300.0
+  }
+}

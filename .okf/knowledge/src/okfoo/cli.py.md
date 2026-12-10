@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: 30874ccbdc3d07fb473b94ef5d841ccb7f4565a6c9480dac9a254017d01f02f4
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: 058dd310d9fac51c4118ba7fc36ba460faba10a0241f395f601a68f4c9c09e04
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 68027 |
-| Lines | 1859 |
+| Bytes | 68580 |
+| Lines | 1873 |
 
 ## Symbols
 
@@ -60,20 +60,20 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | function | `_dot_escape` | 913 |
 | function | `_cmd_export` | 917 |
 | function | `_cmd_bench` | 950 |
-| function | `_cmd_doctor` | 972 |
-| function | `_cmd_manifest` | 1000 |
-| function | `_cmd_context` | 1043 |
-| function | `_cmd_mcp` | 1056 |
-| function | `_cmd_identity` | 1098 |
-| function | `_cmd_memory` | 1132 |
-| function | `_cmd_capture` | 1164 |
-| function | `_cmd_hook` | 1194 |
-| function | `_cmd_vector` | 1212 |
-| function | `_cmd_eval` | 1258 |
-| function | `_cmd_agent` | 1383 |
-| function | `_cmd_dashboard` | 1413 |
-| function | `build_parser` | 1424 |
-| function | `main` | 1850 |
+| function | `_cmd_doctor` | 983 |
+| function | `_cmd_manifest` | 1011 |
+| function | `_cmd_context` | 1054 |
+| function | `_cmd_mcp` | 1067 |
+| function | `_cmd_identity` | 1109 |
+| function | `_cmd_memory` | 1143 |
+| function | `_cmd_capture` | 1175 |
+| function | `_cmd_hook` | 1205 |
+| function | `_cmd_vector` | 1223 |
+| function | `_cmd_eval` | 1269 |
+| function | `_cmd_agent` | 1394 |
+| function | `_cmd_dashboard` | 1424 |
+| function | `build_parser` | 1435 |
+| function | `main` | 1864 |
 
 ## API Documentation
 
@@ -129,7 +129,7 @@ from beartype import beartype
 from okfoo import __version__
 from okfoo import agent as agent_mod
 from okfoo.audit import AuditError, run_audit
-from okfoo.bench import benchmark, format_table
+from okfoo.bench import benchmark, budget_failures, format_table, load_budget
 from okfoo.cache import run_validate_cached
 from okfoo.capture import CaptureError, append_log, capture_feedback, capture_note
 from okfoo.dashboard import build_graph
