@@ -8,13 +8,13 @@ tags:
 - file
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T14:17:44+00:00'
 sources:
 - id: source
   resource: /Dockerfile
   title: Dockerfile
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: bc9c77c82518cfcb904141d3a160561327eb03a525aa4dda736c9151fc04adb5
+  last_modified: '2026-12-10T14:17:44+00:00'
+x-okfoo-source-hash: a1d8bb1386e653cb7d467733241169d28a63bbd90f84c614cf7f867ab5d239c8
 ---
 
 # Overview
@@ -36,7 +36,7 @@ Auto-generated concept for `Dockerfile`.
 Excerpt of `Dockerfile` (captured at generation).
 
 ```
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
