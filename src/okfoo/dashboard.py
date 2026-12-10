@@ -223,6 +223,29 @@ class _Handler(BaseHTTPRequestHandler):
             if path == "/":
                 self._send(200, _HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
+            if path == "/health":
+                self._json({"status": "ok"})
+                return
+            if path == "/metrics":
+                concepts = load_bundle(self.bundle)
+                stats = build_status(concepts, self.bundle)
+                lines = [
+                    "# HELP okfoo_concepts Number of concepts in the bundle.",
+                    "# TYPE okfoo_concepts gauge",
+                    f"okfoo_concepts {stats['concepts']}",
+                    "# HELP okfoo_edges Number of bundle graph edges.",
+                    "# TYPE okfoo_edges gauge",
+                    f"okfoo_edges {stats['edges']}",
+                    "# HELP okfoo_stale_concepts Concepts past stale_after.",
+                    "# TYPE okfoo_stale_concepts gauge",
+                    f"okfoo_stale_concepts {stats['stale']}",
+                ]
+                self._send(
+                    200,
+                    ("\n".join(lines) + "\n").encode(),
+                    "text/plain; version=0.0.4; charset=utf-8",
+                )
+                return
             if path == "/api/status":
                 concepts = load_bundle(self.bundle)
                 self._json(build_status(concepts, self.bundle))

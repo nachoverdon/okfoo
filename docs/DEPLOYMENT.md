@@ -133,4 +133,9 @@ The repository's own workflows show the full setup: `.github/workflows/ci.yml`,
 
 - `okfoo doctor` checks the manifest, bundle, conformance, Git hook, vector
   index and staleness.
-- The dashboard's `/api/status` is a lightweight liveness/readiness endpoint.
+- The dashboard exposes `/health` (liveness/readiness) and `/metrics`
+  (Prometheus text: concepts, edges, stale concepts).
+- The Docker image has a `HEALTHCHECK` against the dashboard `/health`
+  endpoint.
+- The `SBOM` workflow publishes an SPDX JSON artifact; Dependabot tracks pip,
+  Docker and GitHub Actions updates; see `SECURITY.md`.

@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:36:08+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /src/okfoo/dashboard.py
   title: src/okfoo/dashboard.py
-  last_modified: '2026-12-09T23:36:08+00:00'
-x-okfoo-source-hash: 27f4ef5e93d85acd22042456d0acac2b99f0a7e2cfa07f297f1e8accfcfb0d81
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: 40e06e6bcf696af74a25ae274c2b30e971973f5927c616c20f12cfa10d4cf62f
 okf_id: okf_a810c09cd33a41b6e22e28cacf278a51
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/dashboard.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/dashboard.py` |
-| Bytes | 10648 |
-| Lines | 306 |
+| Bytes | 11714 |
+| Lines | 329 |
 
 ## Symbols
 
@@ -45,8 +45,8 @@ Auto-generated concept for `src/okfoo/dashboard.py`.
 | method | `_Handler._send` | 205 |
 | method | `_Handler._json` | 212 |
 | method | `_Handler.do_GET` | 219 |
-| function | `make_server` | 269 |
-| function | `serve` | 288 |
+| function | `make_server` | 292 |
+| function | `serve` | 311 |
 
 ## API Documentation
 
@@ -318,6 +318,29 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             if path == "/":
                 self._send(200, _HTML.encode("utf-8"), "text/html; charset=utf-8")
+                return
+            if path == "/health":
+                self._json({"status": "ok"})
+                return
+            if path == "/metrics":
+                concepts = load_bundle(self.bundle)
+                stats = build_status(concepts, self.bundle)
+                lines = [
+                    "# HELP okfoo_concepts Number of concepts in the bundle.",
+                    "# TYPE okfoo_concepts gauge",
+                    f"okfoo_concepts {stats['concepts']}",
+                    "# HELP okfoo_edges Number of bundle graph edges.",
+                    "# TYPE okfoo_edges gauge",
+                    f"okfoo_edges {stats['edges']}",
+                    "# HELP okfoo_stale_concepts Concepts past stale_after.",
+                    "# TYPE okfoo_stale_concepts gauge",
+                    f"okfoo_stale_concepts {stats['stale']}",
+                ]
+                self._send(
+                    200,
+                    ("\n".join(lines) + "\n").encode(),
+                    "text/plain; version=0.0.4; charset=utf-8",
+                )
                 return
             if path == "/api/status":
                 concepts = load_bundle(self.bundle)

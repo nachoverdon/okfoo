@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:50:03+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /docs/DEPLOYMENT.md
   title: docs/DEPLOYMENT.md
-  last_modified: '2026-12-10T11:50:03+00:00'
-x-okfoo-source-hash: 1de5a976ea19f1a70bfcbcf90e8ded0b24addf6010e46c0640823b8371567fee
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: f7e4fe230d64826217ad4bd9822c0063cfc7c44cedbcd89bcf993be129915fd2
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/DEPLOYMENT.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/DEPLOYMENT.md` |
-| Bytes | 3456 |
-| Lines | 136 |
+| Bytes | 3719 |
+| Lines | 141 |
 
 ## Content
 
@@ -171,5 +171,10 @@ The repository's own workflows show the full setup: `.github/workflows/ci.yml`,
 
 - `okfoo doctor` checks the manifest, bundle, conformance, Git hook, vector
   index and staleness.
-- The dashboard's `/api/status` is a lightweight liveness/readiness endpoint.
+- The dashboard exposes `/health` (liveness/readiness) and `/metrics`
+  (Prometheus text: concepts, edges, stale concepts).
+- The Docker image has a `HEALTHCHECK` against the dashboard `/health`
+  endpoint.
+- The `SBOM` workflow publishes an SPDX JSON artifact; Dependabot tracks pip,
+  Docker and GitHub Actions updates; see `SECURITY.md`.
 ```

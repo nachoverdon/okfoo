@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:50:03+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T11:50:03+00:00'
-x-okfoo-source-hash: 85267343c598d977826e460a0b3b2fc55e3d3ee390642e90aa725a4c01a18a41
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: 94a305dd623439bc1fb4de2e1e7d8f9190dafec61ab1c27a7e6dab1c934f6b16
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 5016 |
-| Lines | 135 |
+| Bytes | 5155 |
+| Lines | 138 |
 
 ## Content
 
@@ -151,6 +151,9 @@ tools take an optional `bundle` argument.
 - Structured logs and metrics.
 - Docker image and health checks.
 - SBOM, dependency pinning and a security review.
+
+Status: dashboard `/health` and Prometheus `/metrics`, Docker health check,
+SPDX SBOM workflow, Dependabot and `SECURITY.md` implemented.
 
 ## Stage 6 — 1.0 stabilization
 

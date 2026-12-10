@@ -52,6 +52,15 @@ def test_dashboard_endpoints(bundle: Path) -> None:
         hits = json.loads(body)["hits"]
         assert hits and hits[0]["title"] == "One"
 
+        status, _, body = _get(port, "/health")
+        assert status == 200
+        assert json.loads(body)["status"] == "ok"
+
+        status, content_type, body = _get(port, "/metrics")
+        assert status == 200
+        assert "text/plain" in content_type
+        assert "okfoo_concepts 2" in body
+
         status, _, body = _get(port, "/api/nope")
         assert status == 404
         assert json.loads(body)["error"] == "not found"

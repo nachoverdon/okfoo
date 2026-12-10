@@ -20,3 +20,4 @@ description: Knowledge generated from the repository by okfoo.
 - [okf-base.yaml](okf-base.yaml.md) — Configuration file okf-base.yaml (yaml).
 - [pyproject.toml](pyproject.toml.md) — Configuration file pyproject.toml (toml).
 - [README.md](README.md.md) — Document file README.md (markdown).
+- [SECURITY.md](SECURITY.md.md) — Document file SECURITY.md (markdown).

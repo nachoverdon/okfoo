@@ -217,6 +217,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — MCP client matrix.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
+- [`SECURITY.md`](SECURITY.md) — vulnerability reporting and security posture.
 
 ## Development
 

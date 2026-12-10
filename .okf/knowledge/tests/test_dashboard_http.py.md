@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /tests/test_dashboard_http.py
   title: tests/test_dashboard_http.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 1d805ec3bba10fef2f74a4a4870e3e13fbf1b09e6c6090c93bdd24b15c598f72
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: 938133d500cd1697bdd082aa875c655674b926ed4de4ffd69aa451f8fffffdc8
 okf_id: okf_d171df5d98b5e1705161dcad755f562f
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_dashboard_http.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_dashboard_http.py` |
-| Bytes | 1948 |
-| Lines | 60 |
+| Bytes | 2252 |
+| Lines | 69 |
 
 ## Symbols
 
@@ -105,6 +105,15 @@ def test_dashboard_endpoints(bundle: Path) -> None:
         _, _, body = _get(port, "/api/search?q=caching")
         hits = json.loads(body)["hits"]
         assert hits and hits[0]["title"] == "One"
+
+        status, _, body = _get(port, "/health")
+        assert status == 200
+        assert json.loads(body)["status"] == "ok"
+
+        status, content_type, body = _get(port, "/metrics")
+        assert status == 200
+        assert "text/plain" in content_type
+        assert "okfoo_concepts 2" in body
 
         status, _, body = _get(port, "/api/nope")
         assert status == 404

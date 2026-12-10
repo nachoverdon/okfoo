@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:50:03+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T11:50:03+00:00'
-x-okfoo-source-hash: 876cd2efb108539979714e4ce7685321f1cce5e72b2ded351176772867c4a1d4
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: e4dfa522610ecbdbd25a1599478f9073ea66d54588bb4c0095dc47baa3f122d2
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,7 +29,7 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 12975 |
+| Bytes | 13036 |
 | Lines | 412 |
 
 ## Content
@@ -447,6 +447,6 @@ Serve a local read-only web dashboard.
 | `--host HOST` | Bind address (default `127.0.0.1`). |
 | `--port PORT` | Port (default 8765). |
 
-Endpoints: `/`, `/api/status`, `/api/concepts`, `/api/graph`,
-`/api/search?q=`.
+Endpoints: `/`, `/health`, `/metrics`, `/api/status`, `/api/concepts`,
+`/api/graph`, `/api/search?q=`. `/metrics` is Prometheus text format.
 ```

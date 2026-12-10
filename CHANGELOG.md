@@ -45,6 +45,8 @@ semantic versioning.
   tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
 - **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
   optional `bundle` argument and default to the first bundle.
+- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
+  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
 
 ### Fixed
 

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: b4275a192b0b4a76417b727d02d9aac4a755dea79bb73eb613a4ec42b32acf87
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: 9ea1e8fcdf192768a1be798cd54e982bf5556b58ecc403c60c98a25217ab9220
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 10241 |
-| Lines | 251 |
+| Bytes | 10322 |
+| Lines | 252 |
 
 ## Content
 
@@ -256,6 +256,7 @@ The bundle is regenerated from the tracked source tree; internal state
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — MCP client matrix.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`ATTRIBUTION.md`](ATTRIBUTION.md) — upstream licensing and lineage.
+- [`SECURITY.md`](SECURITY.md) — vulnerability reporting and security posture.
 
 ## Development
 

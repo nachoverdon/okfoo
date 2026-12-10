@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:50:03+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T11:50:03+00:00'
-x-okfoo-source-hash: 82bafa6e62dbfc9c3b7fbde67ff3e1fd85397c24fc82367b9b46053d2aab80ea
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: d66e5639c1bf22a26c68363474135d0d7bbe2b0c46054d115d221a216e0e6650
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8587 |
-| Lines | 171 |
+| Bytes | 8741 |
+| Lines | 173 |
 
 ## Content
 
@@ -84,6 +84,8 @@ semantic versioning.
   tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
 - **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
   optional `bundle` argument and default to the first bundle.
+- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
+  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
 
 ### Fixed
 

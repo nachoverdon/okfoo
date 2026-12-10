@@ -114,6 +114,9 @@ tools take an optional `bundle` argument.
 - Docker image and health checks.
 - SBOM, dependency pinning and a security review.
 
+Status: dashboard `/health` and Prometheus `/metrics`, Docker health check,
+SPDX SBOM workflow, Dependabot and `SECURITY.md` implemented.
+
 ## Stage 6 — 1.0 stabilization
 
 - Freeze the public library API and plugin API; add a deprecation policy.

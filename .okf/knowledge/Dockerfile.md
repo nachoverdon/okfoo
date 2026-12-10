@@ -8,13 +8,13 @@ tags:
 - file
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:44:32+00:00'
+  at: '2026-12-10T11:52:38+00:00'
 sources:
 - id: source
   resource: /Dockerfile
   title: Dockerfile
-  last_modified: '2026-12-10T10:44:32+00:00'
-x-okfoo-source-hash: 50418d6bbd4d2695540e457e8370891c15c22b88ea1525147c7333883f60a1b8
+  last_modified: '2026-12-10T11:52:38+00:00'
+x-okfoo-source-hash: bc9c77c82518cfcb904141d3a160561327eb03a525aa4dda736c9151fc04adb5
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `Dockerfile`.
 | Type | File |
 | Language | unknown |
 | Path | `Dockerfile` |
-| Bytes | 526 |
-| Lines | 22 |
+| Bytes | 706 |
+| Lines | 25 |
 
 ## Content
 
@@ -56,6 +56,9 @@ RUN useradd --create-home --uid 10001 okfoo \
 USER okfoo
 
 EXPOSE 8765
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3)"
+
 ENTRYPOINT ["okfoo"]
 CMD ["dashboard", "--host", "0.0.0.0", "--port", "8765"]
 ```

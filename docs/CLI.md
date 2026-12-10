@@ -408,5 +408,5 @@ Serve a local read-only web dashboard.
 | `--host HOST` | Bind address (default `127.0.0.1`). |
 | `--port PORT` | Port (default 8765). |
 
-Endpoints: `/`, `/api/status`, `/api/concepts`, `/api/graph`,
-`/api/search?q=`.
+Endpoints: `/`, `/health`, `/metrics`, `/api/status`, `/api/concepts`,
+`/api/graph`, `/api/search?q=`. `/metrics` is Prometheus text format.
