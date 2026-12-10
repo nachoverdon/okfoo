@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T12:20:24+00:00'
+  at: '2026-12-10T14:49:06+00:00'
 sources:
 - id: source
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
-  last_modified: '2026-12-10T12:20:24+00:00'
-x-okfoo-source-hash: 336f16bbe294018be1dff78cd6c56b9bf5ff9d0f5d166a7a574eb27af49b56f4
+  last_modified: '2026-12-10T14:49:06+00:00'
+x-okfoo-source-hash: 1b42c81fdb52e00e97f91cbd67cedaf813dfbfe7c4034a0aa8b896d003645b25
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/ARCHITECTURE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ARCHITECTURE.md` |
-| Bytes | 6746 |
-| Lines | 131 |
+| Bytes | 6911 |
+| Lines | 134 |
 
 ## Content
 
@@ -104,7 +104,10 @@ okf-base.yaml (manifest) ──► validator profile
 
 ### Generation
 
-1. `git diff` (or `ls-files`) selects candidates; a full scan is the fallback.
+1. `git diff` (or `ls-files`) selects candidates; in Git work trees a full scan
+   also uses `git ls-files` so `.gitignore` is respected, with `--no-gitignore`
+   as an escape hatch. Explicit `--include` paths override ignore/exclude
+   rules.
 2. Files are classified by extension, filtered (dot-paths, binaries, excludes,
    size caps) and rendered as concepts with metadata, symbols, extracted doc
    comments and a bounded excerpt.

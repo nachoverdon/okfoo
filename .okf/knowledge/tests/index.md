@@ -12,6 +12,7 @@
 - [test_doctor.py](test_doctor.py.md) — Source file tests/test_doctor.py (python).
 - [test_embeddings.py](test_embeddings.py.md) — Source file tests/test_embeddings.py (python).
 - [test_generate.py](test_generate.py.md) — Source file tests/test_generate.py (python).
+- [test_generate_filters.py](test_generate_filters.py.md) — Source file tests/test_generate_filters.py (python).
 - [test_graph_export.py](test_graph_export.py.md) — Source file tests/test_graph_export.py (python).
 - [test_identity_memory_mcp.py](test_identity_memory_mcp.py.md) — Source file tests/test_identity_memory_mcp.py (python).
 - [test_importer.py](test_importer.py.md) — Source file tests/test_importer.py (python).

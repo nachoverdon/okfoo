@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:49:17+00:00'
+  at: '2026-12-10T14:49:06+00:00'
 sources:
 - id: source
   resource: /tests/test_cli.py
   title: tests/test_cli.py
-  last_modified: '2026-12-10T13:49:17+00:00'
-x-okfoo-source-hash: 0f71e19da929203d922b350d8ed51026742181daa8356822369e4d796d980ef4
+  last_modified: '2026-12-10T14:49:06+00:00'
+x-okfoo-source-hash: e22e7367079f484241e9a18104afe9982d35402d7d78bf0bbc4ca24978c7c86f
 okf_id: okf_6fcfb87b62a954939cca72e0b9c5c035
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_cli.py` |
-| Bytes | 1599 |
-| Lines | 51 |
+| Bytes | 2092 |
+| Lines | 71 |
 
 ## Symbols
 
@@ -38,11 +38,12 @@ Auto-generated concept for `tests/test_cli.py`.
 | --- | --- | --- |
 | function | `_run` | 10 |
 | function | `test_init_creates_bundle_and_manifest` | 15 |
-| function | `test_validate_cli_on_fixture` | 22 |
-| function | `test_validate_output_is_ascii` | 27 |
-| function | `test_validate_manifest_cli` | 36 |
-| function | `test_status_and_search_cli` | 40 |
-| function | `test_audit_cli` | 50 |
+| function | `test_sync_filter_flags_parse` | 22 |
+| function | `test_validate_cli_on_fixture` | 42 |
+| function | `test_validate_output_is_ascii` | 47 |
+| function | `test_validate_manifest_cli` | 56 |
+| function | `test_status_and_search_cli` | 60 |
+| function | `test_audit_cli` | 70 |
 
 ## API Documentation
 
@@ -76,6 +77,26 @@ def test_init_creates_bundle_and_manifest(tmp_path: Path) -> None:
     assert (tmp_path / "okf-base.yaml").exists()
     assert "API:" in (tmp_path / "okf-base.yaml").read_text(encoding="utf-8")
     assert (tmp_path / ".okf" / "knowledge" / "index.md").exists()
+
+
+def test_sync_filter_flags_parse() -> None:
+    args = build_parser().parse_args(
+        [
+            "sync",
+            "--exclude",
+            "vendor",
+            "--exclude",
+            "*.tmp",
+            "--include",
+            "vendor/keep.py",
+            "--no-gitignore",
+            "--verbose",
+        ]
+    )
+    assert args.exclude == ["vendor", "*.tmp"]
+    assert args.include == ["vendor/keep.py"]
+    assert args.gitignore is False
+    assert args.verbose is True
 
 
 def test_validate_cli_on_fixture(bundle: Path) -> None:

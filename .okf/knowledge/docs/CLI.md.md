@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T13:34:30+00:00'
+  at: '2026-12-10T14:49:06+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T13:34:30+00:00'
-x-okfoo-source-hash: dade617aae720b72328501d493131599537823f55e91e1d09ac517cc0114c163
+  last_modified: '2026-12-10T14:49:06+00:00'
+x-okfoo-source-hash: e82321693e69f570bce55fb8508d6c1106e180d432e0c372acd44526574fccfd
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 14622 |
-| Lines | 445 |
+| Bytes | 15574 |
+| Lines | 460 |
 
 ## Content
 
@@ -75,11 +75,22 @@ Generate or update concepts from the Git tree.
 | `--quiet` | Suppress the summary. |
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
+| `--exclude PATTERN` | Additional exclude pattern (repeatable). |
+| `--include PATTERN` | Force-include a path/glob, even if ignored (repeatable). |
+| `--no-gitignore` | Scan ignored untracked files too. |
+| `--verbose` | List skipped paths (including skipped binaries). |
 | `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
 | `--api-concepts` | Also emit per-symbol `API` concepts for large source files. |
 | `--api-min-lines N` | Minimum source lines for API concepts (default 400). |
 | `--api-max-per-file N` | Maximum API concepts per source file (default 20). |
 | `--state FILE` | Incremental state file (default `.okf/state.json`). |
+
+In Git work trees, `sync` lists tracked files plus untracked files allowed by
+`.gitignore`; ignored untracked files are not mirrored. Patterns from
+`base.roots[].exclude_patterns` in `okf-base.yaml` are added to the excludes.
+`--exclude` adds patterns (bare names, paths and globs such as `*.tmp` or
+`vendor/**`); `--include` overrides both gitignore and excludes for an explicit
+path or glob. `--no-gitignore` falls back to a full filesystem walk.
 
 Files at or above `--api-min-lines` additionally get one concept per public
 symbol when `--api-concepts` is set:
@@ -108,6 +119,10 @@ Poll the working tree and sync on change.
 | `--interval SEC` | Poll interval (default 1.0). |
 | `--once` | Run a single cycle and exit (CI-friendly). |
 | `--quiet` | Suppress per-cycle output. |
+| `--exclude PATTERN` | Additional exclude pattern (repeatable). |
+| `--include PATTERN` | Force-include a path/glob (repeatable). |
+| `--no-gitignore` | Scan ignored untracked files too. |
+| `--verbose` | List skipped paths. |
 | `--jobs N` | Worker threads (0 = CPU count). |
 | `--api-concepts` | Also emit per-symbol `API` concepts. |
 | `--api-min-lines N` | Minimum source lines for API concepts. |

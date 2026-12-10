@@ -19,6 +19,26 @@ def test_init_creates_bundle_and_manifest(tmp_path: Path) -> None:
     assert (tmp_path / ".okf" / "knowledge" / "index.md").exists()
 
 
+def test_sync_filter_flags_parse() -> None:
+    args = build_parser().parse_args(
+        [
+            "sync",
+            "--exclude",
+            "vendor",
+            "--exclude",
+            "*.tmp",
+            "--include",
+            "vendor/keep.py",
+            "--no-gitignore",
+            "--verbose",
+        ]
+    )
+    assert args.exclude == ["vendor", "*.tmp"]
+    assert args.include == ["vendor/keep.py"]
+    assert args.gitignore is False
+    assert args.verbose is True
+
+
 def test_validate_cli_on_fixture(bundle: Path) -> None:
     code = _run(["validate", "--manifest", str(bundle / "okf-base.yaml"), str(bundle)])
     assert code == 0
