@@ -491,3 +491,17 @@ def load_manifest(path: Path) -> Manifest:
         profile=profile,
         hygiene=hygiene,
     )
+
+
+__all__ = [
+    "BaseConfig",
+    "HygieneConfig",
+    "Manifest",
+    "ManifestError",
+    "ProfileConfig",
+    "RootConfig",
+    "SplitConfig",
+    "TypeConfig",
+    "load_manifest",
+    "okf_at_least",
+]

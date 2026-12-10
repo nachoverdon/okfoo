@@ -31,6 +31,9 @@ theme:
 nav:
   - Home: index.md
   - CLI: CLI.md
+  - Public API: API.md
+  - Deprecations: DEPRECATION.md
+  - Upgrading: UPGRADING.md
   - Architecture: ARCHITECTURE.md
   - Performance: PERFORMANCE.md
   - Scaling: SCALING.md

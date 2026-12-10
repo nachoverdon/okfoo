@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:22:05+00:00'
 sources:
 - id: source
   resource: /src/okfoo/scanner.py
   title: src/okfoo/scanner.py
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: a7e6715e453655428d61ca802cc451996acf9ac1f74d0577fc1ba98722c9789c
+  last_modified: '2026-12-10T13:22:05+00:00'
+x-okfoo-source-hash: b2c6303bf03e90a81eed0d474abd3dcf828ba252c49d216c7688af4a0db1e710
 okf_id: okf_0430ba7a68e2dd3074c198dacfc728a1
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/scanner.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/scanner.py` |
-| Bytes | 12408 |
-| Lines | 394 |
+| Bytes | 12719 |
+| Lines | 411 |
 
 ## Symbols
 
@@ -640,4 +640,21 @@ def extract_headers(content: str) -> list[Header]:
                 Header(level=len(m.group(1)), text=m.group(2).strip(), line=i)
             )
     return headers
+
+
+__all__ = [
+    "Header",
+    "MarkdownLink",
+    "WikiLink",
+    "blank_code_spans",
+    "build_file_index",
+    "extract_headers",
+    "extract_markdown_links",
+    "extract_wikilinks",
+    "frontmatter_block",
+    "has_frontmatter_block",
+    "is_dot_path",
+    "parse_frontmatter",
+    "read_markdown",
+]
 ```

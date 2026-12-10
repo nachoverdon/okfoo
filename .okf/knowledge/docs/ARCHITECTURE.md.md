@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:07:25+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /docs/ARCHITECTURE.md
   title: docs/ARCHITECTURE.md
-  last_modified: '2026-12-10T09:07:25+00:00'
-x-okfoo-source-hash: 3d60815a9bad9741e9ffa2a96ce7efa81c416e9f428df1b57e4e64284b43f01d
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: 336f16bbe294018be1dff78cd6c56b9bf5ff9d0f5d166a7a574eb27af49b56f4
 okf_id: okf_a6aa5f9552f7b0d21eb3108c755253ce
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/ARCHITECTURE.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ARCHITECTURE.md` |
-| Bytes | 6486 |
-| Lines | 128 |
+| Bytes | 6746 |
+| Lines | 131 |
 
 ## Content
 
@@ -106,10 +106,13 @@ okf-base.yaml (manifest) ──► validator profile
 
 1. `git diff` (or `ls-files`) selects candidates; a full scan is the fallback.
 2. Files are classified by extension, filtered (dot-paths, binaries, excludes,
-   size caps) and rendered as concepts with metadata, symbols and a bounded
-   excerpt.
-3. State in `.okf/state.json` enables incremental updates and safe pruning of
-   `generated.by: okfoo/*` files only.
+   size caps) and rendered as concepts with metadata, symbols, extracted doc
+   comments and a bounded excerpt.
+3. `--api-concepts` adds one `API` concept per public symbol for source files
+   at or above `--api-min-lines`, carrying the matched doc comment, a source
+   snippet and provenance back to the file.
+4. State in `.okf/state.json` enables incremental updates and safe pruning of
+   `generated.by: okfoo/*` files only, including stale per-symbol concepts.
 
 ### Validation
 

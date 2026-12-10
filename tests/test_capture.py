@@ -90,3 +90,4 @@ def test_slugify() -> None:
     assert slugify("Hello, World!") == "hello-world"
     assert slugify("...") == "capture"
     assert len(slugify("a" * 100)) <= 64
+    assert slugify("0" * 63 + ":0") == "0" * 63

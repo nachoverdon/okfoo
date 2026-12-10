@@ -1458,7 +1458,7 @@ def validate_file(
         except ValueError:
             continue
 
-    rel = str(file_path.relative_to(applicable_root))
+    rel = file_path.relative_to(applicable_root).as_posix()
 
     try:
         content = read_markdown(file_path)
