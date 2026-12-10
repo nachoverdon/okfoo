@@ -7,10 +7,19 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        include:
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +34,7 @@ jobs:
       - name: Type-check
         run: mypy src
       - name: Test
-        run: pytest -q
+        run: pytest -q --cov=okfoo --cov-report=term-missing --cov-fail-under=85
 
       - name: Validate knowledge bundle
         run: okfoo validate --strict --manifest okf-base.yaml
@@ -36,7 +45,8 @@ jobs:
           git diff --exit-code -- .okf/knowledge
 
       - name: Retrieval quality gate (lexical)
-        run: |
-          okfoo eval \
-            --golden benchmarks/golden_self.json \
-            --min-recall 0.9 --min-mrr 0.9 --min-ndcg 0.85
+        run: okfoo eval --golden benchmarks/golden_self.json --min-recall 0.9 --min-mrr 0.9 --min-ndcg 0.85
+
+      - name: Performance budget
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: okfoo bench --runs 1 --budget benchmarks/budgets.json

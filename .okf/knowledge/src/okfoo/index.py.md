@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:22:05+00:00'
 sources:
 - id: source
   resource: /src/okfoo/index.py
   title: src/okfoo/index.py
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 5b7cc6e5707c1cdfec15620b9829ceb7dafd2b660d9cadab87c645bd36dd0a2c
+  last_modified: '2026-12-10T13:22:05+00:00'
+x-okfoo-source-hash: 5fbb72056d2a393aff483796b5206ed5a68da913eea7cd664ac8eacb9f5dd06e
 okf_id: okf_1b9895578484cdbaefcff0e687150fcd
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/index.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/index.py` |
-| Bytes | 5808 |
-| Lines | 167 |
+| Bytes | 5878 |
+| Lines | 170 |
 
 ## Symbols
 
@@ -280,4 +280,7 @@ def _existing_root_header(index_path: Path) -> str | None:
     if block is None:
         return None
     return block if block.endswith("\n") else block + "\n"
+
+
+__all__ = ["IndexEntry", "build_index_content", "generate_indexes"]
 ```

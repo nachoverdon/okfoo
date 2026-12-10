@@ -357,3 +357,14 @@ def run_audit(
         "diagnostics_summary": diagnostics_summary,
         "files": [dataclasses.asdict(f) for f in files],
     }
+
+
+__all__ = [
+    "AuditError",
+    "FileReport",
+    "OkfStatus",
+    "analyze_file",
+    "compute_stats",
+    "get_okf_status",
+    "run_audit",
+]

@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:03:54+00:00'
+  at: '2026-12-10T13:36:24+00:00'
 sources:
 - id: source
   resource: /CONTRIBUTING.md
   title: CONTRIBUTING.md
-  last_modified: '2026-12-10T09:03:54+00:00'
-x-okfoo-source-hash: b2caf9eef3b3579c00c2dc89badf5c08e6032ce48121ea4791cb581390a4391c
+  last_modified: '2026-12-10T13:36:24+00:00'
+x-okfoo-source-hash: d138b8ba4bb1fc352b612c9abdf72d37cdb54408156b49e394a1bc0599fc84fe
 okf_id: okf_c22c422bffce60e5ff45eace2eb5d0b9
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CONTRIBUTING.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CONTRIBUTING.md` |
-| Bytes | 2533 |
-| Lines | 75 |
+| Bytes | 3231 |
+| Lines | 89 |
 
 ## Content
 
@@ -65,8 +65,22 @@ All four must pass before a pull request:
 uv run ruff format --check src tests
 uv run ruff check src tests
 uv run mypy src
-uv run pytest
+uv run pytest --cov=okfoo --cov-report=term-missing --cov-fail-under=85
 ```
+
+The CI coverage floor is **85%** (statements). Lowering it requires an explicit
+decision in the pull request; raising it is always welcome.
+
+`tests/test_properties.py` uses Hypothesis for parser/spec invariants
+(timestamps, slugs, concept round-trips). Add a property when a change touches
+those normalization boundaries.
+
+CI runs the same checks on Linux (Python 3.12 and 3.13), macOS and Windows
+(3.12). Keep new code path- and newline-agnostic; `.gitattributes` pins LF in
+the repository.
+
+`tests/test_docs.py` audits local Markdown links, mkdocs navigation and CLI
+command coverage. Add new commands and pages there when you add docs.
 
 `pre-commit install` wires ruff, mypy, pytest and `okfoo validate` into Git.
 
