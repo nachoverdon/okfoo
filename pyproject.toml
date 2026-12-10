@@ -78,6 +78,7 @@ site = [
 dev = [
   "pytest>=8.0",
   "pytest-cov>=7.0",
+  "hypothesis>=6.100",
   "ruff>=0.6",
   "mypy>=1.11",
   "types-PyYAML>=6.0",
