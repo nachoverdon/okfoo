@@ -12,6 +12,8 @@ semantic versioning.
   Javadoc/KDoc and Rustdoc comments are embedded in generated concepts under
   `## API Documentation` (fenced so example links are not validated as real
   links).
+- **MOBI/AZW/AZW3 import** — optional path through Calibre's external
+  `ebook-convert`; no unmaintained or license-unclear parser is bundled.
 
 ## [0.3.0] — 2026-12-10
 

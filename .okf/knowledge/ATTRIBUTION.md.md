@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:37:02+00:00'
+  at: '2026-12-10T09:10:13+00:00'
 sources:
 - id: source
   resource: /ATTRIBUTION.md
   title: ATTRIBUTION.md
-  last_modified: '2026-12-09T22:37:02+00:00'
-x-okfoo-source-hash: 467d07b38bcdbe9780d5a1de7d7cd4bc7a591ba26befae7a1645d3e408707f4f
+  last_modified: '2026-12-10T09:10:13+00:00'
+x-okfoo-source-hash: ba19e020353f2dcc7a45a6ba789b85318784e4559d10a33b77e0011139d92ca7
 okf_id: okf_30552ee157d38dc826a858609895337b
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `ATTRIBUTION.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `ATTRIBUTION.md` |
-| Bytes | 3951 |
-| Lines | 97 |
+| Bytes | 4218 |
+| Lines | 99 |
 
 ## Content
 
@@ -120,6 +120,7 @@ its own license.
 | `ruff` (dev) | MIT | lint/format |
 | `mypy` (dev) | MIT | type checking |
 | `types-PyYAML` (dev) | Apache-2.0 | type stubs |
+| Calibre `ebook-convert` (optional external) | GPL-3.0 | MOBI/AZW import, invoked as a separate process; not bundled or linked |
 
 Transitive dependencies (for example `torch` and `transformers` under the
 `semantic` extra) retain their own permissive licenses.
@@ -131,7 +132,8 @@ Transitive dependencies (for example `torch` and `transformers` under the
 - Runtime dependencies are MIT, BSD-3-Clause or Apache-2.0. Dev-only
   transitive dependencies may carry other permissive or weak-copyleft licenses
   (for example `pathspec`, MPL-2.0, via `mypy`); they are not bundled in the
-  wheel or sdist.
+  wheel or sdist. Calibre is an optional external GPL-3.0 program invoked via
+  `ebook-convert` for MOBI/AZW input; it is not bundled, linked or required.
 - Required copyright notices and license texts are preserved in `NOTICE` and
   `LICENSES/`.
 ```

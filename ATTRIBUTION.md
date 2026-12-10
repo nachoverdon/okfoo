@@ -81,6 +81,7 @@ its own license.
 | `ruff` (dev) | MIT | lint/format |
 | `mypy` (dev) | MIT | type checking |
 | `types-PyYAML` (dev) | Apache-2.0 | type stubs |
+| Calibre `ebook-convert` (optional external) | GPL-3.0 | MOBI/AZW import, invoked as a separate process; not bundled or linked |
 
 Transitive dependencies (for example `torch` and `transformers` under the
 `semantic` extra) retain their own permissive licenses.
@@ -92,6 +93,7 @@ Transitive dependencies (for example `torch` and `transformers` under the
 - Runtime dependencies are MIT, BSD-3-Clause or Apache-2.0. Dev-only
   transitive dependencies may carry other permissive or weak-copyleft licenses
   (for example `pathspec`, MPL-2.0, via `mypy`); they are not bundled in the
-  wheel or sdist.
+  wheel or sdist. Calibre is an optional external GPL-3.0 program invoked via
+  `ebook-convert` for MOBI/AZW input; it is not bundled, linked or required.
 - Required copyright notices and license texts are preserved in `NOTICE` and
   `LICENSES/`.

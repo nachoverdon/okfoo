@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T09:10:13+00:00'
 sources:
 - id: source
   resource: /src/okfoo/importer.py
   title: src/okfoo/importer.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: 3508c629110f05b99c13da7f0a576870d87d51f7833f3b9cf2f79a66ead9abdb
+  last_modified: '2026-12-10T09:10:13+00:00'
+x-okfoo-source-hash: 672bdde67000fd521d4f35ee01d93119262b91355b7ceec7f95135a40759d962
 okf_id: okf_9340cbf860cfa0cf32dea3a2f53b9b6f
 ---
 
@@ -29,37 +29,38 @@ Auto-generated concept for `src/okfoo/importer.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/importer.py` |
-| Bytes | 15406 |
-| Lines | 495 |
+| Bytes | 17122 |
+| Lines | 539 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| class | `ImportError_` | 45 |
-| class | `ImportResult` | 50 |
-| class | `_HTMLTextExtractor` | 64 |
-| method | `_HTMLTextExtractor.__init__` | 69 |
-| method | `_HTMLTextExtractor.handle_starttag` | 74 |
-| method | `_HTMLTextExtractor.handle_endtag` | 80 |
-| method | `_HTMLTextExtractor.handle_data` | 86 |
-| method | `_HTMLTextExtractor.text` | 90 |
-| function | `_convert_markdown` | 96 |
-| function | `_convert_text` | 109 |
-| function | `_convert_csv` | 115 |
-| function | `_escape_cell` | 134 |
-| function | `_convert_html` | 139 |
-| function | `_convert_pdf` | 160 |
-| function | `_convert_docx` | 176 |
-| function | `_convert_xlsx` | 190 |
-| function | `_convert_pptx` | 215 |
-| function | `convert` | 247 |
-| function | `_first_heading` | 273 |
-| function | `chunk_markdown` | 282 |
-| function | `_target_for` | 331 |
-| function | `_render_document` | 342 |
-| function | `import_document` | 371 |
-| function | `import_documents` | 458 |
+| class | `ImportError_` | 51 |
+| class | `ImportResult` | 56 |
+| class | `_HTMLTextExtractor` | 70 |
+| method | `_HTMLTextExtractor.__init__` | 75 |
+| method | `_HTMLTextExtractor.handle_starttag` | 80 |
+| method | `_HTMLTextExtractor.handle_endtag` | 86 |
+| method | `_HTMLTextExtractor.handle_data` | 92 |
+| method | `_HTMLTextExtractor.text` | 96 |
+| function | `_convert_markdown` | 102 |
+| function | `_convert_text` | 115 |
+| function | `_convert_csv` | 121 |
+| function | `_escape_cell` | 140 |
+| function | `_convert_html` | 145 |
+| function | `_convert_pdf` | 166 |
+| function | `_convert_docx` | 182 |
+| function | `_convert_xlsx` | 196 |
+| function | `_convert_pptx` | 221 |
+| function | `_convert_ebook` | 239 |
+| function | `convert` | 291 |
+| function | `_first_heading` | 317 |
+| function | `chunk_markdown` | 326 |
+| function | `_target_for` | 375 |
+| function | `_render_document` | 386 |
+| function | `import_document` | 415 |
+| function | `import_documents` | 502 |
 
 ## API Documentation
 
@@ -87,6 +88,13 @@ Outcome of importing one document.
 [class] _HTMLTextExtractor
 
 Minimal HTML-to-text fallback when ``markdownify`` is unavailable.
+
+[function] _convert_ebook
+
+Convert MOBI/AZW via an external Calibre ``ebook-convert``.
+
+Calibre is an optional external tool (GPL-3.0), invoked as a subprocess and
+never bundled or linked. A clear error is raised when it is not installed.
 
 [function] convert
 
@@ -164,6 +172,9 @@ from __future__ import annotations
 import csv
 import io
 import re
+import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -186,6 +197,9 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
         ".docx",
         ".xlsx",
         ".pptx",
+        ".mobi",
+        ".azw",
+        ".azw3",
     }
 )
 DEFAULT_CHUNK_WORDS = 2000
@@ -379,6 +393,41 @@ def _convert_pptx(path: Path) -> tuple[str, str, list[str]]:
     return "\n\n".join(parts), path.stem, []
 
 
+@beartype
+def _convert_ebook(path: Path) -> tuple[str, str, list[str]]:
+    """Convert MOBI/AZW via an external Calibre ``ebook-convert``.
+
+    Calibre is an optional external tool (GPL-3.0), invoked as a subprocess and
+    never bundled or linked. A clear error is raised when it is not installed.
+    """
+    tool = shutil.which("ebook-convert")
+    if tool is None:
+        raise ImportError_(
+            "MOBI/AZW import needs Calibre's 'ebook-convert' on PATH; "
+            "install Calibre or convert the file to EPUB/PDF first"
+        )
+    try:
+        with tempfile.TemporaryDirectory(prefix="okfoo-ebook-") as tmp:
+            output = Path(tmp) / "converted.txt"
+            result = subprocess.run(
+                [tool, str(path), str(output), "--quiet"],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if result.returncode != 0 or not output.exists():
+                detail = (result.stderr or result.stdout or "").strip().splitlines()
+                message = detail[-1] if detail else f"exit {result.returncode}"
+                raise ImportError_(f"{path}: ebook-convert failed: {message}")
+            text = output.read_text(encoding="utf-8", errors="replace").strip()
+    except subprocess.TimeoutExpired as exc:
+        raise ImportError_(f"{path}: ebook-convert timed out") from exc
+    if not text:
+        raise ImportError_(f"{path}: ebook-convert produced no text")
+    return text, path.stem, []
+
+
 _CONVERTERS = {
     ".md": _convert_markdown,
     ".markdown": _convert_markdown,
@@ -390,6 +439,9 @@ _CONVERTERS = {
     ".docx": _convert_docx,
     ".xlsx": _convert_xlsx,
     ".pptx": _convert_pptx,
+    ".mobi": _convert_ebook,
+    ".azw": _convert_ebook,
+    ".azw3": _convert_ebook,
 }
 
 
@@ -602,45 +654,4 @@ def import_document(
     return ImportResult(
         source=source, concepts=tuple(written), title=title, warnings=tuple(warnings)
     )
-
-
-@beartype
-def import_documents(
-    sources: list[Path],
-    *,
-    output: Path,
-    repo_root: Path | None = None,
-    dry_run: bool = False,
-) -> list[ImportResult]:
-    """Import several documents, continuing past per-file failures.
-
-    Returns:
-        One result per successful import; failures are reported via
-        :class:`ImportError_` propagation when ``len(sources) == 1``.
-    """
-    results: list[ImportResult] = []
-    errors: list[str] = []
-    for source in sources:
-        try:
-            results.append(
-                import_document(
-                    source, output=output, repo_root=repo_root, dry_run=dry_run
-                )
-            )
-        except ImportError_ as exc:
-            errors.append(str(exc))
-    if errors and not results:
-        raise ImportError_("; ".join(errors))
-    return results
-
-
-__all__ = [
-    "ImportError_",
-    "ImportResult",
-    "SUPPORTED_EXTENSIONS",
-    "chunk_markdown",
-    "convert",
-    "import_document",
-    "import_documents",
-]
 ```

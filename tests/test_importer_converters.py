@@ -103,6 +103,46 @@ def test_convert_pptx(tmp_path: Path, monkeypatch) -> None:
     assert "Slide text" in markdown
 
 
+def test_convert_mobi_without_calibre(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("okfoo.importer.shutil.which", lambda _name: None)
+    path = tmp_path / "book.mobi"
+    path.write_bytes(b"mobi")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_mobi_with_calibre(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        "okfoo.importer.shutil.which", lambda _name: "/usr/bin/ebook-convert"
+    )
+
+    def fake_run(args, **_kwargs):
+        Path(args[2]).write_text("MOBI text", encoding="utf-8")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("okfoo.importer.subprocess.run", fake_run)
+    path = tmp_path / "book.mobi"
+    path.write_bytes(b"mobi")
+    markdown, title, _ = convert(path)
+    assert markdown == "MOBI text"
+    assert title == "book"
+
+
+def test_convert_ebook_failure(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        "okfoo.importer.shutil.which", lambda _name: "/usr/bin/ebook-convert"
+    )
+
+    def fake_run(_args, **_kwargs):
+        return types.SimpleNamespace(returncode=1, stdout="", stderr="boom")
+
+    monkeypatch.setattr("okfoo.importer.subprocess.run", fake_run)
+    path = tmp_path / "book.azw3"
+    path.write_bytes(b"azw3")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
 def test_convert_html_fallback(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "markdownify", None)
     path = tmp_path / "page.html"

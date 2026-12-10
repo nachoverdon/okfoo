@@ -53,7 +53,7 @@ Poll the working tree and sync on change.
 
 ### `okfoo add FILES...`
 
-Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown.
+Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, MOBI, AZW or AZW3.
 
 | Option | Description |
 | --- | --- |
@@ -62,7 +62,9 @@ Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown.
 | `--dry-run` | Convert and report without writing. |
 
 Requires `okfoo[docs]` for PDF/DOCX/XLSX/PPTX/HTML (HTML has a plain-text
-fallback). Long documents also emit `__cN` derived chunk concepts.
+fallback). MOBI/AZW/AZW3 require Calibre's `ebook-convert` on `PATH`; Calibre
+is an optional external GPL-3.0 tool and is not bundled or linked. Long
+documents also emit `__cN` derived chunk concepts.
 
 ### `okfoo prune`
 

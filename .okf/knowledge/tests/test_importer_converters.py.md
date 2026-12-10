@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:04:23+00:00'
+  at: '2026-12-10T09:10:13+00:00'
 sources:
 - id: source
   resource: /tests/test_importer_converters.py
   title: tests/test_importer_converters.py
-  last_modified: '2026-12-09T22:04:23+00:00'
-x-okfoo-source-hash: ff187cf48b252d4176db6323db7f95befbefff727fc120db039d35624951324a
+  last_modified: '2026-12-10T09:10:13+00:00'
+x-okfoo-source-hash: d63a235fc3c20e9216ab92858d6dc11843acb868cab6f76123125df56798d332
 okf_id: okf_209ee3930c7ab0fd1800e71e567e6a40
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `tests/test_importer_converters.py`.
 | Type | Source |
 | Language | python |
 | Path | `tests/test_importer_converters.py` |
-| Bytes | 4214 |
-| Lines | 143 |
+| Bytes | 5567 |
+| Lines | 183 |
 
 ## Symbols
 
@@ -42,10 +42,13 @@ Auto-generated concept for `tests/test_importer_converters.py`.
 | function | `test_convert_docx` | 54 |
 | function | `test_convert_xlsx` | 70 |
 | function | `test_convert_pptx` | 89 |
-| function | `test_convert_html_fallback` | 106 |
-| function | `test_missing_optional_dependency` | 119 |
-| function | `test_unsupported_format` | 127 |
-| function | `test_import_documents_partial_failure` | 134 |
+| function | `test_convert_mobi_without_calibre` | 106 |
+| function | `test_convert_mobi_with_calibre` | 114 |
+| function | `test_convert_ebook_failure` | 131 |
+| function | `test_convert_html_fallback` | 146 |
+| function | `test_missing_optional_dependency` | 159 |
+| function | `test_unsupported_format` | 167 |
+| function | `test_import_documents_partial_failure` | 174 |
 
 ## API Documentation
 
@@ -163,6 +166,46 @@ def test_convert_pptx(tmp_path: Path, monkeypatch) -> None:
     path.write_bytes(b"PK")
     markdown, _, _ = convert(path)
     assert "Slide text" in markdown
+
+
+def test_convert_mobi_without_calibre(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("okfoo.importer.shutil.which", lambda _name: None)
+    path = tmp_path / "book.mobi"
+    path.write_bytes(b"mobi")
+    with pytest.raises(ImportError_):
+        convert(path)
+
+
+def test_convert_mobi_with_calibre(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        "okfoo.importer.shutil.which", lambda _name: "/usr/bin/ebook-convert"
+    )
+
+    def fake_run(args, **_kwargs):
+        Path(args[2]).write_text("MOBI text", encoding="utf-8")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("okfoo.importer.subprocess.run", fake_run)
+    path = tmp_path / "book.mobi"
+    path.write_bytes(b"mobi")
+    markdown, title, _ = convert(path)
+    assert markdown == "MOBI text"
+    assert title == "book"
+
+
+def test_convert_ebook_failure(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        "okfoo.importer.shutil.which", lambda _name: "/usr/bin/ebook-convert"
+    )
+
+    def fake_run(_args, **_kwargs):
+        return types.SimpleNamespace(returncode=1, stdout="", stderr="boom")
+
+    monkeypatch.setattr("okfoo.importer.subprocess.run", fake_run)
+    path = tmp_path / "book.azw3"
+    path.write_bytes(b"azw3")
+    with pytest.raises(ImportError_):
+        convert(path)
 
 
 def test_convert_html_fallback(tmp_path: Path, monkeypatch) -> None:

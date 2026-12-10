@@ -14,6 +14,9 @@ from __future__ import annotations
 import csv
 import io
 import re
+import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -36,6 +39,9 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
         ".docx",
         ".xlsx",
         ".pptx",
+        ".mobi",
+        ".azw",
+        ".azw3",
     }
 )
 DEFAULT_CHUNK_WORDS = 2000
@@ -229,6 +235,41 @@ def _convert_pptx(path: Path) -> tuple[str, str, list[str]]:
     return "\n\n".join(parts), path.stem, []
 
 
+@beartype
+def _convert_ebook(path: Path) -> tuple[str, str, list[str]]:
+    """Convert MOBI/AZW via an external Calibre ``ebook-convert``.
+
+    Calibre is an optional external tool (GPL-3.0), invoked as a subprocess and
+    never bundled or linked. A clear error is raised when it is not installed.
+    """
+    tool = shutil.which("ebook-convert")
+    if tool is None:
+        raise ImportError_(
+            "MOBI/AZW import needs Calibre's 'ebook-convert' on PATH; "
+            "install Calibre or convert the file to EPUB/PDF first"
+        )
+    try:
+        with tempfile.TemporaryDirectory(prefix="okfoo-ebook-") as tmp:
+            output = Path(tmp) / "converted.txt"
+            result = subprocess.run(
+                [tool, str(path), str(output), "--quiet"],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if result.returncode != 0 or not output.exists():
+                detail = (result.stderr or result.stdout or "").strip().splitlines()
+                message = detail[-1] if detail else f"exit {result.returncode}"
+                raise ImportError_(f"{path}: ebook-convert failed: {message}")
+            text = output.read_text(encoding="utf-8", errors="replace").strip()
+    except subprocess.TimeoutExpired as exc:
+        raise ImportError_(f"{path}: ebook-convert timed out") from exc
+    if not text:
+        raise ImportError_(f"{path}: ebook-convert produced no text")
+    return text, path.stem, []
+
+
 _CONVERTERS = {
     ".md": _convert_markdown,
     ".markdown": _convert_markdown,
@@ -240,6 +281,9 @@ _CONVERTERS = {
     ".docx": _convert_docx,
     ".xlsx": _convert_xlsx,
     ".pptx": _convert_pptx,
+    ".mobi": _convert_ebook,
+    ".azw": _convert_ebook,
+    ".azw3": _convert_ebook,
 }
 
 

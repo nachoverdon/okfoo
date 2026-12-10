@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T08:14:08+00:00'
+  at: '2026-12-10T09:10:13+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T08:14:08+00:00'
-x-okfoo-source-hash: fadba7b614c5acebcd8419c0a99f85fbe51d456aa453199b22a0351b1a4da5cd
+  last_modified: '2026-12-10T09:10:13+00:00'
+x-okfoo-source-hash: 5b0278051cee8fae4def9057893122b41842666805522cc31e12b609f8da7d4b
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 10980 |
-| Lines | 376 |
+| Bytes | 11131 |
+| Lines | 378 |
 
 ## Content
 
@@ -92,7 +92,7 @@ Poll the working tree and sync on change.
 
 ### `okfoo add FILES...`
 
-Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown.
+Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, MOBI, AZW or AZW3.
 
 | Option | Description |
 | --- | --- |
@@ -101,7 +101,9 @@ Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown.
 | `--dry-run` | Convert and report without writing. |
 
 Requires `okfoo[docs]` for PDF/DOCX/XLSX/PPTX/HTML (HTML has a plain-text
-fallback). Long documents also emit `__cN` derived chunk concepts.
+fallback). MOBI/AZW/AZW3 require Calibre's `ebook-convert` on `PATH`; Calibre
+is an optional external GPL-3.0 tool and is not bundled or linked. Long
+documents also emit `__cN` derived chunk concepts.
 
 ### `okfoo prune`
 

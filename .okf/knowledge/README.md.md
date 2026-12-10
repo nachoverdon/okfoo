@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:07:25+00:00'
+  at: '2026-12-10T09:10:13+00:00'
 sources:
 - id: source
   resource: /README.md
   title: README.md
-  last_modified: '2026-12-10T09:07:25+00:00'
-x-okfoo-source-hash: b57d161bbc698ceaa5225fa205b94458a35561e0444e9fb49b257350989ad0e0
+  last_modified: '2026-12-10T09:10:13+00:00'
+x-okfoo-source-hash: 508b2af00a2c85afd63f9f390cf728e4f1b221332ac080b5fefc8822041d36e3
 okf_id: okf_aa4500633ef9eea823c6822211006200
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `README.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `README.md` |
-| Bytes | 9737 |
-| Lines | 244 |
+| Bytes | 9815 |
+| Lines | 245 |
 
 ## Content
 
@@ -81,6 +81,7 @@ Optional extras:
 
 ```bash
 uv pip install 'okfoo[docs]'       # PDF / DOCX / XLSX / PPTX / HTML import
+# MOBI/AZW import uses Calibre's external ebook-convert (not bundled)
 uv pip install 'okfoo[semantic]'   # sentence-transformers semantic search
 ```
 
@@ -147,7 +148,7 @@ okfoo dashboard --port 8765        # http://127.0.0.1:8765
 | `okfoo init` | Create `.okf/knowledge`, a v0.3 `okf-base.yaml`, and a root `index.md`. |
 | `okfoo sync` / `okfoo scan` | Generate concepts from the Git tree; incremental by default. |
 | `okfoo watch` | Poll the working tree and sync on change (`--once` for CI). |
-| `okfoo add <files>` | Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT or Markdown. |
+| `okfoo add <files>` | Import PDF, DOCX, XLSX, PPTX, HTML, CSV, TXT, Markdown, MOBI/AZW. |
 | `okfoo note` / `feedback` / `log` | Durable capture (idempotent, size-limited). |
 | `okfoo prune` | Remove generated concepts whose source file disappeared. |
 | `okfoo validate` / `okfoo lint` | Normative v0.3 conformance gate (exit 0/1). |

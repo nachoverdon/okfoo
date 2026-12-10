@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T09:07:25+00:00'
+  at: '2026-12-10T09:10:13+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T09:07:25+00:00'
-x-okfoo-source-hash: d6a56be2abcaa4ad47b48b75e200ea216661997c637caac3d4fee3a9e10b4e60
+  last_modified: '2026-12-10T09:10:13+00:00'
+x-okfoo-source-hash: b539f52c08949405a2911296c635c313b84aaf4358885a6c371b4ecb65272110
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 6359 |
-| Lines | 133 |
+| Bytes | 6504 |
+| Lines | 135 |
 
 ## Content
 
@@ -51,6 +51,8 @@ semantic versioning.
   Javadoc/KDoc and Rustdoc comments are embedded in generated concepts under
   `## API Documentation` (fenced so example links are not validated as real
   links).
+- **MOBI/AZW/AZW3 import** — optional path through Calibre's external
+  `ebook-convert`; no unmaintained or license-unclear parser is bundled.
 
 ## [0.3.0] — 2026-12-10
 
