@@ -45,6 +45,22 @@ The server supports both legacy `2024-11-05` and modern `2026-07-28` eras. The
 first request selects the era (`initialize` for legacy, a request with `_meta`
 for modern).
 
+## MCP over HTTP
+
+For clients or platforms that prefer HTTP over stdio:
+
+```bash
+export OKFOO_MCP_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+okfoo mcp --http --host 0.0.0.0 --port 8766 --token "$OKFOO_MCP_TOKEN"
+```
+
+- `POST /mcp` accepts JSON-RPC (single object or batch); `GET /health` is a
+  liveness probe.
+- Responses are `application/json`, or SSE when `Accept: text/event-stream`.
+- Non-loopback binds require a token (or explicit
+  `--allow-unauthenticated`).
+- Browser origins must be local or listed with `--allow-origin`.
+
 ## Dashboard
 
 ```bash

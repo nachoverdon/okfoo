@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T11:45:49+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: f173e0b8cc75e28d329813dfd1c3c678e4139845d3efa7b2bf4ea09d960bf865
+  last_modified: '2026-12-10T11:45:49+00:00'
+x-okfoo-source-hash: a39accdf1271280f7977e69b095a5a249695af9041b298b71908378aa5702597
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 4765 |
-| Lines | 129 |
+| Bytes | 4901 |
+| Lines | 132 |
 
 ## Content
 
@@ -134,6 +134,9 @@ client smoke tests remain. See `docs/COMPATIBILITY.md`.
 
 - Optional HTTP/SSE transport alongside stdio.
 - Authentication and origin checks for non-local deployments.
+
+Status: `okfoo mcp --http` implemented (JSON/SSE, bearer token, origin checks,
+`/health`, loopback default). See `docs/DEPLOYMENT.md`.
 
 ### 5.3 Multi-bundle serving
 

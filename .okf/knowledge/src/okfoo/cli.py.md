@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T11:45:49+00:00'
 sources:
 - id: source
   resource: /src/okfoo/cli.py
   title: src/okfoo/cli.py
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: 633de67ec83064a7326d5a59a2f199cad19b47e685319ccf2af1d4bf476498bf
+  last_modified: '2026-12-10T11:45:49+00:00'
+x-okfoo-source-hash: c147bc2c6cd9ad01f6feb72815d413cf46a5d7c472ee5ac69444f3d713a4a1ab
 okf_id: okf_28c0e08bc48f53279963125aa1b74b0b
 ---
 
@@ -29,51 +29,51 @@ Auto-generated concept for `src/okfoo/cli.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/cli.py` |
-| Bytes | 64390 |
-| Lines | 1751 |
+| Bytes | 65850 |
+| Lines | 1793 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_print_audit_stats` | 159 |
-| function | `_aggregate_audit_stats` | 187 |
-| function | `_write_audit_report` | 210 |
-| function | `_diff_indexes` | 222 |
-| function | `_vault_index` | 244 |
-| function | `_validate_full_vault` | 258 |
-| function | `_cmd_validate` | 315 |
-| function | `_cmd_validate_manifest` | 388 |
-| function | `_cmd_audit` | 404 |
-| function | `_index_one` | 510 |
-| function | `_cmd_index` | 531 |
-| function | `_cmd_init` | 570 |
-| function | `_cmd_sync` | 593 |
-| function | `_cmd_watch` | 619 |
-| function | `_cmd_add` | 631 |
-| function | `_cmd_prune` | 677 |
-| function | `_default_index_path` | 691 |
-| function | `_embedder_for_store` | 695 |
-| function | `_cmd_search` | 732 |
-| function | `_cmd_status` | 835 |
-| function | `_cmd_graph` | 861 |
-| function | `_dot_escape` | 897 |
-| function | `_cmd_export` | 901 |
-| function | `_cmd_bench` | 934 |
-| function | `_cmd_doctor` | 956 |
-| function | `_cmd_manifest` | 984 |
-| function | `_cmd_context` | 1027 |
-| function | `_cmd_mcp` | 1040 |
-| function | `_cmd_identity` | 1050 |
-| function | `_cmd_memory` | 1084 |
-| function | `_cmd_capture` | 1116 |
-| function | `_cmd_hook` | 1146 |
-| function | `_cmd_vector` | 1164 |
-| function | `_cmd_eval` | 1210 |
-| function | `_cmd_agent` | 1335 |
-| function | `_cmd_dashboard` | 1365 |
-| function | `build_parser` | 1376 |
-| function | `main` | 1742 |
+| function | `_print_audit_stats` | 161 |
+| function | `_aggregate_audit_stats` | 189 |
+| function | `_write_audit_report` | 212 |
+| function | `_diff_indexes` | 224 |
+| function | `_vault_index` | 246 |
+| function | `_validate_full_vault` | 260 |
+| function | `_cmd_validate` | 317 |
+| function | `_cmd_validate_manifest` | 390 |
+| function | `_cmd_audit` | 406 |
+| function | `_index_one` | 512 |
+| function | `_cmd_index` | 533 |
+| function | `_cmd_init` | 572 |
+| function | `_cmd_sync` | 595 |
+| function | `_cmd_watch` | 621 |
+| function | `_cmd_add` | 633 |
+| function | `_cmd_prune` | 679 |
+| function | `_default_index_path` | 693 |
+| function | `_embedder_for_store` | 697 |
+| function | `_cmd_search` | 734 |
+| function | `_cmd_status` | 837 |
+| function | `_cmd_graph` | 863 |
+| function | `_dot_escape` | 899 |
+| function | `_cmd_export` | 903 |
+| function | `_cmd_bench` | 936 |
+| function | `_cmd_doctor` | 958 |
+| function | `_cmd_manifest` | 986 |
+| function | `_cmd_context` | 1029 |
+| function | `_cmd_mcp` | 1042 |
+| function | `_cmd_identity` | 1071 |
+| function | `_cmd_memory` | 1105 |
+| function | `_cmd_capture` | 1137 |
+| function | `_cmd_hook` | 1167 |
+| function | `_cmd_vector` | 1185 |
+| function | `_cmd_eval` | 1231 |
+| function | `_cmd_agent` | 1356 |
+| function | `_cmd_dashboard` | 1386 |
+| function | `build_parser` | 1397 |
+| function | `main` | 1784 |
 
 ## API Documentation
 
@@ -118,6 +118,7 @@ import argparse
 import dataclasses
 import difflib
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -157,6 +158,7 @@ from okfoo.importer import ImportError_, import_documents, import_url
 from okfoo.index import generate_indexes
 from okfoo.manifest import Manifest, ManifestError, RootConfig, load_manifest
 from okfoo.mcp import serve
+from okfoo.mcp_http import is_loopback_host, serve_http
 from okfoo.memory import MemoryError_, review, review_queue
 from okfoo.parser import load_bundle
 from okfoo.scanner import build_file_index
@@ -604,6 +606,4 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         report = run_audit(bundle_paths, vault_paths, manifest=manifest_obj)
     except AuditError as exc:
         print(f"Audit error: {exc}", file=sys.stderr)
-        return 2
-    _print_audit_stats(
 ```

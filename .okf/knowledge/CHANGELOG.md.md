@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:43:02+00:00'
+  at: '2026-12-10T11:45:49+00:00'
 sources:
 - id: source
   resource: /CHANGELOG.md
   title: CHANGELOG.md
-  last_modified: '2026-12-10T11:43:02+00:00'
-x-okfoo-source-hash: 4475aa16b5842060d97ae8a12b0f1929d08d11d3e4d69cc2c06bc41c4fe1269d
+  last_modified: '2026-12-10T11:45:49+00:00'
+x-okfoo-source-hash: 3f14830a8f7c979dbe5a4d5c3163ba2c75386fea75fc1b39afddb713cb1cd4d1
 okf_id: okf_559651fec2156eff813d3f7a0ad51335
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `CHANGELOG.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `CHANGELOG.md` |
-| Bytes | 8290 |
-| Lines | 167 |
+| Bytes | 8448 |
+| Lines | 169 |
 
 ## Content
 
@@ -80,6 +80,8 @@ semantic versioning.
   (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
   `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
   and OpenCode.
+- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
+  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
 
 ### Fixed
 

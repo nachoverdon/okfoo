@@ -17,6 +17,7 @@
 - [index.py](index.py.md) — Source file src/okfoo/index.py (python).
 - [manifest.py](manifest.py.md) — Source file src/okfoo/manifest.py (python).
 - [mcp.py](mcp.py.md) — Source file src/okfoo/mcp.py (python).
+- [mcp_http.py](mcp_http.py.md) — Source file src/okfoo/mcp_http.py (python).
 - [memory.py](memory.py.md) — Source file src/okfoo/memory.py (python).
 - [parser.py](parser.py.md) — Source file src/okfoo/parser.py (python).
 - [plugins.py](plugins.py.md) — Source file src/okfoo/plugins.py (python).

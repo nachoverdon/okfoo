@@ -358,6 +358,23 @@ request selects one.
 | Option | Description |
 | --- | --- |
 | `--bundle DIR` | Bundle root. |
+| `--http` | Serve streamable HTTP at `POST /mcp` instead of stdio. |
+| `--host HOST` | Bind address (default `127.0.0.1`). |
+| `--port PORT` | HTTP port (default 8766). |
+| `--token TOKEN` | Bearer token (or `OKFOO_MCP_TOKEN`). |
+| `--allow-origin ORIGIN` | Extra browser origin allowed (repeatable). |
+| `--allow-unauthenticated` | Permit non-loopback binds without a token. |
+
+```bash
+okfoo mcp                                  # stdio
+okfoo mcp --http --port 8766               # local HTTP
+okfoo mcp --http --host 0.0.0.0 --token "$OKFOO_MCP_TOKEN"
+```
+
+HTTP responses are JSON by default and SSE when the client sends
+`Accept: text/event-stream`. Non-loopback binds require a bearer token unless
+`--allow-unauthenticated` is explicitly set; browser origins must be local or
+listed with `--allow-origin`. `GET /health` is a liveness endpoint.
 
 **Legacy `2024-11-05`:** start with `initialize`, then `tools/list`/`tools/call`,
 `resources/list`/`resources/read`, `prompts/list`/`prompts/get`, and `ping`.

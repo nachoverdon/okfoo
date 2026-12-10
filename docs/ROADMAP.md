@@ -97,6 +97,9 @@ client smoke tests remain. See `docs/COMPATIBILITY.md`.
 - Optional HTTP/SSE transport alongside stdio.
 - Authentication and origin checks for non-local deployments.
 
+Status: `okfoo mcp --http` implemented (JSON/SSE, bearer token, origin checks,
+`/health`, loopback default). See `docs/DEPLOYMENT.md`.
+
 ### 5.3 Multi-bundle serving
 
 - Serve several bundles from one process with per-bundle selection.

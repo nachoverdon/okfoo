@@ -41,6 +41,8 @@ semantic versioning.
   (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
   `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
   and OpenCode.
+- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
+  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
 
 ### Fixed
 

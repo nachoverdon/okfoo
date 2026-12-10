@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:46:12+00:00'
+  at: '2026-12-10T11:45:49+00:00'
 sources:
 - id: source
   resource: /docs/DEPLOYMENT.md
   title: docs/DEPLOYMENT.md
-  last_modified: '2026-12-10T10:46:12+00:00'
-x-okfoo-source-hash: fed51cbe76acfa82e1aa6e60cc13543da9ed2657d9dbbf8774b2d35d37b5283e
+  last_modified: '2026-12-10T11:45:49+00:00'
+x-okfoo-source-hash: 051cc042068008629dea0805524737c8d867ef85ab76d9232a149c2c9b4b0bbb
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/DEPLOYMENT.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/DEPLOYMENT.md` |
-| Bytes | 2642 |
-| Lines | 109 |
+| Bytes | 3205 |
+| Lines | 125 |
 
 ## Content
 
@@ -82,6 +82,22 @@ explicit compatibility tests for Antigravity and OpenCode.
 The server supports both legacy `2024-11-05` and modern `2026-07-28` eras. The
 first request selects the era (`initialize` for legacy, a request with `_meta`
 for modern).
+
+## MCP over HTTP
+
+For clients or platforms that prefer HTTP over stdio:
+
+```bash
+export OKFOO_MCP_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+okfoo mcp --http --host 0.0.0.0 --port 8766 --token "$OKFOO_MCP_TOKEN"
+```
+
+- `POST /mcp` accepts JSON-RPC (single object or batch); `GET /health` is a
+  liveness probe.
+- Responses are `application/json`, or SSE when `Accept: text/event-stream`.
+- Non-loopback binds require a token (or explicit
+  `--allow-unauthenticated`).
+- Browser origins must be local or listed with `--allow-origin`.
 
 ## Dashboard
 

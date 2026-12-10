@@ -10,6 +10,7 @@ import argparse
 import dataclasses
 import difflib
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -49,6 +50,7 @@ from okfoo.importer import ImportError_, import_documents, import_url
 from okfoo.index import generate_indexes
 from okfoo.manifest import Manifest, ManifestError, RootConfig, load_manifest
 from okfoo.mcp import serve
+from okfoo.mcp_http import is_loopback_host, serve_http
 from okfoo.memory import MemoryError_, review, review_queue
 from okfoo.parser import load_bundle
 from okfoo.scanner import build_file_index
@@ -1038,7 +1040,26 @@ def _cmd_context(args: argparse.Namespace) -> int:
 
 
 def _cmd_mcp(args: argparse.Namespace) -> int:
-    serve(Path(args.bundle).resolve())
+    bundle = Path(args.bundle).resolve()
+    if not getattr(args, "http", False):
+        serve(bundle)
+        return 0
+    token = getattr(args, "token", None) or os.environ.get("OKFOO_MCP_TOKEN")
+    host = getattr(args, "host", "127.0.0.1")
+    if not is_loopback_host(host) and not token and not args.allow_unauthenticated:
+        print(
+            "Error: binding a non-loopback host requires a token "
+            "(--token or OKFOO_MCP_TOKEN) or --allow-unauthenticated.",
+            file=sys.stderr,
+        )
+        return 2
+    serve_http(
+        bundle,
+        host=host,
+        port=args.port,
+        token=token,
+        allowed_origins=tuple(args.allow_origin or ()),
+    )
     return 0
 
 
@@ -1599,8 +1620,29 @@ def build_parser() -> argparse.ArgumentParser:
     p_log.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
     p_log.set_defaults(func=_cmd_capture)
 
-    p_mcp = subparsers.add_parser("mcp", help="Serve the bundle over MCP (stdio).")
+    p_mcp = subparsers.add_parser("mcp", help="Serve the bundle over MCP.")
     p_mcp.add_argument("--bundle", default=str(DEFAULT_OUTPUT))
+    p_mcp.add_argument(
+        "--http", action="store_true", help="Use streamable HTTP instead of stdio."
+    )
+    p_mcp.add_argument("--host", default="127.0.0.1")
+    p_mcp.add_argument("--port", type=int, default=8766)
+    p_mcp.add_argument(
+        "--token", default=None, help="Bearer token (or OKFOO_MCP_TOKEN)."
+    )
+    p_mcp.add_argument(
+        "--allow-origin",
+        dest="allow_origin",
+        action="append",
+        default=None,
+        help="Extra browser origin allowed by the HTTP transport.",
+    )
+    p_mcp.add_argument(
+        "--allow-unauthenticated",
+        dest="allow_unauthenticated",
+        action="store_true",
+        help="Permit non-loopback HTTP binds without a token (not recommended).",
+    )
     p_mcp.set_defaults(func=_cmd_mcp)
 
     p_hook = subparsers.add_parser("hook", help="Install or remove a Git hook.")
