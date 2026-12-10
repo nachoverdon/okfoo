@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T22:34:08+00:00'
+  at: '2026-12-10T13:22:05+00:00'
 sources:
 - id: source
   resource: /src/okfoo/audit.py
   title: src/okfoo/audit.py
-  last_modified: '2026-12-09T22:34:08+00:00'
-x-okfoo-source-hash: 49cdb01775740116a68818777b4aea7ada15ff192b90f2848eeb1c6a095366ce
+  last_modified: '2026-12-10T13:22:05+00:00'
+x-okfoo-source-hash: 40d4a385544a5b6f50cabfc76f172f83e7147c3b25b49d4524a3da38e23f5c4b
 okf_id: okf_b198fd7a4f07b8ccac74e6f06ab35938
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `src/okfoo/audit.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/audit.py` |
-| Bytes | 13164 |
-| Lines | 359 |
+| Bytes | 13313 |
+| Lines | 370 |
 
 ## Symbols
 
@@ -488,4 +488,15 @@ def run_audit(
         "diagnostics_summary": diagnostics_summary,
         "files": [dataclasses.asdict(f) for f in files],
     }
+
+
+__all__ = [
+    "AuditError",
+    "FileReport",
+    "OkfStatus",
+    "analyze_file",
+    "compute_stats",
+    "get_okf_status",
+    "run_audit",
+]
 ```

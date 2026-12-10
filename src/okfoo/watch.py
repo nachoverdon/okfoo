@@ -16,6 +16,8 @@ from pathlib import Path
 from beartype import beartype
 
 from okfoo.generate import (
+    DEFAULT_API_MAX_PER_FILE,
+    DEFAULT_API_MIN_LINES,
     DEFAULT_EXCLUDES,
     DEFAULT_MAX_BYTES,
     DEFAULT_MAX_FILES,
@@ -119,6 +121,9 @@ def watch(
     once: bool = False,
     quiet: bool = False,
     jobs: int = 0,
+    api_concepts: bool = False,
+    api_min_lines: int = DEFAULT_API_MIN_LINES,
+    api_max_per_file: int = DEFAULT_API_MAX_PER_FILE,
     on_change: Callable[[GenerateReport], None] | None = None,
 ) -> None:
     """Poll ``repo`` and sync on change.
@@ -130,6 +135,9 @@ def watch(
         once: Run a single fingerprint/sync cycle and return.
         quiet: Suppress per-cycle output.
         jobs: Worker threads for generation (0 = CPU count).
+        api_concepts: Also emit per-symbol ``API`` concepts for large files.
+        api_min_lines: Minimum source line count for API concepts.
+        api_max_per_file: Cap on per-symbol concepts per source file.
         on_change: Optional callback invoked with each generate report.
     """
     root = git_root(repo)
@@ -137,7 +145,15 @@ def watch(
     while True:
         current = fingerprint(root)
         if current != previous:
-            report = generate(root, output=output, incremental=True, jobs=jobs)
+            report = generate(
+                root,
+                output=output,
+                incremental=True,
+                jobs=jobs,
+                api_concepts=api_concepts,
+                api_min_lines=api_min_lines,
+                api_max_per_file=api_max_per_file,
+            )
             if on_change is not None:
                 on_change(report)
             if not quiet:

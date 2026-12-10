@@ -1,0 +1,1 @@
+- [public_api.json](public_api.json.md) — Configuration file tests/data/public_api.json (json).

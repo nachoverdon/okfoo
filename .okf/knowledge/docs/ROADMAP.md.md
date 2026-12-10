@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T13:52:33+00:00'
 sources:
 - id: source
   resource: /docs/ROADMAP.md
   title: docs/ROADMAP.md
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: 94a305dd623439bc1fb4de2e1e7d8f9190dafec61ab1c27a7e6dab1c934f6b16
+  last_modified: '2026-12-10T13:52:33+00:00'
+x-okfoo-source-hash: ba1c292530b2bebfe22a58e19078b9faf62699644e93fedc31f1ddcbf1d31f67
 ---
 
 # Overview
@@ -28,8 +28,8 @@ Auto-generated concept for `docs/ROADMAP.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/ROADMAP.md` |
-| Bytes | 5155 |
-| Lines | 138 |
+| Bytes | 5744 |
+| Lines | 147 |
 
 ## Content
 
@@ -38,7 +38,7 @@ Excerpt of `docs/ROADMAP.md` (captured at generation).
 ```markdown
 # Roadmap
 
-Current release: **v0.3.0** (OKF v0.3, dual-era MCP, docs site).
+Current release: **v1.0.0** (OKF v0.3, stable public API, HTTP MCP, docs site).
 
 This page records the planned stages. It is a direction, not a contract; items
 move between releases as measurements and feedback dictate.
@@ -98,8 +98,9 @@ doc comments that JavaDoc/GoDoc/JSDoc/Rustdoc users rely on.
 - GoDoc `//` blocks, JSDoc `/** ... */`, Javadoc `/** ... */`, Rust `///`.
 - Include extracted documentation in generated concepts under
   `## API Documentation`, bounded per symbol.
-- Future option: emit per-symbol `API` concepts when a file is large enough to
-  justify the extra granularity.
+- Optional per-symbol `API` concepts (`--api-concepts`) for files at or above
+  `--api-min-lines`, with matched documentation, a bounded snippet and
+  provenance back to the source file.
 
 ## Stage 4 status (master)
 
@@ -109,8 +110,8 @@ doc comments that JavaDoc/GoDoc/JSDoc/Rustdoc users rely on.
 - **4.4** plugin API (importers, embedders, MCP tools), example plugin and
   `doctor` reporting — implemented.
 - **4.5** Docker image, deployment guide and extras/model-cache checks — implemented.
-- **4.6** doc-comment extraction — implemented; per-symbol API concepts remain a
-  future option.
+- **4.6** doc-comment extraction and opt-in per-symbol `API` concepts
+  (`okfoo sync --api-concepts`) — implemented.
 
 ## Stage 5 — Operational hardening (`v0.5.0`)
 
@@ -161,6 +162,14 @@ SPDX SBOM workflow, Dependabot and `SECURITY.md` implemented.
 - Performance and coverage budgets in CI; property-based parser/spec tests.
 - Cross-platform CI (macOS/Windows) and a docs audit.
 - Security policy, release cadence and upgrade guide.
+
+Status (1.0): the stable names are frozen by `tests/data/public_api.json` and
+documented in `docs/API.md`; `docs/DEPRECATION.md` defines the compatibility
+window. CI enforces an 85% coverage floor and
+`benchmarks/budgets.json`, runs Hypothesis parser/spec properties, and exercises
+Linux, macOS and Windows; `tests/test_docs.py` audits links, navigation and CLI
+coverage. `SECURITY.md`, `docs/RELEASING.md` and `docs/UPGRADING.md` cover the
+security, cadence and upgrade policy.
 
 ## Stage 7 — Ecosystem and domain packs (post-1.0)
 

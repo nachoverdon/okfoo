@@ -392,3 +392,20 @@ def extract_headers(content: str) -> list[Header]:
                 Header(level=len(m.group(1)), text=m.group(2).strip(), line=i)
             )
     return headers
+
+
+__all__ = [
+    "Header",
+    "MarkdownLink",
+    "WikiLink",
+    "blank_code_spans",
+    "build_file_index",
+    "extract_headers",
+    "extract_markdown_links",
+    "extract_wikilinks",
+    "frontmatter_block",
+    "has_frontmatter_block",
+    "is_dot_path",
+    "parse_frontmatter",
+    "read_markdown",
+]

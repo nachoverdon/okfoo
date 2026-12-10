@@ -67,10 +67,13 @@ okf-base.yaml (manifest) ──► validator profile
 
 1. `git diff` (or `ls-files`) selects candidates; a full scan is the fallback.
 2. Files are classified by extension, filtered (dot-paths, binaries, excludes,
-   size caps) and rendered as concepts with metadata, symbols and a bounded
-   excerpt.
-3. State in `.okf/state.json` enables incremental updates and safe pruning of
-   `generated.by: okfoo/*` files only.
+   size caps) and rendered as concepts with metadata, symbols, extracted doc
+   comments and a bounded excerpt.
+3. `--api-concepts` adds one `API` concept per public symbol for source files
+   at or above `--api-min-lines`, carrying the matched doc comment, a source
+   snippet and provenance back to the file.
+4. State in `.okf/state.json` enables incremental updates and safe pruning of
+   `generated.by: okfoo/*` files only, including stale per-symbol concepts.
 
 ### Validation
 

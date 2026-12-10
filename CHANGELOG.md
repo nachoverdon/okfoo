@@ -4,6 +4,86 @@ All notable changes to `okfoo` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [1.0.0] — 2026-12-10
+
+Stable release: the public API is frozen, quality budgets are enforced, and
+Linux, macOS and Windows are supported.
+
+### Added
+
+- **Public API contract** — `docs/API.md`, `docs/DEPRECATION.md` and
+  `tests/data/public_api.json` freeze stable names and plugin API version `1`.
+- **Property-based tests** — Hypothesis checks timestamp parsing, slug safety,
+  actor parsing and concept round-trips.
+- **Performance budgets** — `okfoo bench --budget FILE` plus
+  `benchmarks/budgets.json`; CI fails on order-of-magnitude regressions.
+- **Cross-platform CI** — Linux (3.12/3.13), macOS and Windows (3.12), with
+  LF-normalized checkouts.
+- **Documentation audit** — tests check local links, mkdocs navigation and CLI
+  command coverage.
+- **Upgrade and release policy** — `docs/UPGRADING.md` and a support/cadence
+  section in `docs/RELEASING.md`.
+
+### Changed
+
+- **Coverage gate** — CI requires 85% statement coverage.
+- **Unsupported versions** — `SECURITY.md` now names the 0.6.x line.
+
+### Fixed
+
+- **Slug truncation** — `slugify` no longer leaves a trailing hyphen when a
+  long input is cut at 64 characters.
+
+## [0.6.1] — 2026-12-10
+
+### Fixed
+
+- **Docs deployment** — the `Docs` workflow deploys on pushes to `master`
+  (including the release commit) instead of `v*` tags, which the GitHub Pages
+  environment does not allow. The site now reflects the current release.
+
+## [0.6.0] — 2026-12-10
+
+Documentation-aware code extraction is complete: large source files can now
+produce one `API` concept per public symbol.
+
+### Added
+
+- **Per-symbol `API` concepts** — `okfoo sync --api-concepts` (also on
+  `watch`) emits one concept per public symbol for files at or above
+  `--api-min-lines` (default 400), capped by `--api-max-per-file` (default
+  20). Concepts include the matched docstring/JSDoc/Javadoc/GoDoc/Rustdoc
+  text, a bounded source snippet, `resource: /path#symbol`, and
+  `x-okfoo-api-source` / `x-okfoo-api-symbol` provenance.
+- **Safe lifecycle** — API concepts are tracked in `.okf/state.json` and
+  pruned when a symbol disappears, a file drops below the threshold, or API
+  generation is turned off.
+- **Manifest support** — `okfoo init` and the dogfood manifest declare the
+  `API` type and its optional fields.
+
+### Changed
+
+- **Docs site freshness** — the roadmap and index pages now track the current
+  release, per-symbol API concepts and the client matrix.
+
+## [0.5.0] — 2026-12-10
+
+Operational hardening: more clients, HTTP transport, multi-bundle serving and
+release/supply-chain operations.
+
+### Added
+
+- **MCP client matrix** — agent config adapters for Antigravity
+  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
+  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
+  and OpenCode.
+- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
+  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
+- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
+  optional `bundle` argument and default to the first bundle.
+- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
+  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
+
 ## [0.4.0] — 2026-12-10
 
 ### Added
@@ -37,16 +117,6 @@ semantic versioning.
   dashboard and containers.
 - **Doctor extras/cache checks** — reports available optional backends and
   whether the ONNX model is cached.
-- **MCP client matrix** — agent config adapters for Antigravity
-  (`.agents/mcp_config.json`) and OpenCode (`opencode.json`), plus a
-  `docs/COMPATIBILITY.md` matrix for Cursor, Claude Code, Codex, Antigravity
-  and OpenCode.
-- **MCP HTTP transport** — `okfoo mcp --http` with JSON/SSE responses, bearer
-  tokens, origin checks, a `/health` endpoint and a loopback-by-default bind.
-- **Multi-bundle MCP** — repeatable `--bundle [NAME=]DIR`; tools accept an
-  optional `bundle` argument and default to the first bundle.
-- **Operational hardening** — dashboard `/health` and Prometheus `/metrics`,
-  Docker `HEALTHCHECK`, SPDX SBOM workflow, Dependabot, and `SECURITY.md`.
 
 ### Fixed
 

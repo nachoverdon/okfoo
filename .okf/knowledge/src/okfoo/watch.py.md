@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-09T23:21:29+00:00'
+  at: '2026-12-10T12:20:24+00:00'
 sources:
 - id: source
   resource: /src/okfoo/watch.py
   title: src/okfoo/watch.py
-  last_modified: '2026-12-09T23:21:29+00:00'
-x-okfoo-source-hash: 2f391d0e3e5ab607db0058da343f286409c6351e1fc963254b3d9092b8cec8e4
+  last_modified: '2026-12-10T12:20:24+00:00'
+x-okfoo-source-hash: 0fb2a8724201bcacbb2a725eaa5ff2149a750c52131c8dcc127e44c0327f96cf
 okf_id: okf_51b1d7cc31ae9b8884d96c5eedefc57a
 ---
 
@@ -29,16 +29,16 @@ Auto-generated concept for `src/okfoo/watch.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/watch.py` |
-| Bytes | 4120 |
-| Lines | 154 |
+| Bytes | 4743 |
+| Lines | 170 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `fingerprint` | 64 |
-| function | `_walk` | 99 |
-| function | `watch` | 114 |
+| function | `fingerprint` | 66 |
+| function | `_walk` | 101 |
+| function | `watch` | 116 |
 
 ## API Documentation
 
@@ -67,6 +67,9 @@ Args:
     once: Run a single fingerprint/sync cycle and return.
     quiet: Suppress per-cycle output.
     jobs: Worker threads for generation (0 = CPU count).
+    api_concepts: Also emit per-symbol ``API`` concepts for large files.
+    api_min_lines: Minimum source line count for API concepts.
+    api_max_per_file: Cap on per-symbol concepts per source file.
     on_change: Optional callback invoked with each generate report.
 ````
 
@@ -93,6 +96,8 @@ from pathlib import Path
 from beartype import beartype
 
 from okfoo.generate import (
+    DEFAULT_API_MAX_PER_FILE,
+    DEFAULT_API_MIN_LINES,
     DEFAULT_EXCLUDES,
     DEFAULT_MAX_BYTES,
     DEFAULT_MAX_FILES,
@@ -196,6 +201,9 @@ def watch(
     once: bool = False,
     quiet: bool = False,
     jobs: int = 0,
+    api_concepts: bool = False,
+    api_min_lines: int = DEFAULT_API_MIN_LINES,
+    api_max_per_file: int = DEFAULT_API_MAX_PER_FILE,
     on_change: Callable[[GenerateReport], None] | None = None,
 ) -> None:
     """Poll ``repo`` and sync on change.
@@ -207,6 +215,9 @@ def watch(
         once: Run a single fingerprint/sync cycle and return.
         quiet: Suppress per-cycle output.
         jobs: Worker threads for generation (0 = CPU count).
+        api_concepts: Also emit per-symbol ``API`` concepts for large files.
+        api_min_lines: Minimum source line count for API concepts.
+        api_max_per_file: Cap on per-symbol concepts per source file.
         on_change: Optional callback invoked with each generate report.
     """
     root = git_root(repo)
@@ -214,7 +225,15 @@ def watch(
     while True:
         current = fingerprint(root)
         if current != previous:
-            report = generate(root, output=output, incremental=True, jobs=jobs)
+            report = generate(
+                root,
+                output=output,
+                incremental=True,
+                jobs=jobs,
+                api_concepts=api_concepts,
+                api_min_lines=api_min_lines,
+                api_max_per_file=api_max_per_file,
+            )
             if on_change is not None:
                 on_change(report)
             if not quiet:

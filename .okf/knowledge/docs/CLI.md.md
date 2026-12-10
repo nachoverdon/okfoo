@@ -8,13 +8,13 @@ tags:
 - document
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T11:52:38+00:00'
+  at: '2026-12-10T13:34:30+00:00'
 sources:
 - id: source
   resource: /docs/CLI.md
   title: docs/CLI.md
-  last_modified: '2026-12-10T11:52:38+00:00'
-x-okfoo-source-hash: e4dfa522610ecbdbd25a1599478f9073ea66d54588bb4c0095dc47baa3f122d2
+  last_modified: '2026-12-10T13:34:30+00:00'
+x-okfoo-source-hash: dade617aae720b72328501d493131599537823f55e91e1d09ac517cc0114c163
 okf_id: okf_c1633635de02f84bb7e59abd93f7fa4d
 ---
 
@@ -29,8 +29,8 @@ Auto-generated concept for `docs/CLI.md`.
 | Type | Document |
 | Language | markdown |
 | Path | `docs/CLI.md` |
-| Bytes | 13036 |
-| Lines | 412 |
+| Bytes | 14622 |
+| Lines | 445 |
 
 ## Content
 
@@ -76,7 +76,26 @@ Generate or update concepts from the Git tree.
 | `--max-files N` | Cap emitted files (default 5000). |
 | `--max-bytes N` | Per-file size cap (default 1,000,000). |
 | `--jobs N` | Worker threads (0 = CPU count; 1 = sequential). |
+| `--api-concepts` | Also emit per-symbol `API` concepts for large source files. |
+| `--api-min-lines N` | Minimum source lines for API concepts (default 400). |
+| `--api-max-per-file N` | Maximum API concepts per source file (default 20). |
 | `--state FILE` | Incremental state file (default `.okf/state.json`). |
+
+Files at or above `--api-min-lines` additionally get one concept per public
+symbol when `--api-concepts` is set:
+
+```bash
+okfoo sync --api-concepts
+okfoo sync --api-concepts --api-min-lines 200 --api-max-per-file 40
+```
+
+API concepts carry `type: API`, `resource: /path#symbol`, the matched
+docstring/JSDoc/Javadoc/GoDoc/Rustdoc text, a bounded source snippet, and
+`x-okfoo-api-source` / `x-okfoo-api-symbol` provenance. They live under
+`api/` in the bundle, use `generated.by: okfoo/scanner`, and are pruned when a
+symbol disappears, a file drops below the threshold, or a later sync runs
+without `--api-concepts`. Private (`_`-prefixed) Python names are skipped.
+The `API` type must be declared in the manifest; `okfoo init` writes it.
 
 ### `okfoo watch`
 
@@ -90,6 +109,9 @@ Poll the working tree and sync on change.
 | `--once` | Run a single cycle and exit (CI-friendly). |
 | `--quiet` | Suppress per-cycle output. |
 | `--jobs N` | Worker threads (0 = CPU count). |
+| `--api-concepts` | Also emit per-symbol `API` concepts. |
+| `--api-min-lines N` | Minimum source lines for API concepts. |
+| `--api-max-per-file N` | Maximum API concepts per source file. |
 
 ### `okfoo add FILES...`
 
@@ -259,12 +281,23 @@ Measure scan, render, validate, vector and search performance.
 | `--runs N` | Repetitions per benchmark (default 3). |
 | `--jobs N` | Worker threads for scan/render (0 = CPU count). |
 | `--query TEXT` | Query used for the search benchmark. |
+| `--budget FILE` | Fail with exit 1 when a benchmark exceeds the JSON budget. |
 | `--json` | Machine-readable results. |
 
 ```bash
 okfoo bench --runs 5
 okfoo bench --runs 5 --jobs 1
+okfoo bench --runs 1 --budget benchmarks/budgets.json
 ```
+
+A budget maps benchmark names to `max_median_seconds` and `max_peak_mb`:
+
+```json
+{"scan": {"max_median_seconds": 10, "max_peak_mb": 200}}
+```
+
+Unknown benchmark names and negative values are rejected. CI runs the
+self-bundle budget on Linux/Python 3.12 as a regression guard.
 
 ---
 

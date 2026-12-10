@@ -8,13 +8,13 @@ tags:
 - source
 generated:
   by: okfoo/scanner
-  at: '2026-12-10T10:30:59+00:00'
+  at: '2026-12-10T12:22:22+00:00'
 sources:
 - id: source
   resource: /src/okfoo/generate.py
   title: src/okfoo/generate.py
-  last_modified: '2026-12-10T10:30:59+00:00'
-x-okfoo-source-hash: 5ae7e5698ea9c112828adb697093eec4421b907d22bba7aa841e4bdd4f239230
+  last_modified: '2026-12-10T12:22:22+00:00'
+x-okfoo-source-hash: bbe626f60666a010cc88c4890d8fd2fa373c58cdd58949c4195931040f3059fc
 okf_id: okf_ecbb7cb2b1cdc837988c3daedf003478
 ---
 
@@ -29,41 +29,49 @@ Auto-generated concept for `src/okfoo/generate.py`.
 | Type | Source |
 | Language | python |
 | Path | `src/okfoo/generate.py` |
-| Bytes | 36012 |
-| Lines | 1128 |
+| Bytes | 44795 |
+| Lines | 1375 |
 
 ## Symbols
 
 | Kind | Name | Line |
 | --- | --- | --- |
-| function | `_read_excerpt` | 165 |
-| class | `SourceFile` | 186 |
-| class | `GenerateReport` | 199 |
-| method | `GenerateReport.changed` | 209 |
-| function | `_git` | 220 |
-| function | `git_root` | 236 |
-| function | `git_head` | 244 |
-| function | `git_changed_files` | 250 |
-| function | `_is_excluded` | 276 |
-| function | `_is_hidden` | 288 |
-| function | `classify` | 294 |
-| function | `_python_symbols` | 341 |
-| function | `extract_symbols` | 363 |
-| class | `DocComment` | 401 |
-| function | `_python_docs` | 427 |
-| function | `_go_docs` | 473 |
-| function | `_block_docs` | 507 |
-| function | `_rust_docs` | 545 |
-| function | `extract_documentation` | 579 |
-| function | `scan_files` | 609 |
-| function | `concept_path_for` | 717 |
-| function | `render_source_concept` | 723 |
-| function | `load_state` | 824 |
-| function | `save_state` | 839 |
-| function | `generate` | 853 |
-| function | `prune_orphans` | 1013 |
-| function | `install_hook` | 1055 |
-| function | `uninstall_hook` | 1094 |
+| function | `_read_excerpt` | 169 |
+| class | `SourceFile` | 190 |
+| class | `GenerateReport` | 203 |
+| method | `GenerateReport.changed` | 213 |
+| function | `_git` | 224 |
+| function | `git_root` | 240 |
+| function | `git_head` | 248 |
+| function | `git_changed_files` | 254 |
+| function | `_is_excluded` | 280 |
+| function | `_is_hidden` | 292 |
+| function | `classify` | 298 |
+| function | `_python_symbols` | 345 |
+| function | `extract_symbols` | 367 |
+| class | `DocComment` | 405 |
+| function | `_python_docs` | 431 |
+| function | `_go_docs` | 477 |
+| function | `_block_docs` | 511 |
+| function | `_rust_docs` | 549 |
+| function | `extract_documentation` | 583 |
+| class | `ApiSymbol` | 613 |
+| function | `_is_private_symbol` | 623 |
+| function | `extract_api_symbols` | 629 |
+| function | `_symbol_slug` | 660 |
+| function | `api_concept_path_for` | 666 |
+| function | `_symbol_snippet` | 675 |
+| function | `_fenced` | 688 |
+| function | `render_api_concept` | 696 |
+| function | `scan_files` | 771 |
+| function | `concept_path_for` | 879 |
+| function | `render_source_concept` | 885 |
+| function | `load_state` | 986 |
+| function | `save_state` | 1001 |
+| function | `generate` | 1015 |
+| function | `prune_orphans` | 1250 |
+| function | `install_hook` | 1295 |
+| function | `uninstall_hook` | 1334 |
 
 ## API Documentation
 
@@ -166,6 +174,62 @@ Args:
 Returns:
     Documentation entries in file order.
 
+[class] ApiSymbol
+
+A symbol that can become a per-symbol ``API`` concept.
+
+[function] _is_private_symbol
+
+Return True for names that are conventionally private.
+
+[function] extract_api_symbols
+
+Extract public symbols and match them to their documentation.
+
+Doc comments are matched by symbol name, which is how GoDoc, JSDoc and
+Javadoc blocks line up with declarations. Python's ``Class.method`` names
+match the equivalent docstring names. Private (``_``-prefixed) names are
+skipped.
+
+Args:
+    path: Source file.
+    max_symbols: Cap on returned symbols.
+
+Returns:
+    Symbols in file order, with documentation when one was found.
+
+[function] api_concept_path_for
+
+Return the deterministic concept path for one API symbol.
+
+[function] _symbol_snippet
+
+Read a bounded source excerpt starting at ``line`` (1-based).
+
+[function] _fenced
+
+Wrap ``text`` in a fence longer than any run of backticks it contains.
+
+[function] render_api_concept
+
+Render one per-symbol ``API`` concept.
+
+The concept carries the symbol kind and location, its extracted
+documentation (when available), a bounded source snippet, and provenance
+back to the source file. It is intentionally smaller than the file
+concept so a search hit points at a single function or type.
+
+Args:
+    source: Scanned source file containing the symbol.
+    symbol: Symbol to render.
+    generated_at: Timestamp to reuse; defaults to now.
+    snippet: Precomputed source excerpt (read from the file when None).
+    okf_id: Existing stable identity to preserve.
+    source_hash: Source content hash for freshness checks.
+
+Returns:
+    Serialized Markdown concept.
+
 [function] scan_files
 
 Scan repository files into :class:`SourceFile` records.
@@ -218,6 +282,9 @@ Args:
     max_files: Hard cap on emitted files.
     max_bytes: Per-file size cap.
     jobs: Worker threads (0 = CPU count, 1 = sequential).
+    api_concepts: Also emit per-symbol ``API`` concepts for large files.
+    api_min_lines: Minimum source line count for API concepts.
+    api_max_per_file: Cap on per-symbol concepts per source file.
 
 Returns:
     A :class:`GenerateReport`.
@@ -412,6 +479,10 @@ DEFAULT_MAX_BYTES = 1_000_000
 DEFAULT_MAX_EXCERPT_LINES = 500
 DEFAULT_MAX_EXCERPT_CHARS = 20_000
 DOCUMENT_MAX_EXCERPT_CHARS = 200_000
+API_CONCEPT_TYPE = "API"
+DEFAULT_API_MIN_LINES = 400
+DEFAULT_API_MAX_PER_FILE = 20
+API_SNIPPET_LINES = 24
 
 _STATE_VERSION = 1
 
@@ -749,8 +820,4 @@ def _go_docs(path: Path, *, max_docs: int, max_chars: int) -> list[DocComment]:
             cursor -= 1
         if block:
             docs.append(
-                DocComment(
-                    kind, match.group(1), index + 1, "\n".join(block)[:max_chars]
-                )
-            )
 ```
